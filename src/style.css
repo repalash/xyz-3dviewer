@@ -1,0 +1,320 @@
+@import "satoshi.css";
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+* {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+html{
+  --main-background-dark: #1e1e22;
+  --main-background-light: #f5f5f7;
+}
+
+body {
+  font-family: Santoshi, sans-serif;
+  overflow: hidden;
+  background-color: var(--main-background-light);
+
+  @apply
+  /*bg-gradient-to-t from-gray-800 via-gray-900 to-black */
+  h-screen w-screen;
+}
+.dark body{
+  background-color: var(--main-background-dark);
+  @apply text-neutral-300;
+}
+
+
+
+#webgi-canvas {
+  width: 100%;
+  height: 100%;
+  background-color: var(--main-background-light);
+}
+.dark #webgi-canvas {
+  background-color: var(--main-background-dark);
+}
+
+#webgi-canvas-container{
+}
+
+#body-gradient{
+  /*background-image: linear-gradient(75deg,#1e1e21,#0e0e10 33%);*/
+  @apply top-0 left-0 fixed w-full h-full;
+  z-index: -1;
+}
+
+#canvas-overlay{
+  /*background-image: linear-gradient(75deg,#1e1e21,#0e0e10 33%);*/
+  opacity: 1;
+  @apply transition-opacity duration-300;
+}
+
+.main-title{
+  font-weight: 700;
+  letter-spacing: -.2px;
+  text-shadow: 0 1px rgba(0,0,0,.07);
+  -webkit-text-fill-color: transparent;
+  background-image: linear-gradient(145deg,#333 65%,rgba(20,20,20,.43));
+  -webkit-background-clip: text;
+  @apply leading-tight text-6xl w-auto h-auto text-center select-none;
+  /*@apply bg-gradient-to-r from-gray-400 via-gray-100 to-gray-400;*/
+}
+
+.dark .main-title{
+  background-image: linear-gradient(145deg,#fff 65%,rgba(255,255,255,.43));
+}
+
+.sub-title{
+    font-weight: 400;
+    letter-spacing: -.2px;
+    text-shadow: 0 1px rgba(0,0,0,.07);
+    @apply leading-tight text-3xl w-auto h-auto text-center text-neutral-200;
+    /*@apply bg-gradient-to-r from-gray-400 via-gray-100 to-gray-400;*/
+  -webkit-text-fill-color: transparent;
+  -webkit-background-clip: text;
+  /*background-image: linear-gradient(145deg, #f46a6a 50%, rgb(12, 239, 134));*/
+  /*@apply bg-[conic-gradient(at_top,_var(--tw-gradient-stops))] from-red-500 via-green-300 to-red-300;*/
+  /*@apply bg-[conic-gradient(at_top,_var(--tw-gradient-stops))] from-red-500 via-green-300 to-red-300;*/
+  @apply
+  bg-gradient-to-br from-blue-100 via-red-400 to-green-300
+  select-none;
+}
+.dark .sub-title{
+  @apply
+  bg-[conic-gradient(at_top,_var(--tw-gradient-stops))] from-blue-500 via-red-300 to-green-300
+  ;
+}
+
+.sub-title-buttons{
+  @apply
+    text-base mt-2
+  bg-gradient-to-br from-blue-400 via-red-500 to-green-600
+}
+
+.dark .sub-title-buttons{
+  @apply
+  bg-[conic-gradient(at_top,_var(--tw-gradient-stops))] from-blue-500 via-green-300 to-green-300;
+
+}
+
+
+.sub-title-buttons > span{
+  -webkit-text-fill-color: transparent;
+  -webkit-background-clip: text;
+
+  @apply
+  /*backdrop-blur-lg*/
+    cursor-pointer
+    bg-transparent
+    border items-center font-normal
+    transition-all
+    duration-[0.2s] overflow-hidden
+    px-2.5 py-0.5 rounded-full
+    border-solid
+    border-neutral-800/10
+  ;
+}
+.sub-title-buttons > span:hover {
+  @apply shadow-[0_10px_20px_rgba(0,50,30,0.1)] border-neutral-800/20;
+}
+
+.dark .sub-title-buttons > span{
+    @apply
+    border-white/10
+    text-neutral-200
+    ;
+}
+
+.dark .sub-title-buttons > span:hover {
+  @apply border-white/30;
+}
+
+.button-primary-icon{
+  @apply
+  backdrop-blur-lg text-sm
+  border items-center
+  leading-6 no-underline
+  transition-shadow
+  duration-[0.2s] rounded-md
+  flex
+  px-3 py-2
+  border-neutral-300/80;
+}
+.button-primary-icon:hover {
+  @apply shadow-[0_10px_20px_rgba(0,50,30,0.1)];
+}
+.dark .button-primary-icon:hover {
+  @apply border-white/30;
+}
+
+.button-icon {
+  width: 16px;
+  margin-right: 8px;
+}
+img {
+  max-width: 100%;
+  display: inline-block;
+  position: static;
+}
+.top-bar{
+  @apply absolute top-0 left-0 w-screen h-20
+    /*backdrop-blur bg-gray-300 bg-opacity-5*/
+    flex items-center justify-between px-4
+    shadow-inner z-50;
+}
+.top-logo{
+  -webkit-text-fill-color: transparent;
+  -webkit-background-clip: text;
+  @apply flex items-center gap-2 align-middle text-xl p-2
+  text-neutral-950 bg-gradient-to-r from-gray-600 via-gray-800 to-white;
+}
+
+.dark .top-logo{
+  @apply text-neutral-50 bg-gradient-to-r from-gray-400 via-gray-100 to-black;
+
+}
+
+.xyz-gradient{
+  -webkit-text-fill-color: transparent;
+  -webkit-background-clip: text;
+  /*background-image: linear-gradient(145deg, #f46a6a 50%, rgb(12, 239, 134));*/
+  @apply bg-[conic-gradient(at_top,_var(--tw-gradient-stops))] from-blue-200 via-red-500 to-green-200;
+  /*@apply bg-[conic-gradient(at_top,_var(--tw-gradient-stops))] from-red-500 via-green-300 to-red-300;*/
+  /*@apply bg-[conic-gradient(at_left,_var(--tw-gradient-stops))] from-rose-500 to-indigo-700*/
+}
+
+.dark .xyz-gradient{
+  @apply bg-[conic-gradient(at_top,_var(--tw-gradient-stops))] from-blue-500 via-red-300 to-green-300;
+
+}
+
+.drop-box{
+  @apply text-center text-xl mt-3
+  select-none
+  flex items-center justify-center shadow-2xl shadow-blue-500/30
+  rounded-2xl
+  border
+
+    text-neutral-800
+    border-neutral-200/80
+
+  ;
+}
+
+.dark .drop-box{
+  @apply
+  text-neutral-200
+  border-white/10
+  ;
+}
+
+.drop-box:hover{
+  @apply shadow-emerald-600/30;
+}
+
+.download-button{
+  @apply px-4 gap-2 h-[90px];
+}
+
+.corner-button{
+  @apply text-xl flex items-center justify-center rounded-md;
+}
+
+.generic-button{
+  transition-property: color, background-color, text-decoration-color, fill, stroke, box-shadow;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+
+  @apply cursor-pointer duration-300
+  overflow-hidden
+  border border-solid
+
+  border-neutral-200/80
+  text-neutral-900;
+}
+
+.generic-button:hover{
+  /*@apply shadow-[0_10px_20px_rgba(0,50,30,0.1)];*/
+  @apply bg-gray-400/10 text-gray-900;
+  /*@apply bg-gradient-to-r from-gray-400 via-gray-100 to-gray-400;*/
+}
+
+.dark .generic-button{
+  @apply
+  border-white/10
+  text-neutral-200;
+}
+
+.dark .generic-button:hover{
+  @apply bg-gray-300/80 text-gray-900;
+  /*@apply bg-gradient-to-r from-gray-400 via-gray-100 to-gray-400;*/
+}
+
+#modal-overlay{
+  @apply z-[200] text-white
+    transition-opacity duration-500
+  absolute top-0 left-0 w-full h-full
+    flex items-center justify-center
+  bg-gray-900 bg-opacity-50;
+}
+
+.modal-box{
+  @apply h-auto px-6 py-6
+  flex flex-col gap-2 w-2/3
+  max-w-[400px] items-start
+  bg-gray-300/90
+  ;
+}
+.dark .modal-box{
+  @apply bg-gray-950/90;
+}
+.popup-title{
+  @apply text-base;
+}
+.popup-input{
+  @apply rounded-sm shadow-sm w-full;
+}
+
+.popup-input > input{
+  @apply
+    outline-0
+    bg-transparent
+    transition-colors duration-300
+  block w-full rounded-sm border-0 py-1.5 pl-2 pr-2
+  ring-1 ring-inset focus:ring-2
+  focus:ring-inset
+  sm:text-sm sm:leading-6
+
+  text-gray-700 placeholder:text-gray-500 ring-gray-800
+  focus:ring-gray-700/90 focus:bg-neutral-200/80
+  ;
+}
+.dark .popup-input > input{
+  @apply
+  text-gray-300 placeholder:text-gray-700 ring-gray-800
+  focus:ring-gray-700/90 focus:bg-neutral-900/80
+  ;
+}
+
+.model-drop-box{
+  @apply transition-shadow;
+}
+
+.popup-modal-button{
+  @apply !border-gray-700 py-1 px-2 text-base mt-1 rounded-sm;
+}
+.center-container{
+  @apply justify-center h-[calc(100%-1.25rem)] pt-5;
+}
+
+@media (max-height: 640px) {
+  .center-container{
+    @apply h-max justify-start my-12;
+  }
+}
