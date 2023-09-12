@@ -318,3 +318,25 @@ img {
     @apply h-max justify-start my-12;
   }
 }
+
+.long-ext-button{
+  @apply col-span-2;
+}
+
+@media (max-width: 640px) {
+  .desktop-only {
+    display: none;
+  }
+  .long-ext-button{
+    @apply col-span-1;
+  }
+  .long-extra{
+    display: none;
+  }
+}
+
+
+/* TODO: Coming soon */
+.desktop-only{
+  display: none;
+}

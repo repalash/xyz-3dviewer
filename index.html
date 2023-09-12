@@ -2,8 +2,36 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>3d viewer xyz</title>
+    <title>3D Model Viewer - Preview 3D Files Online</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <meta name="description" content="3D Model Viewer to quickly view 3d files online">
+    <meta name="keywords" content="3D, Model, Viewer, GLTF, FBX, OBJ, PLY, 3DM, STL, Rhino, Draco, GLB, three.js, threepipe, webgi">
+    <meta name="author" content="Palash Bansal <palash@shaders.app>">
+
+    <!-- Open Graph Meta Tags (for social sharing) -->
+    <meta property="og:title" content="3D Model Viewer - Preview 3D Files Online">
+    <meta property="og:description" content="Quickly preview 3D files in various formats using our simple online 3D viewer.">
+    <meta property="og:image" content="https://3dviewer.xyz/preview-image.jpg"> <!-- Replace with your image URL -->
+    <meta property="og:url" content="https://3dviewer.xyz">
+
+    <!-- Twitter Card Meta Tags (for Twitter sharing) -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="3D Model Viewer - Preview 3D Files Online">
+    <meta name="twitter:description" content="Quickly preview 3D files in various formats using our simple online 3D viewer.">
+    <meta name="twitter:image" content="https://3dviewer.xyz/preview-image.jpg"> <!-- Replace with your image URL -->
+
+    <!-- Favicon -->
+    <!-- Files were generated with [RealFaviconGenerator](https://realfavicongenerator.net/) [v0.16](https://realfavicongenerator.net/change_log#v0.16) -->
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+    <link rel="manifest" href="/site.webmanifest">
+    <link rel="mask-icon" href="/safari-pinned-tab.svg" color="#5bbad5">
+    <meta name="apple-mobile-web-app-title" content="3D Model Viewer">
+    <meta name="application-name" content="3D Model Viewer">
+    <meta name="msapplication-TileColor" content="#da532c">
+    <meta name="theme-color" content="#ffffff">
 
     <script>
         // On page load or when changing themes, best to add inline in `head` to avoid FOUC
@@ -15,7 +43,7 @@
     </script>
     <!-- Import maps polyfill -->
     <!-- Remove this when import maps will be widely supported -->
-    <script async src="https://unpkg.com/es-module-shims@1.6.3/dist/es-module-shims.js"></script>
+    <!--<script async src="https://unpkg.com/es-module-shims@1.6.3/dist/es-module-shims.js"></script>-->
 
     <script type="module" src="src/main.ts"></script>
 
@@ -101,8 +129,8 @@
             <div class="grid grid-cols-2 mx-5 gap-y-6 gap-x-4">
                 <div class="drop-box model-drop-box w-full h-auto flex-col p-6 gap-4 col-span-2">
                     <h3 class="transition-none">Drag and drop files here</h3>
-                    <h3 class="sub-title sub-title-buttons grid grid-cols-8 gap-1">
-                        <span id="btn-gltf" class="col-span-2">gltf / glb</span>
+                    <h3 class="sub-title sub-title-buttons grid grid-cols-5 sm:grid-cols-8 gap-1">
+                        <span id="btn-gltf" class="long-ext-button">gltf<span class="long-extra"> / glb</span></span>
                         <span id="btn-fbx">fbx</span>
                         <span id="btn-obj">obj</span>
                         <span id="btn-stl">stl</span>
@@ -112,7 +140,7 @@
                         <!--<span id="btn-nrrd">nrrd</span>-->
                         <!--<span id="btn-mmd">mmd</span>-->
                         <span id="btn-threemf" id="btn-3mf">3mf</span>
-                        <span id="btn-dae" class="col-span-2">collada / dae</span>
+                        <span id="btn-dae" class="long-ext-button">collada<span class="long-extra"> / dae</span></span>
                         <span id="btn-amf">amf</span>
                         <!--<span id="btn-bvh">bvh</span>-->
                         <span id="btn-vox">vox</span>
@@ -126,9 +154,9 @@
                         <!--<span id="btn-pdb">pdb</span>-->
                         <span id="btn-threeds">3ds</span>
                         <span id="btn-vtk">vtk</span>
-                        <span id="btn-gcode" class="col-span-2">gcode</span>
+                        <span id="btn-gcode" class="long-ext-button">gcode</span>
                         <span id="btn-xyz">xyz</span>
-                        <span id="btn-ldraw" class="col-span-2">ldraw / mpd</span>
+                        <span id="btn-ldraw" class="long-ext-button">ldraw<span class="long-extra"> / mpd</span></span>
                         <!--<span id="btn-zip">zip</span>-->
                     </h3>
                     <p class="hidden">Supported Formats</p>
@@ -189,7 +217,7 @@
             </div>
         </div>
     </div>
-    <div id="modal-overlay" class="hidden">
+    <div id="modal-overlay" style="display: none;">
         <div class="drop-box modal-box" id="enter-url-popup">
             <label for="enter-url-input" class="popup-title">Enter Model URL</label>
             <div class="popup-input">
@@ -204,7 +232,6 @@
         <div class="drop-box modal-box" id="alert-popup">
             <div id="alert-popup-title" class="text-lg">Alert</div>
             <div id="alert-popup-text" class="w-full text-base text-left my-2 leading-5">
-                Hello
             </div>
             <button class="generic-button popup-modal-button"
                     id="alert-popup-ok-button">OK

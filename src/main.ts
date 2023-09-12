@@ -12,7 +12,13 @@ import './style.css'
 import {extraImportPlugins} from '@threepipe/plugins-extra-importers'
 import {initSamples} from './sample-files.ts'
 import tippy from 'tippy.js';
-import 'tippy.js/dist/tippy.css'; // optional for styling
+import 'tippy.js/dist/tippy.css';
+import {isHighPerformanceCheck, isMobileCheck} from './device-checks.ts' // optional for styling
+
+// todo
+// import draco_decoder from './libs/draco_decoder.1.5.6.js?raw'
+// DRACOLoader2.SetDecoderJsString(draco_decoder)
+// todo preload also
 
 function gid(elementId: string){
     return document.getElementById(elementId)
@@ -64,18 +70,6 @@ const states = {
     canvasOverlayVisible: true,
 }
 
-function isMobileCheck(): boolean {
-    if ('maxTouchPoints' in navigator) return navigator.maxTouchPoints > 0;
-
-    const mQ = matchMedia?.('(pointer:coarse)');
-    if (mQ?.media === '(pointer:coarse)') return !!mQ.matches;
-
-    if ('orientation' in window) return true;
-
-    return /\b(BlackBerry|webOS|iPhone|IEMobile)\b/i.test((navigator as any).userAgent) ||
-        /\b(Android|Windows Phone|iPad|iPod)\b/i.test((navigator as any).userAgent);
-}
-
 function setDarkMode(dark = false){
     if(dark){
         document.documentElement.classList.add('dark')
@@ -92,7 +86,6 @@ function setDarkMode(dark = false){
     // todo Whenever the user explicitly chooses to respect the OS preference
     // localStorage.removeItem('theme')
 }
-
 
 async function showAlert(title: string, description: string){
     elements['alert-popup-title'].innerText = title
@@ -173,18 +166,25 @@ const lightColor = '#e5e5e7'
 async function init() {
 
     const isMobile = isMobileCheck()
-    if(isMobile){
-        const elems = document.getElementsByClassName('desktop-only')
-        for(let i = 0; i < elems.length; i++){
-            (elems[i] as HTMLElement).style.opacity = '0'
-        }
-    }
+    const isHighPerformance = isHighPerformanceCheck()
+
+    console.log('isMobile', isMobile)
+    console.log('isHighPerformance', isHighPerformance)
+
+    // disable desktop only elements on mobile
+    // if(isMobile){ // todo: this can be done in css
+    //     const elems = document.getElementsByClassName('desktop-only')
+    //     for(let i = 0; i < elems.length; i++){
+    //         (elems[i] as HTMLElement).style.opacity = '0'
+    //         setTimeout(()=>(elems[i] as HTMLElement).style.display = 'none', 500)
+    //     }
+    // }
 
     // fadeOverlay(false, 1)
 
     const viewer = new ThreeViewer({
         canvas: document.getElementById('webgi-canvas') as HTMLCanvasElement,
-        msaa: !isMobile,
+        msaa: !isMobile && isHighPerformance,
         dropzone: {
             domElement: document.getElementById('webgi-canvas-container')||undefined,
             // allowedExtensions: ['gltf', 'glb', 'hdr', 'bin', 'png', 'jpeg', 'webp', 'jpg', 'exr', 'fbx', 'obj'],
@@ -198,7 +198,7 @@ async function init() {
             }
         },
         debug: false,
-        renderScale: Math.min(window.devicePixelRatio, 2)
+        renderScale: Math.min(window.devicePixelRatio, isHighPerformance ? 2 : 1.5)
     })
     viewer.scene.setBackgroundColor(states.darkMode ? darkColor : lightColor)
 

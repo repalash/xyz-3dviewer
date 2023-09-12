@@ -1,12 +1,13 @@
 {
   "name": "xyz-3dviewer",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc && vite build",
-    "preview": "vite preview"
+    "build-website": "tsc && vite build",
+    "preview": "vite preview",
+    "deploy-website": "node -r dotenv/config ./scripts/upload-r2.mjs dist /"
   },
   "devDependencies": {
     "autoprefixer": "^10.4.15",
@@ -16,6 +17,8 @@
     "typescript": "^5.0.2",
     "vite": "^4.4.5",
     "tippy.js": "^6.3.7",
-    "@threepipe/plugins-extra-importers": "^0.1.1"
+    "@threepipe/plugins-extra-importers": "^0.1.1",
+    "rclone.js": "^0.6.6",
+    "dotenv": "^16.3.1"
   }
 }
