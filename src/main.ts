@@ -1,5 +1,5 @@
 import {
-    DropzonePlugin, HemisphereLight,
+    DropzonePlugin, HemisphereLight, IAsset,
     KTX2LoadPlugin,
     KTXLoadPlugin, PartialRecord,
     PLYLoadPlugin,
@@ -13,7 +13,8 @@ import {extraImportPlugins} from '@threepipe/plugins-extra-importers'
 import {initSamples} from './sample-files.ts'
 import tippy from 'tippy.js';
 import 'tippy.js/dist/tippy.css';
-import {isHighPerformanceCheck, isMobileCheck} from './device-checks.ts' // optional for styling
+import {isHighPerformanceCheck, isMobileCheck} from './device-checks.ts'
+import {nativeWrapper} from './tauri-helpers.ts' // optional for styling
 
 // todo
 // import draco_decoder from './libs/draco_decoder.1.5.6.js?raw'
@@ -105,11 +106,21 @@ const modalPopups = {
 }
 elements['close-button'].style.opacity = '0'
 elements['close-button'].style.display = 'none'
-elements['canvas-overlay'].style.opacity = '1'
 elements['modal-overlay'].style.opacity = '0'
 elements['modal-overlay'].style.display = 'none'
 elements['spinner-overlay'].style.display = 'none'
 elements['spinner-overlay'].style.opacity = '0'
+
+const checkQL = nativeWrapper.checkQL()
+const native = nativeWrapper.check() || checkQL
+elements['canvas-overlay'].style.opacity = native ? '0' : '1'
+elements['canvas-overlay'].style.display = native ? 'none' : 'block'
+
+if(checkQL) {
+    document.documentElement.style.background = 'transparent'
+    document.body.style.background = 'transparent'
+    elements['canvas-overlay'].style.background = 'transparent'
+}
 
 setDarkMode(states.darkMode)
 
@@ -160,8 +171,9 @@ const checkUrl = (url: string)=>{
     }
 }
 
-const darkColor = '#0e0e10'
-const lightColor = '#e5e5e7'
+// const darkColor = '#0e0e10'
+// const lightColor = '#e5e5e7'
+const envMap = 'https://threejs.org/examples/textures/equirectangular/venice_sunset_1k.hdr'
 
 async function init() {
 
@@ -185,6 +197,7 @@ async function init() {
     const viewer = new ThreeViewer({
         canvas: document.getElementById('webgi-canvas') as HTMLCanvasElement,
         msaa: !isMobile && isHighPerformance,
+        rgbm: false,
         dropzone: {
             domElement: document.getElementById('webgi-canvas-container')||undefined,
             // allowedExtensions: ['gltf', 'glb', 'hdr', 'bin', 'png', 'jpeg', 'webp', 'jpg', 'exr', 'fbx', 'obj'],
@@ -200,9 +213,8 @@ async function init() {
         debug: false,
         renderScale: Math.min(window.devicePixelRatio, isHighPerformance ? 2 : 1.5)
     })
-    viewer.scene.setBackgroundColor(states.darkMode ? darkColor : lightColor)
-
-    const loadModel = async (url: string)=> viewer.load(url, states.modalLoadOptions)
+    viewer.scene.backgroundColor = null;
+    // viewer.scene.setBackgroundColor(states.darkMode ? darkColor : lightColor)
 
     await viewer.addPlugins([
         KTX2LoadPlugin,
@@ -213,6 +225,8 @@ async function init() {
         USDZLoadPlugin,
         ...extraImportPlugins,
     ])
+
+    const loadModel = async (url: string|IAsset)=> viewer.load(url, states.modalLoadOptions)
 
     const loadEnteredUrl = async ()=>{
         const value = elements['enter-url-input'].value
@@ -225,6 +239,7 @@ async function init() {
     const removeModel = ()=>{
         if(states.isLoadingFile) return
         viewer.scene.disposeSceneModels(true)
+        viewer.scene.backgroundColor = null;
         fadeOverlay(true)
     }
 
@@ -240,7 +255,7 @@ async function init() {
         if(ev.key === 'Enter') loadEnteredUrl()
     }
     elements['dark-toggle-button'].onclick = ()=> {
-        viewer.scene.setBackgroundColor(states.darkMode ? lightColor : darkColor)
+        // viewer.scene.setBackgroundColor(states.darkMode ? lightColor : darkColor)
         setDarkMode(!states.darkMode)
     }
     elements['alert-popup-ok-button'].onclick = closeModal
@@ -253,9 +268,6 @@ async function init() {
     initSamples(loadModel)
 
     viewer.scene.addObject(new HemisphereLight(0xffffff, 0x444444, 3), {addToRoot: true})
-    await viewer.setEnvironmentMap('https://threejs.org/examples/textures/equirectangular/venice_sunset_1k.hdr', {
-        setBackground: false,
-    })
 
     viewer.scene.addEventListener('addSceneObject', ()=> {
         toggleSpinner(false)
@@ -287,11 +299,34 @@ async function init() {
 
     viewer.assetManager.importer.addEventListener('importFile', (e)=>{
         if(!e.path) return
+        if(e.path === envMap) return
+        // console.log('importFile', e.path, e)
         if(states.canvasOverlayVisible) fadeOverlay(false)
         if(!states.isLoadingFile) toggleSpinner(true)
         fileStates[e.path] = e.state
         checkStates()
     })
+    const envPromise = viewer.setEnvironmentMap(envMap)
+    const promises: Promise<any>[] = [envPromise]
+
+    const loadFile = async (file?: File)=>{
+        if (!file) console.log('no file')
+        else return loadModel({path: file.name, file: file}).catch(e => console.error(e))
+    }
+
+    const nativePromises = nativeWrapper.init(loadFile)
+
+    if(nativePromises.length > 0)
+        promises.push(...nativePromises)
+    else if(native && states.canvasOverlayVisible)
+        await fadeOverlay(true, 0)
+
+    await Promise.all(promises)
+
+    if(native && states.canvasOverlayVisible)
+        await fadeOverlay(true, 0) // no file
+
+    await nativeWrapper.finish()
 
     // const result = await viewer.load('https://threejs.org/examples/models/gltf/DamagedHelmet/glTF/DamagedHelmet.gltf', {
     //     autoCenter: true,

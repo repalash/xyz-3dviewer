@@ -1,0 +1,17 @@
+{
+  "package": {
+    "productName": "3D Model Viewer",
+    "version": "0.1.0"
+  },
+  "tauri": {
+    "bundle": {
+      "identifier": "xyz.3dviewer.macos",
+      "resources": [
+        "file-icon.icns"
+      ],
+      "macOS": {
+        "files": {"PlugIns": "PlugIns"}
+      }
+    }
+  }
+}

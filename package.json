@@ -1,14 +1,25 @@
 {
   "name": "xyz-3dviewer",
+  "description": "A 3D Model Viewer to quickly view 3d files online and offline",
   "private": true,
   "version": "0.2.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build-website": "tsc && vite build",
-    "preview": "vite preview",
+    "website:dev": "vite",
+    "website:build": "tsc && cross-env BUILDING=website vite build",
+    "website:preview": "vite preview",
+
+    "tauri:js:build": "tsc && cross-env BUILDING=tauri vite build",
+
+    "tauri": "tauri",
+    "tauri:build": "node src-tauri/scripts/build-mac-bundle.mjs",
+    "tauri:dev": "tauri dev -- -- file.glb",
+
+    "tauri:icon": "node src-tauri/scripts/update-icons.mjs",
+
     "deploy-website": "node -r dotenv/config ./scripts/upload-r2.mjs dist /"
   },
+  "author": "repalash <palash@shaders.app>",
   "devDependencies": {
     "autoprefixer": "^10.4.15",
     "postcss": "^8.4.29",
@@ -19,6 +30,16 @@
     "tippy.js": "^6.3.7",
     "@threepipe/plugins-extra-importers": "^0.1.1",
     "rclone.js": "^0.6.6",
-    "dotenv": "^16.3.1"
+    "dotenv": "^16.3.1",
+    "@tauri-apps/api": "^2.0.0-alpha.8",
+    "@tauri-apps/cli": "^2.0.0-alpha.14",
+    "vite-plugin-singlefile": "^0.13.5",
+    "quicklookjs": "file:./../quicklookjs/quicklookjs-0.0.4.tgz",
+    "@types/node": "^20.6.0",
+    "cross-env": "^7.0.3"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git://github.com/repalash/xyz-3dviewer.git"
   }
 }

@@ -5,7 +5,7 @@
     <title>3D Model Viewer - Preview 3D Files Online</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
-    <meta name="description" content="3D Model Viewer to quickly view 3d files online">
+    <meta name="description" content="A 3D Model Viewer to quickly view 3d files online and offline">
     <meta name="keywords" content="3D, Model, Viewer, GLTF, FBX, OBJ, PLY, 3DM, STL, Rhino, Draco, GLB, three.js, threepipe, webgi">
     <meta name="author" content="Palash Bansal <palash@shaders.app>">
 
@@ -30,12 +30,13 @@
     <link rel="mask-icon" href="/safari-pinned-tab.svg" color="#5bbad5">
     <meta name="apple-mobile-web-app-title" content="3D Model Viewer">
     <meta name="application-name" content="3D Model Viewer">
-    <meta name="msapplication-TileColor" content="#da532c">
     <meta name="theme-color" content="#ffffff">
 
     <script>
+        let hasTheme = localStorage.theme !== undefined;
+        let theme = (hasTheme && !window.quicklook) ? localStorage.theme : (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
         // On page load or when changing themes, best to add inline in `head` to avoid FOUC
-        if (localStorage.theme === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        if (theme === 'dark') {
             document.documentElement.classList.add('dark')
         } else {
             document.documentElement.classList.remove('dark')
@@ -52,7 +53,7 @@
 <body class="">
 <!--<div id="body-gradient"></div>-->
 <div class="top-bar">
-    <a href="https://3dviewer.xyz" class="top-logo select-none">
+    <a href="https://3dviewer.xyz/" class="top-logo select-none">
         <svg class="inline" width="26" height="26" viewBox="0 0 72 72" fill="none" xmlns="http://www.w3.org/2000/svg">
             <path d="M25.2669 61.8537C30.5337 64.6179 33.1671 65.9997 36 65.9997V35.9997L7.91406 21.2176C7.87269 21.2841 7.8321 21.3512 7.7922 21.419C6 24.4625 6 28.2497 6 35.8242V36.1752C6 43.7496 6 47.5371 7.7922 50.5806C9.58437 53.6241 12.8119 55.3179 19.2669 58.7052L25.2669 61.8537Z"
                   fill="#F83493" fill-opacity="0.34"/>
@@ -120,7 +121,7 @@
             !whitespace-nowrap !border-0 !p-0 ![clip:rect(0,0,0,0)]">Loading...</span>
         </div>
     </div>
-    <div id="canvas-overlay" class="w-full h-full absolute top-0 left-0 overflow-y-scroll">
+    <div id="canvas-overlay" class="w-full h-full absolute top-0 left-0 overflow-y-scroll" style="display: none; opacity: 0;">
         <div class="container center-container mx-auto flex flex-col items-center content-center gap-4">
             <!--      <h1 class="main-title">Drag & Drop <br/> 3D Models here</h1>-->
             <h1 class="main-title">3D Model Viewer</h1>

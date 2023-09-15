@@ -12,8 +12,8 @@
 }
 
 html{
-  --main-background-dark: #1e1e22;
-  --main-background-light: #f5f5f7;
+  --main-background-dark: #0e0e12;
+  --main-background-light: #e5e5e7;
 }
 
 body {
@@ -25,6 +25,7 @@ body {
   /*bg-gradient-to-t from-gray-800 via-gray-900 to-black */
   h-screen w-screen;
 }
+
 .dark body{
   background-color: var(--main-background-dark);
   @apply text-neutral-300;
@@ -35,13 +36,14 @@ body {
 #webgi-canvas {
   width: 100%;
   height: 100%;
-  background-color: var(--main-background-light);
+  /*background-color: var(--main-background-light);*/
 }
 .dark #webgi-canvas {
-  background-color: var(--main-background-dark);
+  /*background-color: var(--main-background-dark);*/
 }
 
 #webgi-canvas-container{
+  background: transparent;
 }
 
 #body-gradient{
@@ -51,9 +53,13 @@ body {
 }
 
 #canvas-overlay{
-  /*background-image: linear-gradient(75deg,#1e1e21,#0e0e10 33%);*/
+  background-image: var(--main-background-light);
   opacity: 1;
   @apply transition-opacity duration-300;
+}
+
+.dark #canvas-overlay{
+  background-image: linear-gradient(75deg,var(--main-background-dark),#0e0e10 33%);
 }
 
 .main-title{
@@ -228,9 +234,10 @@ img {
 }
 
 .generic-button{
-  transition-property: color, background-color, text-decoration-color, fill, stroke, box-shadow;
+  transition-property: color, text-decoration-color, fill, stroke, box-shadow;
   transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
 
+  background-color: var(--main-background-light);
   @apply cursor-pointer duration-300
   overflow-hidden
   border border-solid
@@ -246,6 +253,7 @@ img {
 }
 
 .dark .generic-button{
+  background-color: var(--main-background-dark);
   @apply
   border-white/10
   text-neutral-200;

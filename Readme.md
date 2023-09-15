@@ -1,6 +1,6 @@
 # 3dviewer.xyz app
 
-App for viewing 3d models in the browser using [threepipe](https://threepipe.org) and [tauri](https://tauri.app).
+App for viewing 3d models in the browser and natively using [threepipe](https://threepipe.org) and [tauri](https://tauri.app).
 
 ## Development
 

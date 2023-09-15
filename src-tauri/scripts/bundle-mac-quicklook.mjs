@@ -1,0 +1,72 @@
+import process from 'node:process'
+import path from 'node:path'
+import fs from 'node:fs'
+import os from 'node:os'
+import {SupportedExtensions} from "./supported-extensions.mjs";
+import {initDir, sh, replacePlistValues} from "../../scripts/utils.mjs";
+
+initDir()
+
+function run() {
+    // if not mac return
+    if (os.platform() !== 'darwin') {
+        console.log('skipping quicklook, not mac')
+        return
+    }
+
+    const cwd = process.cwd()
+    const name = '3D Model Previewer'
+    const identifier = "xyz.3dviewer.macos"
+    const utis = SupportedExtensions.map(a=>'xyz.3dviewer.utis.'+a[0])
+
+    const pluginDir = path.join(cwd, `src-tauri/PlugIns`)
+
+    if (!fs.existsSync(pluginDir)) {
+        fs.mkdirSync(pluginDir)
+    }else {
+        sh(`rm -rf ${pluginDir}/*`)
+    }
+
+    const pluginPath = path.join(cwd, 'node_modules/quicklookjs/dist/PreviewExtension')
+    const pluginDest = path.join(pluginDir, 'PreviewExtension.appex')
+
+    if (fs.existsSync(pluginPath+'.appex')) {
+        sh(`cp -R ${pluginPath+'.appex'} ${pluginDest}`)
+    } else {
+        console.error(pluginPath+'.appex', ' not found')
+        return
+    }
+
+    // Info.plist in appex
+    const plistPath = path.join(pluginDest, 'Contents', 'Info.plist')
+    const plist = replacePlistValues(fs.readFileSync(plistPath, 'utf8'), {
+        CFBundleIdentifier: identifier+'.PreviewExtension',
+        CFBundleDisplayName: name,
+        CFBundleName: name,
+        pagePath: 'index.html',
+        preferredContentSize: '{800,600}',
+        drawsBackground: false,
+        loadingStrategy: 'waitForSignal',
+    }).replace(/(<key>QLSupportedContentTypes<\/key>\s*<array>\s*)([\s\S]*?)(\s*<\/array>)/,
+        '$1'+utis.map(uti => `\n\t\t\t\t<string>${uti}</string>`).join('')+'$3')
+
+    console.log('plistNew', plist)
+
+    fs.writeFileSync(plistPath, plist)
+
+    // copy from dist/* to appex/Contents/Resources
+    const resourcesDir = path.join(pluginDest, 'Contents', 'Resources')
+    if (!fs.existsSync(resourcesDir)) {
+        fs.mkdirSync(resourcesDir)
+    }
+    const distDir = path.join(cwd, 'dist')
+    sh(`cp -R ${distDir}/* ${resourcesDir}`)
+    sh(`rm -f ${resourcesDir}/preview.html`)
+
+    sh(`codesign --sign - --force --entitlements ${pluginPath+'.entitlements'} ${pluginDest}`)
+}
+
+run()
+
+// to check: pluginkit -mvv -i xyz.3dviewer.macos.PreviewExtension
+// qlmanage -p file.ext
