@@ -42,6 +42,7 @@ const elements = {
     ['canvas-overlay']: gid('canvas-overlay')!,
     ['webgi-canvas']: gid('webgi-canvas')!,
     ['spinner-overlay']: gid('spinner-overlay')!,
+    ['top-bar-side-buttons']: gid('top-bar-side-buttons')!,
 }
 const tooltips: PartialRecord<keyof typeof elements, string> = {
     ['dark-toggle-button']: 'Toggle dark mode',
@@ -104,7 +105,6 @@ const modalPopups = {
     ['enter-url-popup']: gid('enter-url-popup')!,
     ['alert-popup']: gid('alert-popup')!,
 }
-elements['close-button'].style.opacity = '0'
 elements['close-button'].style.display = 'none'
 elements['modal-overlay'].style.opacity = '0'
 elements['modal-overlay'].style.display = 'none'
@@ -120,22 +120,36 @@ if(checkQL) {
     document.documentElement.style.background = 'transparent'
     document.body.style.background = 'transparent'
     elements['canvas-overlay'].style.background = 'transparent'
+
+    elements['top-bar-side-buttons'].style.display = 'none'
 }
 
 setDarkMode(states.darkMode)
 
 Object.values(modalPopups).forEach(v=>v.style.display = 'none')
 
+// const _fadeOverlay = async (show: boolean, _timeout = 300)=>{
+//     let a = show ? elements['canvas-overlay'] : elements['close-button']
+//     let b = !show ? elements['canvas-overlay'] : elements['close-button']
+//     a.style.display = 'block'
+//     b.style.opacity = '0'
+//     states.canvasOverlayVisible = show
+//     await timeout(20)
+//     a.style.opacity = '1'
+//     await timeout(_timeout)
+//     b.style.display = 'none'
+// }
 const _fadeOverlay = async (show: boolean, _timeout = 300)=>{
-    let a = show ? elements['canvas-overlay'] : elements['close-button']
-    let b = !show ? elements['canvas-overlay'] : elements['close-button']
-    a.style.display = 'block'
-    b.style.opacity = '0'
+    elements['close-button'].style.display = show ? 'none' : 'block'
+    elements['github-button'].style.display = !show ? 'none' : 'block'
+    let a = elements['canvas-overlay']
+    if(show) a.style.display = 'block'
+    else a.style.opacity = '0'
     states.canvasOverlayVisible = show
     await timeout(20)
-    a.style.opacity = '1'
+    if(show) a.style.opacity = '1'
     await timeout(_timeout)
-    b.style.display = 'none'
+    if(!show) a.style.display = 'none'
 }
 let fadingOverlay: Promise<void>|null = null
 const fadeOverlay = async (show: boolean, _timeout = 300)=>{
@@ -173,6 +187,7 @@ const checkUrl = (url: string)=>{
 
 // const darkColor = '#0e0e10'
 // const lightColor = '#e5e5e7'
+const handleEscapeKey = !checkQL
 const envMap = 'https://threejs.org/examples/textures/equirectangular/venice_sunset_1k.hdr'
 
 async function init() {
@@ -261,7 +276,7 @@ async function init() {
     elements['alert-popup-ok-button'].onclick = closeModal
 
     // remove model on escape key
-    document.onkeydown = (ev)=>{
+    if(handleEscapeKey) document.onkeydown = (ev)=>{
         if(!states.canvasOverlayVisible && ev.key === 'Escape') removeModel()
     }
 

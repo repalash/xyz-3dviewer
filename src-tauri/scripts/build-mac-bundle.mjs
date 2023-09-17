@@ -6,7 +6,7 @@ try {
     sh('node src-tauri/scripts/generate-Info-plist.mjs')
     sh('cp src-tauri/file-icons/icon.icns src-tauri/file-icon.icns')
     sh('node src-tauri/scripts/bundle-mac-quicklook.mjs')
-    sh('node ./../tauri/tooling/cli/node/tauri.js build -b app')
+    sh('node ./../tauri/tooling/cli/node/tauri.js build --target universal-apple-darwin')
 }catch (e) {
     console.error(e)
 }

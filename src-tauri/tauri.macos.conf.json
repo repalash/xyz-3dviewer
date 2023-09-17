@@ -10,7 +10,8 @@
         "file-icon.icns"
       ],
       "macOS": {
-        "files": {"PlugIns": "PlugIns"}
+        "files": {"PlugIns": "PlugIns"},
+        "entitlements": "entitlements.macos.plist"
       }
     }
   }

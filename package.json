@@ -12,7 +12,7 @@
     "tauri:js:build": "tsc && cross-env BUILDING=tauri vite build",
 
     "tauri": "tauri",
-    "tauri:build": "node src-tauri/scripts/build-mac-bundle.mjs",
+    "tauri:build": "node -r dotenv/config src-tauri/scripts/build-mac-bundle.mjs",
     "tauri:dev": "tauri dev -- -- file.glb",
 
     "tauri:icon": "node src-tauri/scripts/update-icons.mjs",
