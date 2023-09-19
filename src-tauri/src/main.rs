@@ -57,7 +57,7 @@ fn main() {
             tauri::WindowBuilder::new(app, "main", Default::default())
                 .initialization_script(&format!("window.openedUrls = [`{opened_urls}`]"))
                 // .initialization_script(&format!("console.log(`{opened_urls}`)"))
-                .inner_size(800f64, 800f64)
+                .inner_size(800f64, 650f64)
                 .fullscreen(false)
                 .resizable(true)
                 .title("3D Model Viewer")

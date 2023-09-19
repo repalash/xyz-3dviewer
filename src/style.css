@@ -20,10 +20,9 @@ body {
   font-family: Santoshi, sans-serif;
   overflow: hidden;
   background-color: var(--main-background-light);
-
   @apply
   /*bg-gradient-to-t from-gray-800 via-gray-900 to-black */
-  h-screen w-screen;
+  h-screen w-screen duration-300 transition-colors;
 }
 
 .dark body{
@@ -53,13 +52,13 @@ body {
 }
 
 #canvas-overlay{
-  background-image: var(--main-background-light);
+  /*background-color: var(--main-background-light);*/
   opacity: 1;
   @apply transition-opacity duration-300;
 }
 
 .dark #canvas-overlay{
-  background-image: linear-gradient(75deg,var(--main-background-dark),#0e0e10 33%);
+  /*background-image: linear-gradient(75deg,var(--main-background-dark),#0e0e10 33%);*/
 }
 
 .main-title{
@@ -202,11 +201,13 @@ img {
 }
 
 .drop-box{
+  transition-property: color, text-decoration-color, fill, stroke, box-shadow, background-color, border-color;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
   @apply text-center text-xl mt-3
   select-none
   flex items-center justify-center shadow-2xl shadow-blue-500/30
   rounded-2xl
-  border
+  duration-300
 
     text-neutral-800
     border-neutral-200/80
@@ -234,7 +235,7 @@ img {
 }
 
 .generic-button{
-  transition-property: color, text-decoration-color, fill, stroke, box-shadow;
+  transition-property: color, text-decoration-color, fill, stroke, box-shadow, background-color, border-color;
   transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
 
   background-color: var(--main-background-light);
@@ -343,8 +344,20 @@ img {
   }
 }
 
+.download-button:disabled{
+    @apply bg-gray-300/40 text-gray-500 cursor-not-allowed;
+    /*@apply bg-gradient-to-r from-gray-400 via-gray-100 to-gray-400;*/
+}
+.dark .download-button:disabled{
+    @apply bg-gray-800/40 text-gray-400 cursor-not-allowed;
+    /*@apply bg-gradient-to-r from-gray-400 via-gray-100 to-gray-400;*/
+}
+
+.single-code{
+  @apply bg-gray-600/30 rounded-md px-1.5 py-1;
+}
 
 /* TODO: Coming soon */
-.desktop-only{
-  display: none;
-}
+/*.desktop-only{*/
+/*  display: none;*/
+/*}*/

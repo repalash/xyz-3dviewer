@@ -79,5 +79,9 @@ export const nativeWrapper = {
         // ])
         // await message('The update has been downloaded. The application will now relaunch to install the update.')
         // await relaunch()
+    },
+    openLink: async (url: string) => {
+        if(!window.__TAURI__) return;
+        openShell(url)
     }
 }

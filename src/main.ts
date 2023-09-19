@@ -43,6 +43,14 @@ const elements = {
     ['webgi-canvas']: gid('webgi-canvas')!,
     ['spinner-overlay']: gid('spinner-overlay')!,
     ['top-bar-side-buttons']: gid('top-bar-side-buttons')!,
+    ['download-popup-title-mac']: gid('download-popup-title-mac')!,
+    ['download-popup-title-win']: gid('download-popup-title-win')!,
+    ['download-popup-text-mac']: gid('download-popup-text-mac')!,
+    ['download-popup-text-win']: gid('download-popup-text-win')!,
+    ['download-popup-link']: gid('download-popup-link')! as HTMLAnchorElement,
+    ['download-popup-close-button']: gid('download-popup-close-button')! as HTMLAnchorElement,
+    ['download-button-mac']: gid('download-button-mac')! as HTMLButtonElement,
+    ['download-button-win']: gid('download-button-win')! as HTMLButtonElement,
 }
 const tooltips: PartialRecord<keyof typeof elements, string> = {
     ['dark-toggle-button']: 'Toggle dark mode',
@@ -104,6 +112,7 @@ function toggleSpinner(visible: boolean){
 const modalPopups = {
     ['enter-url-popup']: gid('enter-url-popup')!,
     ['alert-popup']: gid('alert-popup')!,
+    ['download-popup']: gid('download-popup')!,
 }
 elements['close-button'].style.display = 'none'
 elements['modal-overlay'].style.opacity = '0'
@@ -111,8 +120,9 @@ elements['modal-overlay'].style.display = 'none'
 elements['spinner-overlay'].style.display = 'none'
 elements['spinner-overlay'].style.opacity = '0'
 
+const checkTauri = nativeWrapper.check()
 const checkQL = nativeWrapper.checkQL()
-const native = nativeWrapper.check() || checkQL
+const native = checkTauri || checkQL
 elements['canvas-overlay'].style.opacity = native ? '0' : '1'
 elements['canvas-overlay'].style.display = native ? 'none' : 'block'
 
@@ -185,10 +195,41 @@ const checkUrl = (url: string)=>{
     }
 }
 
+const downloadVersions = {
+    mac: '0.1.0',
+    win: '0.1.0',
+}
+const downloadLinks = {
+    mac: 'https:/release.3dviewer.xyz/macos/v0.1.0/3D%20Model%20Viewer_'+downloadVersions.mac+'_universal.dmg',
+    win: ''
+} as const
+
+function downloadApp(type: keyof typeof downloadLinks){
+    const link =  downloadLinks[type]
+    elements['download-popup-title-mac'].style.display = type==='mac' ? 'block' : 'none'
+    elements['download-popup-title-win'].style.display = type==='win' ? 'block' : 'none'
+    elements['download-popup-text-mac'].style.display = type==='mac' ? 'block' : 'none'
+    elements['download-popup-text-win'].style.display = type==='win' ? 'block' : 'none'
+    elements['download-popup-link'].href = link
+    showModal('download-popup')
+    // open(link, '_blank')
+}
+
+elements['download-button-mac'].onclick = ()=> downloadApp('mac')
+elements['download-button-win'].onclick = ()=> downloadApp('win')
+
 // const darkColor = '#0e0e10'
 // const lightColor = '#e5e5e7'
 const handleEscapeKey = !checkQL
 const envMap = 'https://threejs.org/examples/textures/equirectangular/venice_sunset_1k.hdr'
+
+elements['enter-url-button'].onclick = ()=> showModal('enter-url-popup')
+elements['modal-overlay'].onclick = (ev)=>{
+    if(ev.target !== elements['modal-overlay']) return
+    closeModal()
+}
+elements['alert-popup-ok-button'].onclick = closeModal
+elements['download-popup-close-button'].onclick = closeModal
 
 async function init() {
 
@@ -260,11 +301,6 @@ async function init() {
 
     elements['choose-file-button'].onclick = ()=> viewer.getPlugin(DropzonePlugin)!.promptForFile()
     elements['close-button'].onclick = removeModel
-    elements['enter-url-button'].onclick = ()=> showModal('enter-url-popup')
-    elements['modal-overlay'].onclick = (ev)=>{
-        if(ev.target !== elements['modal-overlay']) return
-        closeModal()
-    }
     elements['enter-url-load-button'].onclick = loadEnteredUrl
     elements['enter-url-input'].onkeydown = (ev)=>{
         if(ev.key === 'Enter') loadEnteredUrl()
@@ -273,7 +309,6 @@ async function init() {
         // viewer.scene.setBackgroundColor(states.darkMode ? lightColor : darkColor)
         setDarkMode(!states.darkMode)
     }
-    elements['alert-popup-ok-button'].onclick = closeModal
 
     // remove model on escape key
     if(handleEscapeKey) document.onkeydown = (ev)=>{
@@ -357,6 +392,7 @@ async function init() {
     // console.log(result)
     // await timeout(500)
     // fadeOverlay(true, 300)
+
 
 }
 

@@ -181,7 +181,7 @@
                         </button>
                     </div>
                 </div>
-                <div class="drop-box download-button generic-button desktop-only">
+                <button class="drop-box download-button generic-button desktop-only" id="download-button-mac">
                     <svg fill="currentColor" class="w-1/2 h-full flex-1 min-w-[40px] pr-1" width="100" height="100"
                          xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
                          viewBox="0 0 512 512" xml:space="preserve">
@@ -200,8 +200,8 @@
                     <div class="basis-1/2 flex-1 text-base text-left">
                         Get Mac App <br/>(With&nbsp;QuickLook)
                     </div>
-                </div>
-                <div class="drop-box download-button generic-button desktop-only">
+                </button>
+                <button class="drop-box download-button generic-button desktop-only" id="download-button-win" disabled>
                     <svg class="w-1/2 h-full flex-1 min-w-[40px]" width="100" height="80" viewBox="0 9 54 30"
                          xmlns="http://www.w3.org/2000/svg">
                         <g transform="translate(271.22 -22.579)" fill="#0078d4">
@@ -212,9 +212,11 @@
                         </g>
                     </svg>
                     <div class="basis-1/2 flex-1 text-base text-left">
-                        Get<br/> Windows App
+<!--                        Get<br/> -->
+                        Windows App
+                        <br/>(Coming Soon)
                     </div>
-                </div>
+                </button>
             </div>
         </div>
     </div>
@@ -236,6 +238,29 @@
             </div>
             <button class="generic-button popup-modal-button"
                     id="alert-popup-ok-button">OK
+            </button>
+        </div>
+        <div class="drop-box modal-box !w-full !max-w-[600px]" id="download-popup">
+            <div id="download-popup-title" class="text-lg">
+                <span id="download-popup-title-mac">Downloading Mac App...</span>
+                <span id="download-popup-title-win">Downloading Windows App...</span>
+            </div>
+            <div id="download-popup-text" class="w-full text-sm text-left my-2 leading-6">
+                The download has been started, <a href="#DOWNLOAD" id="download-popup-link" class="underline underline-offset-2">click here</a> if it doesn't start automatically.
+                <br/>
+                <br/>
+                <span id="download-popup-text-mac">
+                    After download, open the <span class="single-code">.dmg</span> file and drag the <span class="single-code">3D Model Viewer.app</span> to the <span class="single-code">Applications</span> folder.<br/>
+                    Then, open the app to load any <span class="single-code">3D model file</span>, or open a file in the <span class="single-code">Finder</span> to preview it. <br/>
+                    The supported extensions are same as on this website.
+                </span>
+                <span id="download-popup-text-win">
+                    After download, open the <span class="single-code">.msi</span> file and install the application by following the instructions.<br/>
+                    Then, open the app to load any <span class="single-code">3D model file</span>, or open a file in the <span class="single-code">File Explorer</span> to preview it. <br/>
+                </span>
+            </div>
+            <button class="generic-button popup-modal-button"
+                    id="download-popup-close-button">Close
             </button>
         </div>
     </div>
