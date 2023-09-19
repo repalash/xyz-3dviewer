@@ -1,3 +1,8 @@
+import {check, Update} from '@tauri-apps/plugin-updater'
+// import {relaunch} from '@tauri-apps/plugin-process'
+import {ask} from '@tauri-apps/plugin-dialog'
+import {open as openShell} from '@tauri-apps/plugin-shell'
+
 async function readFile(path: string){
     if(!window.__TAURI__) return;
     path = decodeURI(path).replace(/^file:\/\//, '')
@@ -28,7 +33,51 @@ export const nativeWrapper = {
                     .then(c => loadFile(c ? new File([c], openedUrl) : undefined))
                     .catch(e => console.error(e)))
         }
+
+        // let update: Promise<Update|null> = Promise.resolve(null)
+
+        // if(window.__TAURI__){
+        //     update = check();
+        //     // (new Promise<void>(async (resolve) => {
+        //     //     const update = await check();
+        //     //     if (update) {
+        //     //         await update.downloadAndInstall();
+        //     //         await relaunch();
+        //     //     }
+        //     //     resolve()
+        //     // }))
+        // }
         return promises
     },
-    finish: async ()=> window.quicklook?.finishedLoading()
+    checkUpdate: async () => window.__TAURI__ ? check({}) : null,
+    finish: async ()=> window.quicklook?.finishedLoading(),
+    askUpdate: async (update: Update) => {
+        if(!window.__TAURI__) return false;
+        return ask(
+            `Version ${update.version} is now available, you have ${update.currentVersion}.\n\nv${update.version} Release Notes: \n${update.body}\n\nWould you like to download the latest version now?`, {
+            title: 'A new version of 3D Model Viewer is available',
+            type: 'info',
+            okLabel: 'Download Update',
+            cancelLabel: 'Not now',
+        })
+        // return ask(
+        //     `Version ${update.version} is now available, you have ${update.currentVersion}.\n\nv${update.version} Release Notes: \n${update.body}\n\nWould you like to update to the latest version now?`, {
+        //     title: 'A new version of 3D Model Viewer is available',
+        //     type: 'info',
+        //     okLabel: 'Update',
+        //     cancelLabel: 'Not now',
+        // })
+    },
+    doUpdate: async (update: Update) => {
+        console.log('update available', update)
+        const platform = navigator && navigator.platform ? (navigator.platform.toLowerCase().startsWith('mac') ? 'mac' : navigator.platform.toLowerCase().startsWith('win') ? 'win' : '') : ''
+        openShell('https://3dviewer.xyz/?'+['download',platform].join('&'))
+
+        // await Promise.all([
+        //     message('Downloading the update in the background. You will be notified when it is ready to install.'),
+        //     update.downloadAndInstall()
+        // ])
+        // await message('The update has been downloaded. The application will now relaunch to install the update.')
+        // await relaunch()
+    }
 }

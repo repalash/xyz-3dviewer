@@ -18,13 +18,17 @@ struct OpenedUrls(Mutex<Option<Vec<url::Url>>>);
 fn main() {
     tauri::Builder::default()
         // .plugin(tauri_plugin_window::init())
-        // .plugin(tauri_plugin_shell::init())
+        .plugin(tauri_plugin_shell::init())
         // .plugin(tauri_plugin_fs::init())
+        .plugin(tauri_plugin_dialog::init())
+        // .plugin(tauri_plugin_process::init())
         .invoke_handler(tauri::generate_handler![read_file])
         .manage(OpenedUrls(Default::default()))
         .setup(|app| {
-            // https://github.com/tauri-apps/tauri/blob/753900dd6e549aaf56f419144382669e3b246404/examples/file-associations/src-tauri/src/main.rs
+            #[cfg(desktop)]
+            app.handle().plugin(tauri_plugin_updater::Builder::new().build())?;
 
+            // https://github.com/tauri-apps/tauri/blob/753900dd6e549aaf56f419144382669e3b246404/examples/file-associations/src-tauri/src/main.rs
             #[cfg(any(windows, target_os = "linux"))]
             {
                 // NOTICE: `args` may include URL protocol (`your-app-protocol://`) or arguments (`--`) if app supports them.
@@ -53,7 +57,7 @@ fn main() {
             tauri::WindowBuilder::new(app, "main", Default::default())
                 .initialization_script(&format!("window.openedUrls = [`{opened_urls}`]"))
                 // .initialization_script(&format!("console.log(`{opened_urls}`)"))
-                .inner_size(800f64, 600f64)
+                .inner_size(800f64, 800f64)
                 .fullscreen(false)
                 .resizable(true)
                 .title("3D Model Viewer")

@@ -1,6 +1,7 @@
 import path from 'node:path'
 import fs from 'node:fs'
 import {SupportedExtensions} from "./supported-extensions.mjs";
+import {copyrightText, utisPrefix} from "./mac-consts.js";
 
 const template1 = (id, label, exts, mime, role = 'Viewer', handler = 'Default')=>{
     return `
@@ -21,7 +22,7 @@ ${mime.map(a=>'  <string>'+a+'</string>').join('\n')}
  </array>
  <key>LSItemContentTypes</key>
  <array>
-  <string>xyz.3dviewer.utis.${id}</string>
+  <string>${utisPrefix}.utis.${id}</string>
  </array>
  <key>CFBundleTypeIconFile</key>
  <string>file-icon.icns</string>
@@ -39,7 +40,7 @@ const template2 = (id, label, exts, mime, role = 'Viewer', handler = 'Default')=
  <key>UTTypeDescription</key>
  <string>${label}</string>
  <key>UTTypeIdentifier</key>
- <string>xyz.3dviewer.utis.${id}</string>
+ <string>${utisPrefix}.utis.${id}</string>
  <key>UTTypeTagSpecification</key>
  <dict>
   <key>public.filename-extension</key>
@@ -82,7 +83,7 @@ const base = `<?xml version="1.0" encoding="UTF-8"?>
             <!--\t\t\t<string>QLGenerator</string>-->
             <!--\t\t\t<key>LSItemContentTypes</key>-->
             <!--\t\t\t<array>-->
-            <!--\t\t\t\t<string>xyz.3dviewer.utis.glb</string>-->
+            <!--\t\t\t\t<string>${utisPrefix}.utis.glb</string>-->
             <!--\t\t\t</array>-->
             <!--\t\t</dict>-->
 ${SupportedExtensions.map(i=>template1(...i)).join('\n')}
@@ -98,7 +99,7 @@ ${SupportedExtensions.map(i=>template2(...i)).join('\n')}
         <!--\tNSDownloadsUbiquitousContents-->
 
         <key>NSHumanReadableCopyright</key>
-        <string>Copyright © 2023 Palash Bansal (palash@shaders.app). All rights reserved.</string>
+        <string>${copyrightText}</string>
         <!--\t<key>QLNeedsToBeRunInMainThread</key>-->
         <!--\t<false/>-->
         <!--\t<key>QLPreviewHeight</key>-->

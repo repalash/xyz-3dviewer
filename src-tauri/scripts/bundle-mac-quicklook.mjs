@@ -4,6 +4,9 @@ import fs from 'node:fs'
 import os from 'node:os'
 import {SupportedExtensions} from "./supported-extensions.mjs";
 import {initDir, sh, replacePlistValues} from "../../scripts/utils.mjs";
+import {identifier, utisPrefix} from "./mac-consts.js";
+
+const name = '3D Model Previewer'
 
 initDir()
 
@@ -15,9 +18,7 @@ function run() {
     }
 
     const cwd = process.cwd()
-    const name = '3D Model Previewer'
-    const identifier = "xyz.3dviewer.macos"
-    const utis = SupportedExtensions.map(a=>'xyz.3dviewer.utis.'+a[0])
+    const utis = SupportedExtensions.map(a=>utisPrefix+'.utis.'+a[0])
 
     const pluginDir = path.join(cwd, `src-tauri/PlugIns`)
 

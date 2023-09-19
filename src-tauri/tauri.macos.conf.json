@@ -14,5 +14,10 @@
         "entitlements": "entitlements.macos.plist"
       }
     }
+  },
+  "plugins": {
+    "updater": {
+      "endpoints": ["https://release.3dviewer.xyz/macos/version.json?{{target}}_{{arch}}_{{current_version}}"]
+    }
   }
 }

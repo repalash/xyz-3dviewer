@@ -5,8 +5,10 @@ export function initDir(root = '/../'){
     const __dirname = path.dirname(new URL(import.meta.url).pathname)
     // make sure current working directory is the root of the project
     process.chdir(path.join(__dirname, root))
+    const cwd = process.cwd()
     // print the current working directory
-    console.log("Running Script in", process.cwd())
+    console.log("Running Script in", cwd)
+    return cwd
 }
 
 export function sh(cmd){

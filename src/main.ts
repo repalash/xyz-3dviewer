@@ -343,6 +343,13 @@ async function init() {
 
     await nativeWrapper.finish()
 
+    const updateCheck = nativeWrapper.checkUpdate()
+
+    const updateResponse = await updateCheck;
+    if(updateResponse && await nativeWrapper.askUpdate(updateResponse)){
+        nativeWrapper.doUpdate(updateResponse)
+    }
+
     // const result = await viewer.load('https://threejs.org/examples/models/gltf/DamagedHelmet/glTF/DamagedHelmet.gltf', {
     //     autoCenter: true,
     //     autoScale: true,

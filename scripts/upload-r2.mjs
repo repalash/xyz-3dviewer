@@ -16,8 +16,8 @@ sh(`rm -rf dist`);
 sh(`npm run build-website`);
 sh(`rm -f dist/.DS_Store`);
 
-sh(`echo Uploading ${source} to $CFR2_BUCKET_NAME${dest}/`);
-sh(`rclone sync ${source} cfr2:$CFR2_BUCKET_NAME${dest}/ --exclude="versions/**"`)
+sh(`echo Uploading ${source} to $CFR2_WEBSITE_BUCKET_NAME${dest}/`);
+sh(`rclone sync ${source} cfr2:$CFR2_WEBSITE_BUCKET_NAME${dest}/ --exclude="versions/**"`)
 
-sh(`echo Uploading ${source} to $CFR2_BUCKET_NAME${dest}/versions/$npm_package_version/`);
-sh(`rclone sync ${source} cfr2:$CFR2_BUCKET_NAME${dest}/versions/$npm_package_version/`)
+sh(`echo Uploading ${source} to $CFR2_WEBSITE_BUCKET_NAME${dest}/versions/$npm_package_version/`);
+sh(`rclone sync ${source} cfr2:$CFR2_WEBSITE_BUCKET_NAME${dest}/versions/$npm_package_version/`)
