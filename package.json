@@ -42,7 +42,7 @@
     "@tauri-apps/plugin-process": "file:./../tauri-plugins/plugins-workspace/plugins/process/",
     "@tauri-apps/plugin-dialog": "file:./../tauri-plugins/plugins-workspace/plugins/dialog/",
     "vite-plugin-singlefile": "^0.13.5",
-    "quicklookjs": "file:./../quicklookjs/quicklookjs-0.0.4.tgz",
+    "quicklookjs": "^1.0.1",
     "@types/node": "^20.6.0",
     "cross-env": "^7.0.3",
     "changelog-parser": "^3.0.1"

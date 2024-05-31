@@ -59,6 +59,234 @@ ${exts.map(a=>'  <string>'+a+'</string>').join('\n')}
 }
 
 
+const _oldDefaultDocumentTypes = `
+<dict>
+ <key>CFBundleTypeExtensions</key>
+ <array>
+  <string>glb</string>
+ </array>
+ <key>CFBundleTypeName</key>
+ <string>glb</string>
+ <key>CFBundleTypeRole</key>
+ <string>Editor</string>
+</dict>
+<dict>
+ <key>CFBundleTypeRole</key>
+ <string>QLGenerator</string>
+ <key>LSItemContentTypes</key>
+ <array>
+  <string>${utisPrefix}.utis.glb</string>
+ </array>
+</dict>
+`
+const defaultDocumentTypes = `
+<dict>
+    <key>CFBundleTypeName</key>
+    <string>GL Transmission Format</string>
+    <key>CFBundleTypeRole</key>
+    <string>Editor</string>
+    <key>LSHandlerRank</key>
+    <string>Default</string>
+    <key>CFBundleTypeMIMETypes</key>
+    <array>
+        <string>model/gltf</string>
+        <string>model/gltf-binary</string>
+    </array>
+    <key>LSItemContentTypes</key>
+    <array>
+        <string>org.khronos.gltf</string>
+        <string>org.khronos.glb</string>
+    </array>
+</dict>
+<dict>
+    <key>CFBundleTypeName</key>
+    <string>glTF Binary File</string>
+    <key>CFBundleTypeRole</key>
+    <string>None</string>
+    <key>LSItemContentTypes</key>
+    <array>
+        <string>org.khronos.bin</string>
+    </array>
+    <key>NSIsRelatedItemType</key>
+    <true/>
+</dict>
+<dict>
+    <key>CFBundleTypeName</key>
+    <string>Wavefront Object File</string>
+    <key>CFBundleTypeRole</key>
+    <string>Viewer</string>
+    <key>LSHandlerRank</key>
+    <string>Default</string>
+    <key>LSItemContentTypes</key>
+    <array>
+        <string>public.geometry-definition-format</string>
+    </array>
+</dict>
+<dict>
+    <key>CFBundleTypeName</key>
+    <string>Wavefront Material File</string>
+    <key>CFBundleTypeRole</key>
+    <string>None</string>
+    <key>LSItemContentTypes</key>
+    <array>
+        <string>com.wavefront.mtl</string>
+    </array>
+    <key>NSIsRelatedItemType</key>
+    <true/>
+</dict>
+<dict>
+    <key>CFBundleTypeName</key>
+    <string>FBX File</string>
+    <key>CFBundleTypeRole</key>
+    <string>Viewer</string>
+    <key>LSHandlerRank</key>
+    <string>Default</string>
+    <key>LSItemContentTypes</key>
+    <array>
+        <string>com.autodesk.mac.fbx</string>
+    </array>
+</dict>
+<!--<dict>-->
+<!--    <key>CFBundleTypeName</key>-->
+<!--    <string>USD File</string>-->
+<!--    <key>CFBundleTypeRole</key>-->
+<!--    <string>Viewer</string>-->
+<!--    <key>LSHandlerRank</key>-->
+<!--    <string>Default</string>-->
+<!--    <key>LSItemContentTypes</key>-->
+<!--    <array>-->
+<!--        <string>com.pixar.universal-scene-description</string>-->
+<!--    </array>-->
+<!--</dict>-->
+<dict>
+    <key>CFBundleTypeName</key>
+    <string>USDZ Package</string>
+    <key>CFBundleTypeRole</key>
+    <string>Viewer</string>
+    <key>LSHandlerRank</key>
+    <string>Alternate</string>
+    <key>LSItemContentTypes</key>
+    <array>
+        <string>com.pixar.universal-scene-description-mobile</string>
+    </array>
+</dict>
+`
+const defaultImportedTypeDecls = `
+<dict>
+<key>UTTypeConformsTo</key>
+<array>
+    <string>public.json</string>
+    <string>public.3d-content</string>
+</array>
+<key>UTTypeDescription</key>
+<string>GL Transmission Format - JSON</string>
+<key>UTTypeIdentifier</key>
+<string>org.khronos.gltf</string>
+<key>UTTypeReferenceURL</key>
+<string>https://www.khronos.org/gltf/</string>
+<key>UTTypeTagSpecification</key>
+<dict>
+    <key>public.filename-extension</key>
+    <array>
+        <string>gltf</string>
+    </array>
+</dict>
+</dict>
+<dict>
+<key>UTTypeConformsTo</key>
+<array>
+    <string>public.data</string>
+</array>
+<key>UTTypeDescription</key>
+<string>glTF Binary File</string>
+<key>UTTypeIdentifier</key>
+<string>org.khronos.bin</string>
+<key>UTTypeReferenceURL</key>
+<string>https://www.khronos.org/gltf/</string>
+<key>UTTypeTagSpecification</key>
+<dict>
+    <key>public.filename-extension</key>
+    <array>
+        <string>bin</string>
+    </array>
+</dict>
+</dict>
+<dict>
+<key>UTTypeConformsTo</key>
+<array>
+    <string>public.data</string>
+    <string>public.3d-content</string>
+</array>
+<key>UTTypeDescription</key>
+<string>GL Transmission Format - Binary</string>
+<key>UTTypeIdentifier</key>
+<string>org.khronos.glb</string>
+<key>UTTypeReferenceURL</key>
+<string>https://www.khronos.org/gltf/</string>
+<key>UTTypeTagSpecification</key>
+<dict>
+    <key>public.filename-extension</key>
+    <array>
+        <string>glb</string>
+    </array>
+</dict>
+</dict>
+<dict>
+<key>UTTypeConformsTo</key>
+<array>
+    <string>public.data</string>
+    <string>public.3d-content</string>
+</array>
+<key>UTTypeDescription</key>
+<string>FBX File</string>
+<key>UTTypeIdentifier</key>
+<string>com.autodesk.mac.fbx</string>
+<key>UTTypeReferenceURL</key>
+<string>http://www.autodesk.com/fbx</string>
+<key>UTTypeTagSpecification</key>
+<dict>
+    <key>public.filename-extension</key>
+    <array>
+        <string>fbx</string>
+    </array>
+</dict>
+</dict>
+<dict>
+<key>UTTypeConformsTo</key>
+<array>
+    <string>public.text</string>
+    <string>public.3d-content</string>
+</array>
+<key>UTTypeDescription</key>
+<string>Wavefront Object File</string>
+<key>UTTypeIdentifier</key>
+<string>public.geometry-definition-format</string>
+<key>UTTypeTagSpecification</key>
+<dict>
+    <key>public.filename-extension</key>
+    <array>
+        <string>obj</string>
+    </array>
+</dict>
+</dict>
+<dict>
+<key>UTTypeConformsTo</key>
+<array>
+    <string>public.text</string>
+</array>
+<key>UTTypeDescription</key>
+<string>Wavefront Material File</string>
+<key>UTTypeIdentifier</key>
+<string>com.wavefront.mtl</string>
+<key>UTTypeTagSpecification</key>
+<dict>
+    <key>public.filename-extension</key>
+    <array>
+        <string>mtl</string>
+    </array>
+</dict>
+</dict>
+`
 
 // <!-- https://developer.apple.com/documentation/bundleresources/information_property_list/cfbundledocumenttypes -->
 const base = `<?xml version="1.0" encoding="UTF-8"?>
@@ -68,51 +296,38 @@ const base = `<?xml version="1.0" encoding="UTF-8"?>
     <dict>
         <key>CFBundleDocumentTypes</key>
         <array>
-            <!--\t\t<dict>-->
-            <!--\t\t\t<key>CFBundleTypeExtensions</key>-->
-            <!--\t\t\t<array>-->
-            <!--\t\t\t\t<string>glb</string>-->
-            <!--\t\t\t</array>-->
-            <!--\t\t\t<key>CFBundleTypeName</key>-->
-            <!--\t\t\t<string>glb</string>-->
-            <!--\t\t\t<key>CFBundleTypeRole</key>-->
-            <!--\t\t\t<string>Editor</string>-->
-            <!--\t\t</dict>-->
-            <!--\t\t<dict>-->
-            <!--\t\t\t<key>CFBundleTypeRole</key>-->
-            <!--\t\t\t<string>QLGenerator</string>-->
-            <!--\t\t\t<key>LSItemContentTypes</key>-->
-            <!--\t\t\t<array>-->
-            <!--\t\t\t\t<string>${utisPrefix}.utis.glb</string>-->
-            <!--\t\t\t</array>-->
-            <!--\t\t</dict>-->
+${defaultDocumentTypes}
 ${SupportedExtensions.map(i=>template1(...i)).join('\n')}
         </array>
         <key>UTImportedTypeDeclarations</key>
         <array>
+${defaultImportedTypeDecls}
 ${SupportedExtensions.map(i=>template2(...i)).join('\n')}
         </array>
 
-
         <key>LSSupportsOpeningDocumentsInPlace</key>
         <true/>
-        <!--\tNSDownloadsUbiquitousContents-->
+        
+        <!--NSDownloadsUbiquitousContents-->
 
         <key>NSHumanReadableCopyright</key>
         <string>${copyrightText}</string>
-        <!--\t<key>QLNeedsToBeRunInMainThread</key>-->
-        <!--\t<false/>-->
-        <!--\t<key>QLPreviewHeight</key>-->
-        <!--\t<integer>400</integer>-->
-        <!--\t<key>QLPreviewWidth</key>-->
-        <!--\t<integer>400</integer>-->
-        <!--\t<key>QLSupportsConcurrentRequests</key>-->
-        <!--\t<false/>-->
-        <!--\t<key>QLThumbnailMinimumSize</key>-->
-        <!--\t<real>17</real>-->
-
+        
     </dict>
 </plist>
+`
+
+const _removedFromBase = `
+        <!--<key>QLNeedsToBeRunInMainThread</key>-->
+        <!--<false/>-->
+        <!--<key>QLPreviewHeight</key>-->
+        <!--<integer>400</integer>-->
+        <!--<key>QLPreviewWidth</key>-->
+        <!--<integer>400</integer>-->
+        <!--<key>QLSupportsConcurrentRequests</key>-->
+        <!--<false/>-->
+        <!--<key>QLThumbnailMinimumSize</key>-->
+        <!--<real>17</real>-->
 `
 
 const __dirname = path.dirname(new URL(import.meta.url).pathname)

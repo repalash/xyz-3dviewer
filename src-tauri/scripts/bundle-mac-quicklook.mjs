@@ -46,7 +46,7 @@ function run() {
         CFBundleName: name,
         pagePath: 'index.html',
         preferredContentSize: '{800,600}',
-        drawsBackground: false,
+        transparentBackground: true,
         loadingStrategy: 'waitForSignal',
     }).replace(/(<key>QLSupportedContentTypes<\/key>\s*<array>\s*)([\s\S]*?)(\s*<\/array>)/,
         '$1'+utis.map(uti => `\n\t\t\t\t<string>${uti}</string>`).join('')+'$3')
