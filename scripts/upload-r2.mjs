@@ -10,10 +10,14 @@ if (process.argv.length !== 4) {
 
 const source = process.argv[2];
 const dest = process.argv[3].replace(/\/$/,'');
+if(!process.env.CFR2_WEBSITE_BUCKET_NAME){
+    console.error('CFR2_WEBSITE_BUCKET_NAME not set in the env.');
+    process.exit(1);
+}
 
 // takes data from .env
 sh(`rm -rf dist`);
-sh(`npm run build-website`);
+sh(`npm run website:build`);
 sh(`rm -f dist/.DS_Store`);
 
 sh(`echo Uploading ${source} to $CFR2_WEBSITE_BUCKET_NAME${dest}/`);

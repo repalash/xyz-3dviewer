@@ -3,6 +3,7 @@ import path from "node:path";
 import fs from "node:fs";
 import parseChangelog from "changelog-parser"
 
+// Note: this file needs to be run with .env. like `node -r dotenv/config src-tauri/scripts/build-mac-bundle.mjs`
 const basePath = initDir()
 
 if(process.platform !== 'darwin') {
@@ -10,17 +11,36 @@ if(process.platform !== 'darwin') {
     process.exit(1)
 }
 
+// sh('rm src-tauri/file-icon.icns')
+// sh('rm src-tauri/Info.plist')
+// sh('rm -rf src-tauri/PluginIns/')
 try {
     sh('node src-tauri/scripts/generate-Info-plist.mjs')
     sh('cp src-tauri/file-icons/icon.icns src-tauri/file-icon.icns')
+
+    sh('npm run tauri:js:build')
+
     sh('node src-tauri/scripts/bundle-mac-quicklook.mjs')
-    sh('node ./../tauri/tooling/cli/node/tauri.js build --target universal-apple-darwin')
+
+    const dmgBackground = 'mac_dmg_background.png'
+    const dmgBackgroundEnv = {
+        BACKGROUND_FILE: path.resolve(basePath, 'src-tauri/assets/'+dmgBackground),
+        BACKGROUND_FILE_NAME: dmgBackground,
+        BACKGROUND_CLAUSE: `set background picture of opts to file ".background:${dmgBackground}"`,
+        REPOSITION_HIDDEN_FILES_CLAUSE: 'set position of every item to {theBottomRightX + 100, 100}',
+    }
+    const oldEnv = Object.keys(dmgBackgroundEnv).map(k => process.env[k])
+    Object.assign(process.env, dmgBackgroundEnv)
+
+    sh('RUST_BACKTRACE=1 node ./../tauri/tooling/cli/node/tauri.js build -v --target universal-apple-darwin')
+
+    Object.keys(dmgBackgroundEnv).forEach(k => process.env[k] = oldEnv[k])
 }catch (e) {
     console.error(e)
 }
 // sh('rm src-tauri/file-icon.icns')
-sh('rm src-tauri/Info.plist')
-sh('rm -rf src-tauri/PluginIns/')
+// sh('rm src-tauri/Info.plist')
+// sh('rm -rf src-tauri/PluginIns/')
 
 // if(process.argv[2] === 'run') {
 //     sh('open ./src-tauri/target/release/bundle-mac.app')
@@ -92,6 +112,8 @@ if(process.argv.includes('--release')) {
 
     const distDir = path.join(basePath, 'dist-tauri', type)
 
+    sh(`rm -rf ${distDir}`)
+
     const distFiles = [
         dmgPath,
         updaterPath,
@@ -103,6 +125,11 @@ if(process.argv.includes('--release')) {
 
     const source = distDir
     const dest = `/${type}/v${version}`
+
+    if(!process.env.CFR2_RELEASE_BUCKET_NAME) {
+        console.error('Missing CFR2_RELEASE_BUCKET_NAME in env')
+        process.exit(1)
+    }
 
     sh(`echo Uploading ${source} to $CFR2_RELEASE_BUCKET_NAME${dest}/`);
     sh(`rclone sync ${source} cfr2:$CFR2_RELEASE_BUCKET_NAME${dest}/`)

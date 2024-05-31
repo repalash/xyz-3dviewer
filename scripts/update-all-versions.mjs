@@ -4,7 +4,7 @@ import fs from "node:fs";
 
 const basePath = initDir()
 
-const newVersion = process.argv.find(a => a.startsWith('--version=')).split('=')[1]
+const newVersion = process.argv.find(a => a.startsWith('--version='))?.split('=')[1]
 
 const packageJsonPath = path.resolve(basePath, 'package.json')
 const tauriConfigPaths = [

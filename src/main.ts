@@ -1,4 +1,6 @@
 import {
+    AmbientLight,
+    DirectionalLight,
     DropzonePlugin, HemisphereLight, IAsset,
     KTX2LoadPlugin,
     KTXLoadPlugin, PartialRecord,
@@ -126,12 +128,18 @@ const native = checkTauri || checkQL
 elements['canvas-overlay'].style.opacity = native ? '0' : '1'
 elements['canvas-overlay'].style.display = native ? 'none' : 'block'
 
+if(native){
+    document.querySelectorAll('.web-only').forEach((v:any)=>v.style.display='none')
+}
+
 if(checkQL) {
     document.documentElement.style.background = 'transparent'
     document.body.style.background = 'transparent'
     elements['canvas-overlay'].style.background = 'transparent'
 
     elements['top-bar-side-buttons'].style.display = 'none'
+}else {
+    document.body.style.transition = 'background-color .3s cubic-bezier(0.4, 0, 0.2, 1)'
 }
 
 setDarkMode(states.darkMode)
@@ -196,11 +204,11 @@ const checkUrl = (url: string)=>{
 }
 
 const downloadVersions = {
-    mac: '0.1.0',
-    win: '0.1.0',
+    mac: '0.2.0',
+    win: '0.0.0',
 }
 const downloadLinks = {
-    mac: 'https:/release.3dviewer.xyz/macos/v0.1.0/3D%20Model%20Viewer_'+downloadVersions.mac+'_universal.dmg',
+    mac: `https://release.3dviewer.xyz/macos/v${downloadVersions.mac}/3D%20Model%20Viewer_${downloadVersions.mac}_universal.dmg`,
     win: ''
 } as const
 
@@ -212,7 +220,7 @@ function downloadApp(type: keyof typeof downloadLinks){
     elements['download-popup-text-win'].style.display = type==='win' ? 'block' : 'none'
     elements['download-popup-link'].href = link
     showModal('download-popup')
-    // open(link, '_blank')
+    open(link, '_blank')
 }
 
 elements['download-button-mac'].onclick = ()=> downloadApp('mac')
@@ -318,6 +326,8 @@ async function init() {
     initSamples(loadModel)
 
     viewer.scene.addObject(new HemisphereLight(0xffffff, 0x444444, 3), {addToRoot: true})
+    viewer.scene.addObject(new DirectionalLight(0xeeeeff, 3), {addToRoot: true})
+    viewer.scene.addObject(new AmbientLight(0xeeeeff, 0.25), {addToRoot: true})
 
     viewer.scene.addEventListener('addSceneObject', ()=> {
         toggleSpinner(false)
