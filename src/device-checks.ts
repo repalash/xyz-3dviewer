@@ -30,6 +30,9 @@ export function isHighPerformanceCheck() {
             !renderer.match(/Apple GPU/) &&
             !renderer.match(/Apple A1[4-9]/)
         ) isHighPerformance = false;
+        if(
+            renderer.match(/Apple M1[,$]/) // disable for m1
+        ) isHighPerformance = false;
     } else if (renderer.includes('Adreno')) {
         if (!renderer.match(/Adreno [5-9]/)) isHighPerformance = false;
     } else if (renderer.includes('Intel')) {

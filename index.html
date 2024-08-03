@@ -112,7 +112,7 @@
     </div>
 </div>
 <div id="webgi-canvas-container" class="w-full h-full relative">
-    <canvas id="webgi-canvas" class="w-full h-full absolute top-0 left-0"></canvas>
+    <canvas id="webgi-canvas" class="w-full h-full absolute top-0 left-0" tabindex="0"></canvas>
     <div id="spinner-overlay" class="absolute w-full h-full flex-col justify-center items-center hidden">
         <div class="inline-block h-8 w-8 animate-spin rounded-full
         border-4 border-solid border-current border-r-transparent
@@ -131,7 +131,8 @@
                 <div class="drop-box model-drop-box w-full h-auto flex-col p-6 gap-4 col-span-2">
                     <h3 class="transition-none">Drag and drop files here</h3>
                     <h3 class="sub-title sub-title-buttons grid grid-cols-5 sm:grid-cols-8 gap-1">
-                        <span id="btn-gltf" class="long-ext-button">gltf<span class="long-extra"> / glb</span></span>
+                        <span id="btn-gltf">gltf</span></span>
+                        <span id="btn-glb">glb</span></span>
                         <span id="btn-fbx">fbx</span>
                         <span id="btn-obj">obj</span>
                         <span id="btn-stl">stl</span>
@@ -140,6 +141,7 @@
                         <span id="btn-ply">ply</span>
                         <!--<span id="btn-nrrd">nrrd</span>-->
                         <!--<span id="btn-mmd">mmd</span>-->
+                        <span id="btn-blend">blend</span>
                         <span id="btn-threemf" id="btn-3mf">3mf</span>
                         <span id="btn-dae" class="long-ext-button">collada<span class="long-extra"> / dae</span></span>
                         <span id="btn-amf">amf</span>
@@ -155,7 +157,7 @@
                         <!--<span id="btn-pdb">pdb</span>-->
                         <span id="btn-threeds">3ds</span>
                         <span id="btn-vtk">vtk</span>
-                        <span id="btn-gcode" class="long-ext-button">gcode</span>
+                        <span id="btn-gcode">gcode</span>
                         <span id="btn-xyz">xyz</span>
                         <span id="btn-ldraw" class="long-ext-button">ldraw<span class="long-extra"> / mpd</span></span>
                         <!--<span id="btn-zip">zip</span>-->

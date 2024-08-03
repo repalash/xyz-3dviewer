@@ -54,7 +54,7 @@ export const nativeWrapper = {
     askUpdate: async (update: Update) => {
         if(!window.__TAURI__) return false;
         const lastAsk = localStorage.getItem('lastAskUpdate')
-        if(lastAsk && Date.now() - parseInt(lastAsk) < 1000*60*60*24*7) return false; // 1 week
+        if(lastAsk && Date.now() - parseInt(lastAsk) < 1000*60*60*24*1) return false; // 1 day
         localStorage.setItem('lastAskUpdate', Date.now().toString())
         return ask(
             `Version ${update.version} is now available, you have ${update.currentVersion}.\n\nv${update.version} Release Notes: \n${update.body}\n\nWould you like to download the latest version now?`, {

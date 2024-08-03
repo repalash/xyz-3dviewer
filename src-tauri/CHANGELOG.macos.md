@@ -2,8 +2,25 @@
 
 App for viewing and quicklook 3d models on MacOS.
 
-## unreleased
-Minor fixes
+## 0.3.0 - 2024-08-04
+
+Fixes and Improvements
+
+### Notes
+
+- Add very basic support for loading .blend files.
+- Fix file type(UTI) conflict with Apple Reality Composer for several file types.
+- Improved rendering and performance.
+- Automatic playback of GLTF animations and toggle using spacebar.
+- Fix an issue where quicklook process does not exit automatically. 
+
+### Changes
+- Add BlendLoadPlugin, other plugins from threepipe.
+- Update Threepipe to 0.0.32
+- Update Tauri to 2.0.0-rc.0
+- Force exit quicklook process on hide/close.
+- Hide update prompt for 1 day when dismissed
+- Add proper LSItemContentTypes for gltf, obj, mtl, fbx and usdz
 
 ## 0.2.0 - 2023-09-18
 

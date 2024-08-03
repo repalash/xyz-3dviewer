@@ -1,14 +1,42 @@
 import {
     AmbientLight,
+    CameraViewPlugin,
+    CanvasSnapshotPlugin,
+    ChromaticAberrationPlugin,
+    ClearcoatTintPlugin,
+    CustomBumpMapPlugin,
     DirectionalLight,
-    DropzonePlugin, HemisphereLight, IAsset,
+    DropzonePlugin,
+    // EditorViewWidgetPlugin,
+    FilmicGrainPlugin,
+    FragmentClippingExtensionPlugin,
+    FrameFadePlugin,
+    // GBufferPlugin,
+    getUrlQueryParam,
+    GLTFAnimationPlugin,
+    GLTFKHRMaterialVariantsPlugin,
+    GLTFMeshOptDecodePlugin,
+    // HalfFloatType,
+    HDRiGroundPlugin,
+    HemisphereLight,
+    IAsset,
+    InteractionPromptPlugin,
     KTX2LoadPlugin,
-    KTXLoadPlugin, PartialRecord,
+    KTXLoadPlugin,
+    NoiseBumpMaterialPlugin,
+    ParallaxMappingPlugin,
+    PartialRecord,
     PLYLoadPlugin,
+    ProgressivePlugin,
     Rhino3dmLoadPlugin,
+    SSAAPlugin,
+    // SSAOPlugin,
     STLLoadPlugin,
-    ThreeViewer, timeout,
-    USDZLoadPlugin
+    ThreeViewer,
+    timeout,
+    // UnsignedByteType,
+    USDZLoadPlugin,
+    VignettePlugin
 } from 'threepipe'
 import './style.css'
 import {extraImportPlugins} from '@threepipe/plugins-extra-importers'
@@ -16,7 +44,9 @@ import {initSamples} from './sample-files.ts'
 import tippy from 'tippy.js';
 import 'tippy.js/dist/tippy.css';
 import {isHighPerformanceCheck, isMobileCheck} from './device-checks.ts'
-import {nativeWrapper} from './tauri-helpers.ts' // optional for styling
+import {nativeWrapper} from './tauri-helpers.ts'
+import {MaterialConfiguratorPlugin, SwitchNodePlugin} from "@threepipe/plugin-configurator";
+import {BlendLoadPlugin} from "@threepipe/plugin-blend-importer";
 
 // todo
 // import draco_decoder from './libs/draco_decoder.1.5.6.js?raw'
@@ -274,21 +304,63 @@ async function init() {
                 autoImportZipContents: true,
             }
         },
-        debug: false,
+        debug: getUrlQueryParam('debug') !== null,
         renderScale: Math.min(window.devicePixelRatio, isHighPerformance ? 2 : 1.5)
     })
     viewer.scene.backgroundColor = null;
     // viewer.scene.setBackgroundColor(states.darkMode ? darkColor : lightColor)
 
-    await viewer.addPlugins([
+    const processingPlugins = [
+        GLTFAnimationPlugin,
+        // new EditorViewWidgetPlugin("bottom-left"),
+        CameraViewPlugin,
+        // GLTFDracoExportPlugin,
+        ClearcoatTintPlugin,
+        FragmentClippingExtensionPlugin,
+        NoiseBumpMaterialPlugin,
+        CustomBumpMapPlugin,
+        new ParallaxMappingPlugin(false),
+        GLTFKHRMaterialVariantsPlugin,
+        // VirtualCamerasPlugin,
+        new HDRiGroundPlugin(false, true),
+        CanvasSnapshotPlugin,
+        MaterialConfiguratorPlugin,
+        SwitchNodePlugin,
+        InteractionPromptPlugin,
+        // TransfrSharePlugin,
+    ]
+    const postProcessPlugins = [
+        new ProgressivePlugin(),
+        // new GBufferPlugin(HalfFloatType, true, true, true),
+        new SSAAPlugin(),
+        new FrameFadePlugin(),
+        new VignettePlugin(false),
+        new ChromaticAberrationPlugin(false),
+        new FilmicGrainPlugin(false),
+        // new SSAOPlugin(UnsignedByteType, 1),
+    ]
+
+    const importPlugins = [
         KTX2LoadPlugin,
         KTXLoadPlugin,
         PLYLoadPlugin,
         Rhino3dmLoadPlugin,
         STLLoadPlugin,
         USDZLoadPlugin,
+        BlendLoadPlugin,
+        new GLTFMeshOptDecodePlugin(false, document.head), // todo test
         ...extraImportPlugins,
-    ])
+    ]
+
+    await viewer.addPlugins(postProcessPlugins)
+    await viewer.addPlugins(importPlugins)
+    await viewer.addPlugins(processingPlugins)
+
+    const gltfAnim = viewer.getPlugin(GLTFAnimationPlugin)!
+    gltfAnim.autoplayOnLoad = true
+    viewer.canvas.addEventListener('keypress', (ev)=>{
+        if(ev.key === 'Space' || ev.key === ' ') gltfAnim.playPauseAnimation()
+    })
 
     const loadModel = async (url: string|IAsset)=> viewer.load(url, states.modalLoadOptions)
 
@@ -302,6 +374,7 @@ async function init() {
 
     const removeModel = ()=>{
         if(states.isLoadingFile) return
+        viewer.canvas.blur()
         viewer.scene.disposeSceneModels(true)
         viewer.scene.backgroundColor = null;
         fadeOverlay(true)
@@ -402,7 +475,6 @@ async function init() {
     // console.log(result)
     // await timeout(500)
     // fadeOverlay(true, 300)
-
 
 }
 

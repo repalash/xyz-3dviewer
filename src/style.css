@@ -35,6 +35,7 @@ body {
 #webgi-canvas {
   width: 100%;
   height: 100%;
+  outline: none; /* remove the focus border */
   /*background-color: var(--main-background-light);*/
 }
 .dark #webgi-canvas {
