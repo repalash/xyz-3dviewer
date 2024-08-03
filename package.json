@@ -2,50 +2,45 @@
   "name": "xyz-3dviewer",
   "description": "A 3D Model Viewer to quickly view 3d files online and offline",
   "private": true,
-  "version": "0.2.0",
+  "version": "0.3.0",
   "type": "module",
   "scripts": {
     "website:dev": "vite",
     "website:build": "tsc && cross-env BUILDING=website vite build",
     "website:preview": "vite preview",
-
     "website:release": "node -r dotenv/config ./scripts/upload-r2.mjs dist /",
-
     "tauri:js:build": "tsc && cross-env BUILDING=tauri vite build",
     "tauri:js:dev": "tsc && cross-env BUILDING=tauri vite",
-
     "tauri": "tauri",
-    "tauri:dev": "node ./../tauri/tooling/cli/node/tauri.js dev -- -- file.glb",
+    "tauri:dev": "tauri dev -- -- file.glb",
     "tauri:build:macos": "node -r dotenv/config src-tauri/scripts/build-mac-bundle.mjs",
     "tauri:release:macos": "node -r dotenv/config src-tauri/scripts/build-mac-bundle.mjs --release",
-
     "tauri:icon": "node src-tauri/scripts/update-icons.mjs",
-
-    "update-all-versions": "node ./scripts/update-all-versions.mjs --version=0.2.0"
+    "update-all-versions": "node ./scripts/update-all-versions.mjs --version=0.3.0"
   },
   "author": "repalash <palash@shaders.app>",
   "devDependencies": {
+    "@tauri-apps/api": "^2.0.0-rc.0",
+    "@tauri-apps/cli": "^2.0.0-rc.1",
+    "@tauri-apps/plugin-dialog": "^2.0.0-rc.0",
+    "@tauri-apps/plugin-process": "^2.0.0-rc.0",
+    "@tauri-apps/plugin-shell": "^2.0.0-rc.0",
+    "@tauri-apps/plugin-updater": "^2.0.0-rc.0",
+    "@threepipe/plugins-extra-importers": "^0.1.1",
+    "@types/node": "^20.6.0",
     "autoprefixer": "^10.4.15",
+    "changelog-parser": "^3.0.1",
+    "cross-env": "^7.0.3",
+    "dotenv": "^16.3.1",
     "postcss": "^8.4.29",
+    "quicklookjs": "^1.0.1",
+    "rclone.js": "^0.6.6",
     "tailwindcss": "^3.3.3",
     "threepipe": "^0.0.13",
+    "tippy.js": "^6.3.7",
     "typescript": "^5.0.2",
     "vite": "^4.4.5",
-    "tippy.js": "^6.3.7",
-    "@threepipe/plugins-extra-importers": "^0.1.1",
-    "rclone.js": "^0.6.6",
-    "dotenv": "^16.3.1",
-    "@tauri-apps/api": "^2.0.0-alpha.8",
-    "@tauri-apps/cli": "^2.0.0-alpha.14",
-    "@tauri-apps/plugin-shell": "file:./../tauri-plugins/plugins-workspace/plugins/shell/",
-    "@tauri-apps/plugin-updater": "file:./../tauri-plugins/plugins-workspace/plugins/updater/",
-    "@tauri-apps/plugin-process": "file:./../tauri-plugins/plugins-workspace/plugins/process/",
-    "@tauri-apps/plugin-dialog": "file:./../tauri-plugins/plugins-workspace/plugins/dialog/",
-    "vite-plugin-singlefile": "^0.13.5",
-    "quicklookjs": "^1.0.1",
-    "@types/node": "^20.6.0",
-    "cross-env": "^7.0.3",
-    "changelog-parser": "^3.0.1"
+    "vite-plugin-singlefile": "^0.13.5"
   },
   "repository": {
     "type": "git",

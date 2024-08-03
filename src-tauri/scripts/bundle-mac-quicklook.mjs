@@ -51,7 +51,7 @@ function run() {
     }).replace(/(<key>QLSupportedContentTypes<\/key>\s*<array>\s*)([\s\S]*?)(\s*<\/array>)/,
         '$1'+utis.map(uti => `\n\t\t\t\t<string>${uti}</string>`).join('')+'$3')
 
-    console.log('plistNew', plist)
+    // console.log('plistNew', plist)
 
     fs.writeFileSync(plistPath, plist)
 
@@ -64,7 +64,8 @@ function run() {
     sh(`cp -R ${distDir}/* ${resourcesDir}`)
     sh(`rm -f ${resourcesDir}/preview.html`)
 
-    sh(`codesign --sign - --force --entitlements ${pluginPath+'.entitlements'} ${pluginDest}`)
+    // sh(`codesign --sign - --force --entitlements ${pluginPath+'.entitlements'} ${pluginDest}`)
+    sh(`ENTITLEMENTS="${pluginPath+'.entitlements'}" BINARY_PATH="${pluginDest}" sh ./src-tauri/scripts/codesign/sign-custom.sh`)
 }
 
 run()

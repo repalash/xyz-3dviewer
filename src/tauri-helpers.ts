@@ -7,13 +7,13 @@ async function readFile(path: string){
     if(!window.__TAURI__) return;
     path = decodeURI(path).replace(/^file:\/\//, '')
     const arr: ArrayBuffer = await window.__TAURI__.invoke('read_file', {path})
-    return new File([new Uint8Array(arr)], path)
+    return {file: new File([new Uint8Array(arr)], path), path}
 }
 
 export const nativeWrapper = {
     check: ()=> !!window.__TAURI__,
     checkQL: ()=> !!window.quicklook,
-    init: (loadFile: (file?: File) => Promise<any>) => {
+    init: (loadFile: (op?: { file?: File, path: string }) => Promise<any>) => {
         let promises: Promise<any>[] = []
 
         if(window.quicklook) promises.push(window.quicklook.getPreviewedFile().then(loadFile));
@@ -30,7 +30,7 @@ export const nativeWrapper = {
         window.onFileOpen = (...files: string[]) => {
             files.filter(url => !!url)
                 .map(openedUrl => readFile(openedUrl)
-                    .then(c => loadFile(c ? new File([c], openedUrl) : undefined))
+                    .then(c => loadFile({file: c ? new File([c.file], openedUrl) : undefined, path: openedUrl}))
                     .catch(e => console.error(e)))
         }
 
@@ -53,10 +53,13 @@ export const nativeWrapper = {
     finish: async ()=> window.quicklook?.finishedLoading(),
     askUpdate: async (update: Update) => {
         if(!window.__TAURI__) return false;
+        const lastAsk = localStorage.getItem('lastAskUpdate')
+        if(lastAsk && Date.now() - parseInt(lastAsk) < 1000*60*60*24*7) return false; // 1 week
+        localStorage.setItem('lastAskUpdate', Date.now().toString())
         return ask(
             `Version ${update.version} is now available, you have ${update.currentVersion}.\n\nv${update.version} Release Notes: \n${update.body}\n\nWould you like to download the latest version now?`, {
             title: 'A new version of 3D Model Viewer is available',
-            type: 'info',
+            kind: 'info',
             okLabel: 'Download Update',
             cancelLabel: 'Not now',
         })

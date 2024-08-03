@@ -32,7 +32,7 @@ try {
     const oldEnv = Object.keys(dmgBackgroundEnv).map(k => process.env[k])
     Object.assign(process.env, dmgBackgroundEnv)
 
-    sh('RUST_BACKTRACE=1 node ./../tauri/tooling/cli/node/tauri.js build -v --target universal-apple-darwin')
+    sh('RUST_BACKTRACE=1 npx tauri build -v --target universal-apple-darwin')
 
     Object.keys(dmgBackgroundEnv).forEach(k => process.env[k] = oldEnv[k])
 }catch (e) {

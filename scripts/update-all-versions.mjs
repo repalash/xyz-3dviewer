@@ -22,8 +22,9 @@ if(!newVersion) {
     process.exit(1)
 }
 
+// not using json parse because of comments, order and formatting etc
 const packageJsonRegex = new RegExp(/^( {2}"version": ")(\d+\.\d+\.\d+)(",)$/m)
-const tauriConfigRegex = new RegExp(/^( {4}"version": ")(\d+\.\d+\.\d+)(",?)$/m)
+const tauriConfigRegex = new RegExp(/^( {2}"version": ")(\d+\.\d+\.\d+)(",?)$/m)
 const cargoTomlRegex = new RegExp(/^(version = ")(\d+\.\d+\.\d+)(")$/m)
 
 const oldVersion = packageJsonRegex.exec(packageJson)?.[2]

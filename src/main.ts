@@ -204,7 +204,7 @@ const checkUrl = (url: string)=>{
 }
 
 const downloadVersions = {
-    mac: '0.2.0',
+    mac: '0.3.0',
     win: '0.0.0',
 }
 const downloadLinks = {
@@ -369,9 +369,9 @@ async function init() {
     const envPromise = viewer.setEnvironmentMap(envMap)
     const promises: Promise<any>[] = [envPromise]
 
-    const loadFile = async (file?: File)=>{
-        if (!file) console.log('no file')
-        else return loadModel({path: file.name, file: file}).catch(e => console.error(e))
+    const loadFile = async (op?: { file?: File, path: string })=>{
+        if (!op?.file) console.log('no file')
+        else return loadModel(op).catch(e => console.error(e))
     }
 
     const nativePromises = nativeWrapper.init(loadFile)

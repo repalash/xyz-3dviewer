@@ -1,21 +1,17 @@
 {
+  "productName": "3D Model Viewer",
+  "version": "0.3.0",
+  "identifier": "xyz.3dviewer.macos",
   "build": {
     "beforeBuildCommand": ""
   },
-  "package": {
-    "productName": "3D Model Viewer",
-    "version": "0.2.0"
-  },
-  "tauri": {
-    "bundle": {
-      "identifier": "xyz.3dviewer.macos",
-      "resources": [
-        "file-icon.icns"
-      ],
-      "macOS": {
-        "files": {"PlugIns": "PlugIns"},
-        "entitlements": "entitlements.macos.plist"
-      }
+  "bundle": {
+    "resources": [
+      "file-icon.icns"
+    ],
+    "macOS": {
+      "files": {"PlugIns": "PlugIns"},
+      "entitlements": "entitlements.macos.plist"
     }
   },
   "plugins": {

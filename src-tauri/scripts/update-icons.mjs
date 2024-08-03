@@ -4,7 +4,7 @@ import {initDir} from "../../scripts/utils.mjs";
 initDir()
 
 // const tauri = 'tauri'
-const tauri = 'RUST_BACKTRACE=1 node ./../tauri/tooling/cli/node/tauri.js -v'
+const tauri = 'RUST_BACKTRACE=1 npx tauri -v'
 
 execSync(`${tauri} icon ./src/assets/app-icon.png`)
 execSync(`${tauri} icon ./src/assets/file-icon.png -o src-tauri/file-icons`)
