@@ -234,7 +234,7 @@ const checkUrl = (url: string)=>{
 }
 
 const downloadVersions = {
-    mac: '0.3.0',
+    mac: '0.3.1',
     win: '0.0.0',
 }
 const downloadLinks = {
@@ -464,7 +464,8 @@ async function init() {
     const updateCheck = nativeWrapper.checkUpdate()
 
     const updateResponse = await updateCheck;
-    if(updateResponse && await nativeWrapper.askUpdate(updateResponse)){
+    console.log(updateResponse)
+    if(updateResponse?.available && await nativeWrapper.askUpdate(updateResponse)){
         nativeWrapper.doUpdate(updateResponse)
     }
 
@@ -476,6 +477,16 @@ async function init() {
     // await timeout(500)
     // fadeOverlay(true, 300)
 
+    if(!native){
+        const download = getUrlQueryParam('download')!==null
+        const isMac = getUrlQueryParam('mac')!==null
+        const isWin = getUrlQueryParam('win')!==null
+        if(download){
+            await timeout(200)
+            if(isMac) downloadApp('mac')
+            else if(isWin) downloadApp('win')
+        }
+    }
 }
 
 document.addEventListener('DOMContentLoaded', init)

@@ -16,7 +16,9 @@ export function sh(cmd){
 }
 
 export function replacePlistValue(plist, key, value) {
-    return plist.replace(new RegExp(`(<key>${key}<\\/key>\\s*<string>)([^<]*)(<\\/string>)`), `$1${value}$3`)
+    return typeof value === 'boolean' ?
+        plist.replace(new RegExp(`(<key>${key}<\\/key>\\s*<)([^<]*)(\/>)`), `$1${value}$3`) :
+        plist.replace(new RegExp(`(<key>${key}<\\/key>\\s*<string>)([^<]*)(<\\/string>)`), `$1${value}$3`)
 }
 export function replacePlistValues(plist, obj) {
     return Object.entries(obj).reduce((plist, [key, value]) => replacePlistValue(plist, key, value), plist)

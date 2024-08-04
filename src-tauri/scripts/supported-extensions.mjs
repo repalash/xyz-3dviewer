@@ -1,3 +1,10 @@
+export const Default3DUtis = [
+    'org.khronos.gltf',
+    'org.khronos.glb',
+    'com.autodesk.mac.fbx',
+    'public.geometry-definition-format',
+    'org.blenderfoundation.blender.file',
+]
 export const SupportedExtensions = [
     // ['glb', 'glTF Binary (3D Model)', ['glb'], ['model/gltf-binary'], 'Editor', 'Default'],
     // ['gltf', 'glTF File (3D Model)', ['gltf'], ['model/gltf', 'model/gltf+json'], 'Viewer', 'Default'],
@@ -6,6 +13,7 @@ export const SupportedExtensions = [
     ['stl', 'STL File (3D Model)', ['stl'], ['model/stl'], 'Viewer', 'Default'],
     // ['usdz', 'USDZ File (3D Model)', ['usdz'], ['model/usdz'], 'Viewer', 'Default'],
     ['3dm', 'Rhino 3D Model', ['3dm'], ['model/3dm'], 'Viewer', 'Default'],
+    // ['blend', 'Blender File', ['blend'], ['application/x-blender'], 'Viewer', 'Alternate'],
     ['ply', 'PLY File (3D Polygons)', ['ply'], ['model/ply'], 'Viewer', 'Default'],
     ['3mf', '3D Manufacturing Format', ['3mf'], ['model/3mf'], 'Viewer', 'Default'],
     ['dae', 'Collada File (3D Model)', ['dae'], ['model/dae'], 'Viewer', 'Default'],

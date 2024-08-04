@@ -2,17 +2,18 @@
 
 App for viewing and quicklook 3d models on MacOS.
 
-## 0.3.0 - 2024-08-04
+## 0.3.1 - 2024-08-04
 
 Fixes and Improvements
 
 ### Notes
 
-- Add very basic support for loading .blend files.
-- Fix file type(UTI) conflict with Apple Reality Composer for several file types.
 - Improved rendering and performance.
+- Fix file type conflict with Apple Reality Composer for several file types.
 - Automatic playback of GLTF animations and toggle using spacebar.
 - Fix an issue where quicklook process does not exit automatically. 
+- Add very basic support for loading .blend files.
+- Hide update prompt for 1 day when dismissed
 
 ### Changes
 - Add BlendLoadPlugin, other plugins from threepipe.

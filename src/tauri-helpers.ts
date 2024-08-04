@@ -1,12 +1,13 @@
 import {check, Update} from '@tauri-apps/plugin-updater'
 // import {relaunch} from '@tauri-apps/plugin-process'
-import {ask} from '@tauri-apps/plugin-dialog'
+import {ask, /*message*/} from '@tauri-apps/plugin-dialog'
 import {open as openShell} from '@tauri-apps/plugin-shell'
+// import {relaunch} from "@tauri-apps/plugin-process";
 
 async function readFile(path: string){
     if(!window.__TAURI__) return;
     path = decodeURI(path).replace(/^file:\/\//, '')
-    const arr: ArrayBuffer = await window.__TAURI__.invoke('read_file', {path})
+    const arr: ArrayBuffer = await window.__TAURI__.core.invoke('read_file', {path})
     return {file: new File([new Uint8Array(arr)], path), path}
 }
 
@@ -49,20 +50,23 @@ export const nativeWrapper = {
         // }
         return promises
     },
-    checkUpdate: async () => window.__TAURI__ ? check({}) : null,
+    checkUpdate: async () => window.__TAURI__ ? await check({}) : null,
     finish: async ()=> window.quicklook?.finishedLoading(),
     askUpdate: async (update: Update) => {
         if(!window.__TAURI__) return false;
         const lastAsk = localStorage.getItem('lastAskUpdate')
         if(lastAsk && Date.now() - parseInt(lastAsk) < 1000*60*60*24*1) return false; // 1 day
-        localStorage.setItem('lastAskUpdate', Date.now().toString())
-        return ask(
+        const ret = await ask(
             `Version ${update.version} is now available, you have ${update.currentVersion}.\n\nv${update.version} Release Notes: \n${update.body}\n\nWould you like to download the latest version now?`, {
             title: 'A new version of 3D Model Viewer is available',
             kind: 'info',
             okLabel: 'Download Update',
             cancelLabel: 'Not now',
         })
+        if(!ret){
+            localStorage.setItem('lastAskUpdate', Date.now().toString())
+        }
+        return ret
         // return ask(
         //     `Version ${update.version} is now available, you have ${update.currentVersion}.\n\nv${update.version} Release Notes: \n${update.body}\n\nWould you like to update to the latest version now?`, {
         //     title: 'A new version of 3D Model Viewer is available',
@@ -73,15 +77,25 @@ export const nativeWrapper = {
     },
     doUpdate: async (update: Update) => {
         console.log('update available', update)
+
+        // Open download URL.
         const platform = navigator && navigator.platform ? (navigator.platform.toLowerCase().startsWith('mac') ? 'mac' : navigator.platform.toLowerCase().startsWith('win') ? 'win' : '') : ''
         openShell('https://3dviewer.xyz/?'+['download',platform].join('&'))
 
-        // await Promise.all([
-        //     message('Downloading the update in the background. You will be notified when it is ready to install.'),
-        //     update.downloadAndInstall()
-        // ])
-        // await message('The update has been downloaded. The application will now relaunch to install the update.')
-        // await relaunch()
+        // todo Auto updater fails for MacOS sandboxed apps https://github.com/tauri-apps/tauri/issues/8258
+        // try {
+        //     await Promise.all([
+        //         message('Downloading the update in the background. You will be notified when it is ready to install.'),
+        //         update.downloadAndInstall()
+        //     ])
+        //     await message('The update has been downloaded. The application will now relaunch to install the update.')
+        //     await relaunch()
+        // }catch (e){
+        //     console.error(e)
+        //     await message('There was an error downloading the update. Please download the update manually from the website.')
+        //     const platform = navigator && navigator.platform ? (navigator.platform.toLowerCase().startsWith('mac') ? 'mac' : navigator.platform.toLowerCase().startsWith('win') ? 'win' : '') : ''
+        //     openShell('https://3dviewer.xyz/?'+['download',platform].join('&'))
+        // }
     },
     openLink: async (url: string) => {
         if(!window.__TAURI__) return;

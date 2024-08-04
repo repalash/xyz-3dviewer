@@ -5,7 +5,7 @@ declare global {
         openedUrls: string[]
         onFileOpen: (...url: string[]) => void
         __TAURI__: {
-            invoke: (name: string, args: any) => Promise<any>
+            core: {invoke: (name: string, args: any) => Promise<any>}
         }
     }
 }

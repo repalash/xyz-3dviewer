@@ -146,6 +146,30 @@ const defaultDocumentTypes = `
         <string>com.autodesk.mac.fbx</string>
     </array>
 </dict>
+<dict>
+    <key>CFBundleTypeExtensions</key>
+    <array>
+        <string>blend</string>
+    </array>
+    <key>CFBundleTypeIconFile</key>
+    <string>Blender_Legacy_Document_Icon.icns</string>
+    <key>CFBundleTypeName</key>
+    <string>Blender File</string>
+    <key>CFBundleTypeOSTypes</key>
+    <array>
+        <string>BLND</string>
+    </array>
+    <key>CFBundleTypeRole</key>
+    <string>Viewer</string>
+    <key>LSHandlerRank</key>
+    <string>Alternate</string>
+    <key>LSItemContentTypes</key>
+    <array>
+        <string>org.blenderfoundation.blender.file</string>
+    </array>
+    <key>CFBundleTypeIconSystemGenerated</key>
+    <true/>
+</dict>
 <!--<dict>-->
 <!--    <key>CFBundleTypeName</key>-->
 <!--    <string>USD File</string>-->
@@ -284,6 +308,30 @@ const defaultImportedTypeDecls = `
     <array>
         <string>mtl</string>
     </array>
+</dict>
+</dict>
+<dict>
+<key>UTTypeConformsTo</key>
+<array>
+<string>public.data</string>
+</array>
+<key>UTTypeIdentifier</key>
+<string>org.blenderfoundation.blender.file</string>
+<key>UTTypeDescription</key>
+<string>Blender File</string>
+<key>UTTypeIcons</key>
+<dict>
+<key>UTTypeIconName</key>
+<string>Blender File</string>
+<key>UTTypeIconText</key>
+<string>blend</string>
+</dict>
+<key>UTTypeTagSpecification</key>
+<dict>
+<key>public.filename-extension</key>
+<array>
+<string>blend</string>
+</array>
 </dict>
 </dict>
 `

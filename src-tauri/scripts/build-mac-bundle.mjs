@@ -65,14 +65,14 @@ if(process.argv.includes('--release')) {
     const tauriConfig = JSON.parse(fs.readFileSync(tauriConfigPath, 'utf-8'))
     const tauriConfigBase = JSON.parse(fs.readFileSync(tauriConfigBasePath, 'utf-8'))
 
-    const productName = tauriConfig?.package?.productName || tauriConfigBase.package.productName
-    const version = tauriConfig?.package?.version || tauriConfigBase.package.version
+    const productName = tauriConfig?.productName || tauriConfigBase.productName
+    const version = tauriConfig?.version || tauriConfigBase.version
 
     const baseReleasePath = path.resolve(basePath, `src-tauri/target/${target}-${platform}/release/bundle/`)
     const dmgPath = path.resolve(baseReleasePath, `dmg/${productName}_${version}_${target}.dmg`)
     const updaterName = `${productName}.app.tar.gz`
     const updaterPath = path.resolve(baseReleasePath, `macos/${updaterName}`)
-    const updaterSigPath = path.resolve(baseReleasePath, `macos/${productName}.app.tar.gz.sig`)
+    const updaterSigPath = path.resolve(baseReleasePath, `macos/${updaterName}.sig`)
     const changelogFile = path.resolve(basePath, `src-tauri/${changelog}`)
 
     const updaterSig = fs.readFileSync(updaterSigPath, 'utf-8')
@@ -122,6 +122,11 @@ if(process.argv.includes('--release')) {
 
     if(!fs.existsSync(distDir)) fs.mkdirSync(distDir, {recursive: true})
     distFiles.forEach(f => sh(`cp "${f}" "${distDir}"`))
+
+    if(process.argv.includes('--skip-upload')) {
+        console.log('Skipping upload')
+        process.exit(0)
+    }
 
     const source = distDir
     const dest = `/${type}/v${version}`

@@ -1,6 +1,6 @@
 {
   "productName": "XYZ 3D Viewer",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "identifier": "com.repalash.viewer3d",
   "build": {
     "beforeDevCommand": "npm run tauri:js:dev",
@@ -24,7 +24,8 @@
         "mimeType": "this_is_required_will_be_removed_auto"
       }
     ],
-    "resources": []
+    "resources": [],
+    "createUpdaterArtifacts": true
   },
   "app": {
     "security": {
@@ -32,7 +33,27 @@
       "assetProtocol": {
         "enable": true,
         "scope": ["**"]
-      }
+      },
+      "capabilities": [
+        {
+          "identifier": "main-capability",
+          "description": "Default application permission capability used for all windows",
+          "windows": ["*"],
+          "permissions": [
+            "core:app:default",
+            "core:event:default",
+            "core:image:default",
+            "core:menu:default",
+            "core:path:default",
+            "core:resources:default",
+            "core:window:default",
+            "updater:default",
+            "shell:allow-open",
+            "dialog:default",
+            "process:default"
+          ]
+        }
+      ]
     },
     "windows": [
     ],

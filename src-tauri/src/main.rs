@@ -2,7 +2,7 @@
 #![cfg_attr(all(not(debug_assertions), target_os = "windows"), windows_subsystem = "windows")]
 
 use std::{env, sync::Mutex};
-use std::any::Any;
+// use std::any::Any;
 use std::fs::read;
 use tauri::{command, ipc::Response, Manager};
 
@@ -17,6 +17,8 @@ struct OpenedUrls(Mutex<Option<Vec<url::Url>>>);
 
 fn main() {
     tauri::Builder::default()
+        // #[cfg(desktop)]
+        .plugin(tauri_plugin_updater::Builder::new().build())
         // .plugin(tauri_plugin_window::init())
         .plugin(tauri_plugin_shell::init())
         // .plugin(tauri_plugin_fs::init())
@@ -25,8 +27,6 @@ fn main() {
         .invoke_handler(tauri::generate_handler![read_file])
         .manage(OpenedUrls(Default::default()))
         .setup(|app| {
-            #[cfg(desktop)]
-            app.handle().plugin(tauri_plugin_updater::Builder::new().build())?;
 
             // https://github.com/tauri-apps/tauri/blob/753900dd6e549aaf56f419144382669e3b246404/examples/file-associations/src-tauri/src/main.rs
             #[cfg(any(windows, target_os = "linux"))]
