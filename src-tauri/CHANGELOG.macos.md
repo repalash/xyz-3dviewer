@@ -2,7 +2,7 @@
 
 App for viewing and quicklook 3d models on MacOS.
 
-## 0.3.1 - 2024-08-04
+## 0.3.2 - 2024-08-04
 
 Fixes and Improvements
 

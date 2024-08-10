@@ -2,7 +2,7 @@
   "name": "xyz-3dviewer",
   "description": "A 3D Model Viewer to quickly view 3d files online and offline",
   "private": true,
-  "version": "0.3.1",
+  "version": "0.3.2",
   "type": "module",
   "scripts": {
     "website:dev": "vite",
@@ -16,7 +16,7 @@
     "tauri:build:macos": "node -r dotenv/config src-tauri/scripts/build-mac-bundle.mjs",
     "tauri:release:macos": "node -r dotenv/config src-tauri/scripts/build-mac-bundle.mjs --release",
     "tauri:icon": "node src-tauri/scripts/update-icons.mjs",
-    "update-all-versions": "node ./scripts/update-all-versions.mjs --version=0.3.1"
+    "update-all-versions": "node ./scripts/update-all-versions.mjs --version=0.3.2"
   },
   "author": "repalash <palash@shaders.app>",
   "devDependencies": {

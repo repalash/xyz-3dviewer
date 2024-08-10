@@ -234,7 +234,7 @@ const checkUrl = (url: string)=>{
 }
 
 const downloadVersions = {
-    mac: '0.3.1',
+    mac: '0.3.2',
     win: '0.0.0',
 }
 const downloadLinks = {
