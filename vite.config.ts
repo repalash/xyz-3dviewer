@@ -21,7 +21,6 @@ export default defineConfig(async () => ({
   // https://tauri.studio/v1/api/config#buildconfig.beforedevcommand
   envPrefix: ["VITE_", "TAURI_"],
 
-
   plugins: [
     isTauri ? viteSingleFile() : null,
     // minifyHtml()
@@ -35,11 +34,5 @@ export default defineConfig(async () => ({
       },
     },
   },
-
-  resolve:{
-    alias: {
-      'three': 'threepipe'
-    }
-  }
 
 }));

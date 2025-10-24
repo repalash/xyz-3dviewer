@@ -1,25 +1,22 @@
 import {
     AmbientLight,
-    CameraViewPlugin,
+    AssetExporterPlugin,
     CanvasSnapshotPlugin,
     ChromaticAberrationPlugin,
     ClearcoatTintPlugin,
     CustomBumpMapPlugin,
     DirectionalLight,
     DropzonePlugin,
-    // EditorViewWidgetPlugin,
     FilmicGrainPlugin,
     FragmentClippingExtensionPlugin,
-    FrameFadePlugin,
-    // GBufferPlugin,
     getUrlQueryParam,
     GLTFAnimationPlugin,
     GLTFKHRMaterialVariantsPlugin,
     GLTFMeshOptDecodePlugin,
-    // HalfFloatType,
     HDRiGroundPlugin,
     HemisphereLight,
     IAsset,
+    ImportAddOptions,
     InteractionPromptPlugin,
     KTX2LoadPlugin,
     KTXLoadPlugin,
@@ -30,11 +27,12 @@ import {
     ProgressivePlugin,
     Rhino3dmLoadPlugin,
     SSAAPlugin,
-    // SSAOPlugin,
+    SSAOPlugin,
     STLLoadPlugin,
     ThreeViewer,
     timeout,
-    // UnsignedByteType,
+    TonemapPlugin,
+    UnsignedByteType,
     USDZLoadPlugin,
     VignettePlugin
 } from 'threepipe'
@@ -47,6 +45,28 @@ import {isHighPerformanceCheck, isMobileCheck} from './device-checks.ts'
 import {nativeWrapper} from './tauri-helpers.ts'
 import {MaterialConfiguratorPlugin, SwitchNodePlugin} from "@threepipe/plugin-configurator";
 import {BlendLoadPlugin} from "@threepipe/plugin-blend-importer";
+import {
+    AnisotropyPlugin,
+    BloomPlugin,
+    DepthOfFieldPlugin,
+    OutlinePlugin,
+    SSContactShadowsPlugin,
+    SSGIPlugin,
+    SSReflectionPlugin,
+    TemporalAAPlugin,
+    VelocityBufferPlugin,
+} from '@threepipe/webgi-plugins'
+import {
+    B3DMLoadPlugin,
+    CMPTLoadPlugin,
+    DeepZoomImageLoadPlugin,
+    EnvironmentControlsPlugin,
+    GlobeControlsPlugin,
+    I3DMLoadPlugin,
+    PNTSLoadPlugin,
+    TilesRendererPlugin,
+} from '@threepipe/plugin-3d-tiles-renderer'
+import {TransfrSharePlugin} from "@threepipe/plugin-network";
 
 // todo
 // import draco_decoder from './libs/draco_decoder.1.5.6.js?raw'
@@ -58,7 +78,9 @@ function gid(elementId: string){
 }
 
 const elements = {
+    ['share-button']: gid('share-button')!,
     ['dark-toggle-button']: gid('dark-toggle-button')!,
+    ['post-process-toggle-button']: gid('post-process-toggle-button')!,
     ['github-button']: gid('github-button')!,
     ['dark-mode-svg']: gid('dark-mode-svg')!,
     ['light-mode-svg']: gid('light-mode-svg')!,
@@ -83,10 +105,22 @@ const elements = {
     ['download-popup-close-button']: gid('download-popup-close-button')! as HTMLAnchorElement,
     ['download-button-mac']: gid('download-button-mac')! as HTMLButtonElement,
     ['download-button-win']: gid('download-button-win')! as HTMLButtonElement,
+    ['share-popup-input']: gid('share-popup-input')! as HTMLInputElement,
+    ['share-copy-button']: gid('share-copy-button')!,
+    ['share-popup-close-button']: gid('share-popup-close-button')!,
+    ['share-popup-close-button-2']: gid('share-popup-close-button-2')!,
+    ['share-encrypt-checkbox']: gid('share-encrypt-checkbox')! as HTMLInputElement,
+    ['share-password-input']: gid('share-password-input')! as HTMLInputElement,
+    ['share-generate-button']: gid('share-generate-button')!,
+    ['share-new-link-button']: gid('share-new-link-button')!,
+    ['share-step-1']: gid('share-step-1')!,
+    ['share-step-2']: gid('share-step-2')!,
 }
 const tooltips: PartialRecord<keyof typeof elements, string> = {
+    ['share-button']: 'Share model',
     ['dark-toggle-button']: 'Toggle dark mode',
-    ['github-button']: 'Github Library',
+    ['post-process-toggle-button']: 'Toggle post-processing',
+    ['github-button']: 'Star on Github',
     ['close-button']: 'Close model',
     // ['choose-file-button']: 'Choose file',
     // ['enter-url-button']: 'Enter URL',
@@ -110,6 +144,7 @@ const states = {
     darkMode: document.documentElement.classList.contains('dark'),
     isLoadingFile: false,
     canvasOverlayVisible: true,
+    postProcessing: true,
 }
 
 function setDarkMode(dark = false){
@@ -145,8 +180,11 @@ const modalPopups = {
     ['enter-url-popup']: gid('enter-url-popup')!,
     ['alert-popup']: gid('alert-popup')!,
     ['download-popup']: gid('download-popup')!,
+    ['share-popup']: gid('share-popup')!,
 }
 elements['close-button'].style.display = 'none'
+elements['share-button'].style.display = 'none'
+elements['post-process-toggle-button'].style.display = 'none'
 elements['modal-overlay'].style.opacity = '0'
 elements['modal-overlay'].style.display = 'none'
 elements['spinner-overlay'].style.display = 'none'
@@ -259,7 +297,7 @@ elements['download-button-win'].onclick = ()=> downloadApp('win')
 // const darkColor = '#0e0e10'
 // const lightColor = '#e5e5e7'
 const handleEscapeKey = !checkQL
-const envMap = 'https://threejs.org/examples/textures/equirectangular/venice_sunset_1k.hdr'
+const envMap = getUrlQueryParam('env') ?? 'https://threejs.org/examples/textures/equirectangular/venice_sunset_1k.hdr'
 
 elements['enter-url-button'].onclick = ()=> showModal('enter-url-popup')
 elements['modal-overlay'].onclick = (ev)=>{
@@ -268,6 +306,36 @@ elements['modal-overlay'].onclick = (ev)=>{
 }
 elements['alert-popup-ok-button'].onclick = closeModal
 elements['download-popup-close-button'].onclick = closeModal
+function closeSharePopup(){
+    closeModal()
+    // Reset to step 1 after closing
+    elements['share-step-1'].style.display = 'block'
+    elements['share-step-2'].style.display = 'none'
+    elements['share-encrypt-checkbox'].checked = false
+    elements['share-password-input'].style.display = 'none'
+    elements['share-password-input'].value = ''
+}
+elements['share-popup-close-button'].onclick = closeSharePopup
+elements['share-popup-close-button-2'].onclick = closeSharePopup
+elements['share-encrypt-checkbox'].onchange = ()=>{
+    const checked = elements['share-encrypt-checkbox'].checked
+    elements['share-password-input'].style.display = checked ? 'block' : 'none'
+    if(checked) elements['share-password-input'].focus()
+}
+elements['share-copy-button'].onclick = async ()=>{
+    const link = elements['share-popup-input'].value
+    if(!link) return
+    try {
+        await navigator.clipboard.writeText(link)
+        // Optionally show a success message
+        const originalText = elements['share-copy-button'].innerHTML
+        elements['share-copy-button'].innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>'
+        await timeout(1500)
+        elements['share-copy-button'].innerHTML = originalText
+    } catch (err) {
+        console.error('Failed to copy:', err)
+    }
+}
 
 async function init() {
 
@@ -313,7 +381,6 @@ async function init() {
     const processingPlugins = [
         GLTFAnimationPlugin,
         // new EditorViewWidgetPlugin("bottom-left"),
-        CameraViewPlugin,
         // GLTFDracoExportPlugin,
         ClearcoatTintPlugin,
         FragmentClippingExtensionPlugin,
@@ -327,17 +394,26 @@ async function init() {
         MaterialConfiguratorPlugin,
         SwitchNodePlugin,
         InteractionPromptPlugin,
-        // TransfrSharePlugin,
+        TransfrSharePlugin,
     ]
     const postProcessPlugins = [
         new ProgressivePlugin(),
         // new GBufferPlugin(HalfFloatType, true, true, true),
         new SSAAPlugin(),
-        new FrameFadePlugin(),
+        // new FrameFadePlugin(),
         new VignettePlugin(false),
         new ChromaticAberrationPlugin(false),
         new FilmicGrainPlugin(false),
-        // new SSAOPlugin(UnsignedByteType, 1),
+        new SSAOPlugin(UnsignedByteType, 1),
+        AnisotropyPlugin,
+        BloomPlugin,
+        new DepthOfFieldPlugin(false),
+        // OutlinePlugin,
+        new SSContactShadowsPlugin(false),
+        new SSGIPlugin(UnsignedByteType, 1, false),
+        SSReflectionPlugin,
+        TemporalAAPlugin,
+        new VelocityBufferPlugin(UnsignedByteType, false),
     ]
 
     const importPlugins = [
@@ -350,11 +426,23 @@ async function init() {
         BlendLoadPlugin,
         new GLTFMeshOptDecodePlugin(false, document.head), // todo test
         ...extraImportPlugins,
+        B3DMLoadPlugin, I3DMLoadPlugin, PNTSLoadPlugin, CMPTLoadPlugin,
+        GlobeControlsPlugin, EnvironmentControlsPlugin,
+        TilesRendererPlugin, DeepZoomImageLoadPlugin,/* SlippyMapTilesLoadPlugin,*/
     ]
 
     await viewer.addPlugins(postProcessPlugins)
     await viewer.addPlugins(importPlugins)
     await viewer.addPlugins(processingPlugins)
+
+    const sharePlugin = viewer.getPlugin(TransfrSharePlugin)!
+    sharePlugin.queryParam = 'm' // this is the default
+    sharePlugin.pageUrl = 'https://3dviewer.xyz/' // this is the default
+
+    const assetExporterPlugin = viewer.getPlugin(AssetExporterPlugin)!
+
+    const interactionPrompt = viewer.getPlugin(InteractionPromptPlugin)!
+    interactionPrompt.disable('viewer') // Start disabled
 
     const gltfAnim = viewer.getPlugin(GLTFAnimationPlugin)!
     gltfAnim.autoplayOnLoad = true
@@ -362,10 +450,27 @@ async function init() {
         if(ev.key === 'Space' || ev.key === ' ') gltfAnim.playPauseAnimation()
     })
 
-    const loadModel = async (url: string|IAsset)=> viewer.load(url, states.modalLoadOptions)
+    // todo add this to docs
+    gltfAnim.addEventListener('checkpointBegin', ()=>{
+        const velocity = viewer.getPlugin(VelocityBufferPlugin)
+        if(velocity && !velocity.enabled){
+            velocity.enabled = true
+        }
+    })
+    gltfAnim.addEventListener('checkpointEnd', ()=>{
+        const velocity = viewer.getPlugin(VelocityBufferPlugin)
+        if(velocity && velocity.enabled){
+            velocity.enabled = false
+        }
+    })
 
-    const loadEnteredUrl = async ()=>{
-        const value = elements['enter-url-input'].value
+    const loadModel = async (url: string|IAsset, ops?: ImportAddOptions)=> {
+        const a = await viewer.load(url, {...states.modalLoadOptions, ...ops|| {}})
+        if(a?.userData?.library) delete a.userData.library // for collada files, todo remove in next threepipe update
+    }
+
+    const loadEnteredUrl = async (value?: string)=>{
+        value = value || elements['enter-url-input'].value
         if(!checkUrl(value)) return
         await Promise.all([
             closeModal(),
@@ -377,18 +482,95 @@ async function init() {
         viewer.canvas.blur()
         viewer.scene.disposeSceneModels(true)
         viewer.scene.backgroundColor = null;
+        if(interactionPrompt) interactionPrompt.disable('viewer')
+        elements['share-button'].style.display = 'none'
+        elements['post-process-toggle-button'].style.display = 'none'
         fadeOverlay(true)
+    }
+
+    const setPostProcessing = (enable: boolean)=>{
+        const plugins = [SSReflectionPlugin,
+            SSAOPlugin, TonemapPlugin, BloomPlugin,
+            TemporalAAPlugin, VelocityBufferPlugin,
+            VignettePlugin, ChromaticAberrationPlugin, FilmicGrainPlugin,
+            DepthOfFieldPlugin, OutlinePlugin, SSContactShadowsPlugin, SSGIPlugin,
+        ]
+        for (const plugin of plugins) {
+            const p  = viewer.getPlugin(plugin.PluginType)
+            if(p){
+                if(enable) p.enable('viewer')
+                else p.disable('viewer')
+            }
+        }
+        states.postProcessing = enable
+    }
+
+    const handleShare = async ()=>{
+        // Reset to step 1 and show modal
+        elements['share-step-1'].style.display = 'block'
+        elements['share-step-2'].style.display = 'none'
+        elements['share-encrypt-checkbox'].checked = false
+        elements['share-password-input'].style.display = 'none'
+        elements['share-password-input'].value = ''
+        await showModal('share-popup')
+    }
+
+    const generateShareLink = async ()=>{
+        try {
+            const useEncryption = elements['share-encrypt-checkbox'].checked
+            const password = elements['share-password-input'].value
+
+            if(useEncryption && !password){
+                elements['share-password-input'].focus()
+                // Could show error message here
+                return
+            }
+
+            // Show step 2 with loading state
+            elements['share-step-1'].style.display = 'none'
+            elements['share-step-2'].style.display = 'block'
+            elements['share-popup-input'].value = 'Generating link...'
+
+            if(useEncryption){
+                assetExporterPlugin.exportOptions.encrypt = true
+                assetExporterPlugin.exportOptions.encryptKey = password
+            } else {
+                assetExporterPlugin.exportOptions.encrypt = false
+                assetExporterPlugin.exportOptions.encryptKey = ''
+            }
+
+            const link = `${sharePlugin.pageUrl}?${sharePlugin.queryParam}=${await sharePlugin.getLink()}`
+
+            elements['share-popup-input'].value = link
+
+            // Auto-copy to clipboard
+            try {
+                await navigator.clipboard.writeText(link)
+            } catch (err) {
+                console.error('Failed to auto-copy:', err)
+            }
+        } catch (err) {
+            console.error('Failed to generate share link:', err)
+            elements['share-popup-input'].value = 'Error generating link'
+        }
     }
 
     elements['choose-file-button'].onclick = ()=> viewer.getPlugin(DropzonePlugin)!.promptForFile()
     elements['close-button'].onclick = removeModel
-    elements['enter-url-load-button'].onclick = loadEnteredUrl
+    elements['share-button'].onclick = handleShare
+    elements['share-generate-button'].onclick = generateShareLink
+    elements['share-new-link-button'].onclick = handleShare
+    elements['enter-url-load-button'].onclick = ()=>loadEnteredUrl()
     elements['enter-url-input'].onkeydown = (ev)=>{
         if(ev.key === 'Enter') loadEnteredUrl()
     }
     elements['dark-toggle-button'].onclick = ()=> {
         // viewer.scene.setBackgroundColor(states.darkMode ? lightColor : darkColor)
         setDarkMode(!states.darkMode)
+    }
+    elements['post-process-toggle-button'].onclick = ()=> {
+        // viewer.scene.setBackgroundColor(states.darkMode ? lightColor : darkColor)
+        setPostProcessing(!states.postProcessing)
     }
 
     // remove model on escape key
@@ -403,7 +585,11 @@ async function init() {
     viewer.scene.addObject(new AmbientLight(0xeeeeff, 0.25), {addToRoot: true})
 
     viewer.scene.addEventListener('addSceneObject', ()=> {
+        console.log('here')
         toggleSpinner(false)
+        if(interactionPrompt) interactionPrompt.enable('viewer')
+        elements['share-button'].style.display = 'block'
+        elements['post-process-toggle-button'].style.display = 'block'
         // fadeOverlay(false)
     })
 
@@ -435,7 +621,7 @@ async function init() {
         if(e.path === envMap) return
         // console.log('importFile', e.path, e)
         if(states.canvasOverlayVisible) fadeOverlay(false)
-        if(!states.isLoadingFile) toggleSpinner(true)
+        if(!states.isLoadingFile && !viewer.scene.modelRoot.children.length) toggleSpinner(true)
         fileStates[e.path] = e.state
         checkStates()
     })
@@ -464,7 +650,7 @@ async function init() {
     const updateCheck = nativeWrapper.checkUpdate()
 
     const updateResponse = await updateCheck;
-    console.log(updateResponse)
+    // console.log(updateResponse)
     if(updateResponse?.available && await nativeWrapper.askUpdate(updateResponse)){
         nativeWrapper.doUpdate(updateResponse)
     }
@@ -485,6 +671,14 @@ async function init() {
             await timeout(200)
             if(isMac) downloadApp('mac')
             else if(isWin) downloadApp('win')
+        }
+        const model = getUrlQueryParam('m') || getUrlQueryParam('model')
+        if (model) {
+            const ext = getUrlQueryParam('ext') || getUrlQueryParam('model-extension') || undefined
+            await Promise.all([
+                closeModal(),
+                loadModel(model, {fileExtension: ext})]
+            )
         }
     }
 }

@@ -2,7 +2,7 @@
   "name": "xyz-3dviewer",
   "description": "A 3D Model Viewer to quickly view 3d files online and offline",
   "private": true,
-  "version": "0.3.2",
+  "version": "0.3.3",
   "type": "module",
   "scripts": {
     "website:dev": "vite",
@@ -26,7 +26,13 @@
     "@tauri-apps/plugin-process": "^2.0.0-rc.0",
     "@tauri-apps/plugin-shell": "^2.0.0-rc.0",
     "@tauri-apps/plugin-updater": "^2.0.0-rc.0",
-    "@threepipe/plugins-extra-importers": "^0.2.0",
+    "@threepipe/plugin-3d-tiles-renderer": "^0.3.2",
+    "@threepipe/plugin-blend-importer": "^0.1.0",
+    "@threepipe/plugin-configurator": "^0.2.3",
+    "@threepipe/plugin-gltf-transform": "^0.2.2",
+    "@threepipe/plugin-network": "^0.1.5",
+    "@threepipe/plugins-extra-importers": "^0.2.5",
+    "@threepipe/webgi-plugins": "^0.5.11",
     "@types/node": "^20.6.0",
     "autoprefixer": "^10.4.15",
     "changelog-parser": "^3.0.1",
@@ -36,21 +42,14 @@
     "quicklookjs": "^1.0.1",
     "rclone.js": "^0.6.6",
     "tailwindcss": "^3.3.3",
-    "threepipe": "^0.0.32",
-    "@threepipe/plugin-blend-importer": "^0.0.2",
-    "@threepipe/plugin-configurator": "^0.1.1",
-    "@threepipe/plugin-network": "^0.1.0",
-    "@threepipe/plugin-gltf-transform": "^0.1.0",
+    "threepipe": "^0.3.0",
     "tippy.js": "^6.3.7",
     "typescript": "^5.0.2",
-    "vite": "^4.4.5",
-    "vite-plugin-singlefile": "^0.13.5"
+    "vite": "^7.1.12",
+    "vite-plugin-singlefile": "^2.3.0"
   },
   "repository": {
     "type": "git",
     "url": "git://github.com/repalash/xyz-3dviewer.git"
-  },
-  "overrides": {
-    "threepipe": "^0.0.32"
   }
 }

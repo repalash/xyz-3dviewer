@@ -15,6 +15,7 @@ async fn read_file(path: &str) -> Result<Response, String> {
 
 struct OpenedUrls(Mutex<Option<Vec<url::Url>>>);
 
+// todo for mobile - https://v2.tauri.app/start/migrate/from-tauri-1/#preparing-for-mobile
 fn main() {
     tauri::Builder::default()
         // #[cfg(desktop)]
@@ -61,6 +62,7 @@ fn main() {
                 .fullscreen(false)
                 .resizable(true)
                 .title("3D Model Viewer")
+                .disable_drag_drop_handler()
                 .build()
                 .unwrap();
 

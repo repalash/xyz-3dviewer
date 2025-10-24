@@ -20,11 +20,19 @@ export const SupportedExtensions = [
     ['amf', 'Additive Manufacturing File Format', ['amf'], ['model/amf'], 'Viewer', 'Alternate'],
     ['vox', 'MagicaVoxel File (3D Model)', ['vox'], ['model/vox'], 'Viewer', 'Alternate'],
     ['pcd', 'Point Cloud Data File', ['pcd'], ['model/pcd'], 'Viewer', 'Default'],
-    ['tilt', 'Tilt Brush File (3D Model)', ['tilt'], ['model/tilt'], 'Viewer', 'Default'],
+    // ['tilt', 'Tilt Brush File (3D Model)', ['tilt'], ['model/tilt'], 'Viewer', 'Default'],
     ['wrl', 'VRML File (3D Model)', ['wrl'], ['model/vrml'], 'Viewer', 'Alternate'],
     ['drc', 'Draco File (3D Model)', ['drc'], ['model/drc'], 'Viewer', 'Default'],
     ['3ds', '3D Studio File', ['3ds'], ['model/3ds'], 'Viewer', 'Alternate'],
     ['vtk', 'Visualization Toolkit File', ['vtk'], ['model/vtk'], 'Viewer', 'Alternate'],
     ['gcode', 'G-Code File', ['gcode'], ['model/gcode'], 'Viewer', 'Alternate'],
     ['xyz', 'XYZ Point Cloud Data File', ['xyz'], ['model/xyz'], 'Viewer', 'Alternate'],
+    // 3D Tiles related formats
+    ['b3dm', '3D Tiles Batched Model', ['b3dm'], ['model/b3dm'], 'Viewer', 'Alternate'],
+    ['i3dm', '3D Tiles Instanced Model', ['i3dm'], ['model/i3dm'], 'Viewer', 'Alternate'],
+    ['pnts', '3D Tiles Point Cloud', ['pnts'], ['model/pnts'], 'Viewer', 'Alternate'],
+    ['cmpt', '3D Tiles Composite', ['cmpt'], ['model/cmpt'], 'Viewer', 'Alternate'],
+    // Deep Zoom Image
+    ['dzi', 'Deep Zoom Image', ['dzi'], ['application/xml'], 'Viewer', 'Alternate'],
+    ['tileset', '3D Tiles Tileset', ['tileset'], ['application/json'], 'Viewer', 'Alternate'],
 ]

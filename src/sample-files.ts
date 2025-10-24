@@ -25,6 +25,12 @@ export const sampleFiles = {
     ldraw: 'https://threejs.org/examples/models/ldraw/officialLibrary/models/car.ldr_Packed.mpd',
     vtk: 'https://threejs.org/examples/models/vtk/bunny.vtk',
     xyz: 'https://threejs.org/examples/models/xyz/helix_201.xyz',
+    b3dm: 'https://samples.threepipe.org/minimal/root-tile.b3dm',
+    i3dm: 'https://raw.githubusercontent.com/CesiumGS/3d-tiles-samples/main/1.0/TilesetWithTreeBillboards/tree.i3dm',
+    pnts: 'https://raw.githubusercontent.com/CesiumGS/3d-tiles-samples/main/1.0/TilesetWithRequestVolume/points.pnts',
+    cmpt: 'https://raw.githubusercontent.com/CesiumGS/3d-tiles-tools/main/specs/data/contentTypes/content.cmpt',
+    dzi: 'https://openseadragon.github.io/example-images/duomo/duomo.dzi',
+    tileset: 'https://raw.githubusercontent.com/CesiumGS/3d-tiles-samples/main/1.0/TilesetWithDiscreteLOD/tileset.json#.tileset',
     // zip: 'https://threejs.org/examples/models/zip/3ds_max.zip',
 }
 

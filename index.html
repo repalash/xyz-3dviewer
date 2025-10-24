@@ -2,23 +2,23 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>3D Model Viewer - Preview 3D Files Online</title>
+    <title>3D Model Viewer - Preview 3D Files Online and Offline</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
-    <meta name="description" content="A 3D Model Viewer to quickly view 3d files online and offline">
-    <meta name="keywords" content="3D, Model, Viewer, GLTF, FBX, OBJ, PLY, 3DM, STL, Rhino, Draco, GLB, three.js, threepipe, webgi">
+    <meta name="description" content="A 3D Model Viewer to quickly view 3d files online and offline apps.">
+    <meta name="keywords" content="3D, Model Viewer, MacOS QuickLook, GLTF Viewer, FBX, OBJ, PLY, 3DM, STL, Rhino, Draco, GLB, three.js, threepipe, webgi">
     <meta name="author" content="Palash Bansal <palash@shaders.app>">
 
     <!-- Open Graph Meta Tags (for social sharing) -->
-    <meta property="og:title" content="3D Model Viewer - Preview 3D Files Online">
-    <meta property="og:description" content="Quickly preview 3D files in various formats using our simple online 3D viewer.">
+    <meta property="og:title" content="3D Model Viewer - Preview 3D Files Online and Offline">
+    <meta property="og:description" content="Quickly preview 3D files in various formats using our simple online 3D viewer and apps for MacOS and Windows.">
     <meta property="og:image" content="https://3dviewer.xyz/preview-image.jpg"> <!-- Replace with your image URL -->
     <meta property="og:url" content="https://3dviewer.xyz">
 
     <!-- Twitter Card Meta Tags (for Twitter sharing) -->
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="3D Model Viewer - Preview 3D Files Online">
-    <meta name="twitter:description" content="Quickly preview 3D files in various formats using our simple online 3D viewer.">
+    <meta name="twitter:description" content="Quickly preview 3D files in various formats using our simple online 3D viewer and apps for MacOS and Windows.">
     <meta name="twitter:image" content="https://3dviewer.xyz/preview-image.jpg"> <!-- Replace with your image URL -->
 
     <!-- Favicon -->
@@ -81,6 +81,22 @@
     </a>
 
     <div id="top-bar-side-buttons" class="absolute top-0 right-0 m-8 z-100 flex flex-row gap-2">
+        <button id="share-button" class="generic-button corner-button p-2" style="display: none;">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
+                 stroke="currentColor"
+                 class="w-5 h-5">
+                <path stroke-linecap="round" stroke-linejoin="round"
+                      d="M7.217 10.907a2.25 2.25 0 100 2.186m0-2.186c.18.324.283.696.283 1.093s-.103.77-.283 1.093m0-2.186l9.566-5.314m-9.566 7.5l9.566 5.314m0 0a2.25 2.25 0 103.935 2.186 2.25 2.25 0 00-3.935-2.186zm0-12.814a2.25 2.25 0 103.933-2.185 2.25 2.25 0 00-3.933 2.185z"/>
+            </svg>
+        </button>
+        <button id="post-process-toggle-button" class="generic-button corner-button p-2">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
+                 stroke="currentColor"
+                 class="w-5 h-5">
+                <path stroke-linecap="round" stroke-linejoin="round"
+                      d="M9.53 16.122a3 3 0 00-5.78 1.128 2.25 2.25 0 01-2.4 2.245 4.5 4.5 0 008.4-2.245c0-.399-.078-.78-.22-1.128zm0 0a15.998 15.998 0 003.388-1.62m-5.043-.025a15.994 15.994 0 011.622-3.395m3.42 3.42a15.995 15.995 0 004.764-4.648l3.876-5.814a1.151 1.151 0 00-1.597-1.597L14.146 6.32a15.996 15.996 0 00-4.649 4.763m3.42 3.42a6.776 6.776 0 00-3.42-3.42"/>
+            </svg>
+        </button>
         <button id="dark-toggle-button" class="generic-button corner-button p-2">
             <svg id="dark-mode-svg" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
                  stroke="currentColor"
@@ -131,8 +147,8 @@
                 <div class="drop-box model-drop-box w-full h-auto flex-col p-6 gap-4 col-span-2">
                     <h3 class="transition-none">Drag and drop files here</h3>
                     <h3 class="sub-title sub-title-buttons grid grid-cols-5 sm:grid-cols-8 gap-1">
-                        <span id="btn-gltf">gltf</span></span>
-                        <span id="btn-glb">glb</span></span>
+                        <span id="btn-gltf">gltf</span>
+                        <span id="btn-glb">glb</span>
                         <span id="btn-fbx">fbx</span>
                         <span id="btn-obj">obj</span>
                         <span id="btn-stl">stl</span>
@@ -151,7 +167,6 @@
                         <!--<span id="btn-md2">md2</span>-->
                         <!--<span id="btn-mdd">mdd</span>-->
                         <span id="btn-pcd">pcd</span>
-                        <span id="btn-tilt">tilt</span>
                         <span id="btn-wrl">vrml</span>
                         <span id="btn-draco">drc</span>
                         <!--<span id="btn-pdb">pdb</span>-->
@@ -160,6 +175,12 @@
                         <span id="btn-gcode">gcode</span>
                         <span id="btn-xyz">xyz</span>
                         <span id="btn-ldraw" class="long-ext-button">ldraw<span class="long-extra"> / mpd</span></span>
+                        <span id="btn-tileset">tileset</span>
+                        <span id="btn-b3dm">b3dm</span>
+                        <span id="btn-i3dm">i3dm</span>
+                        <span id="btn-pnts">pnts</span>
+                        <span id="btn-cmpt">cmpt</span>
+                        <span id="btn-dzi">dzi</span>
                         <!--<span id="btn-zip">zip</span>-->
                     </h3>
                     <p class="hidden">Supported Formats</p>
@@ -264,6 +285,71 @@
             <button class="generic-button popup-modal-button"
                     id="download-popup-close-button">Close
             </button>
+        </div>
+        <div class="drop-box modal-box" id="share-popup">
+            <div id="share-popup-title" class="text-lg">Share Model</div>
+            <!-- Step 1: Encryption options -->
+            <div id="share-step-1" style="display: block;" class="w-full h-full">
+                <div class="w-full text-sm text-left my-2 leading-6">
+                    Generate a link to share this model online.
+                    <br/>
+                    <span class="text-xs opacity-75 leading-3">Note: The link will expire and the model will be deleted after 2 weeks.</span>
+                </div>
+                <div class="w-full flex flex-col gap-2">
+                    <label class="flex items-center gap-2 cursor-pointer">
+                        <input type="checkbox" id="share-encrypt-checkbox" class="w-4 h-4 cursor-pointer"/>
+                        <span class="text-sm">Encrypt with password</span>
+                    </label>
+                    <div class="popup-input flex gap-2 mb-2">
+                    <input type="password"
+                           id="share-password-input"
+                           class="popup-input !mt-0"
+                           style="display: none;"
+                           placeholder="Enter password"/>
+                    </div>
+                </div>
+                <div class="flex gap-2">
+                    <button class="generic-button popup-modal-button"
+                            id="share-generate-button">Generate Link
+                    </button>
+                    <button class="generic-button popup-modal-button"
+                            id="share-popup-close-button">Cancel
+                    </button>
+                </div>
+
+            </div>
+
+            <!-- Step 2: Show generated link -->
+            <div id="share-step-2" style="display: none;" class="w-full h-full">
+                <div class="w-full text-sm text-left my-2 leading-6">
+                    Share this link to view the model:
+                    <br/>
+                    <span class="text-xs opacity-75">This link will expire in 2 weeks.</span>
+                </div>
+                <div class="popup-input flex gap-2 mb-2">
+                    <input type="text"
+                           readonly
+                           id="share-popup-input"
+                           class="flex-1"
+                           placeholder="Generating link..."/>
+                    <button class="generic-button !px-3 !py-2"
+                            id="share-copy-button">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
+                             stroke="currentColor" class="w-5 h-5">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                  d="M15.666 3.888A2.25 2.25 0 0013.5 2.25h-3c-1.03 0-1.9.693-2.166 1.638m7.332 0c.055.194.084.4.084.612v0a.75.75 0 01-.75.75H9a.75.75 0 01-.75-.75v0c0-.212.03-.418.084-.612m7.332 0c.646.049 1.288.11 1.927.184 1.1.128 1.907 1.077 1.907 2.185V19.5a2.25 2.25 0 01-2.25 2.25H6.75A2.25 2.25 0 014.5 19.5V6.257c0-1.108.806-2.057 1.907-2.185a48.208 48.208 0 011.927-.184"/>
+                        </svg>
+                    </button>
+                </div>
+                <div class="flex gap-2">
+                    <button class="generic-button popup-modal-button"
+                            id="share-new-link-button">Generate New Link
+                    </button>
+                    <button class="generic-button popup-modal-button"
+                            id="share-popup-close-button-2">Close
+                    </button>
+                </div>
+            </div>
         </div>
     </div>
 </div>
