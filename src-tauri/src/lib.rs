@@ -1,7 +1,9 @@
 // Prevents additional console window on Windows in release, DO NOT REMOVE!!
 #![cfg_attr(all(not(debug_assertions), target_os = "windows"), windows_subsystem = "windows")]
 
-use std::{env, sync::Mutex};
+#[cfg(any(windows, target_os = "linux"))]
+use std::env;
+use std::sync::Mutex;
 // use std::any::Any;
 use std::fs::read;
 use tauri::{command, ipc::Response, Manager};
@@ -15,17 +17,19 @@ async fn read_file(path: &str) -> Result<Response, String> {
 
 struct OpenedUrls(Mutex<Option<Vec<url::Url>>>);
 
-// todo for mobile - https://v2.tauri.app/start/migrate/from-tauri-1/#preparing-for-mobile
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    tauri::Builder::default()
-        // #[cfg(desktop)]
-        .plugin(tauri_plugin_updater::Builder::new().build())
-        // .plugin(tauri_plugin_window::init())
-        .plugin(tauri_plugin_shell::init())
-        // .plugin(tauri_plugin_fs::init())
-        .plugin(tauri_plugin_dialog::init())
-        // .plugin(tauri_plugin_process::init())
+    let mut builder = tauri::Builder::default();
+
+    #[cfg(desktop)]
+    {
+        builder = builder
+            .plugin(tauri_plugin_updater::Builder::new().build())
+            .plugin(tauri_plugin_shell::init())
+            .plugin(tauri_plugin_dialog::init());
+    }
+
+    builder
         .invoke_handler(tauri::generate_handler![read_file])
         .manage(OpenedUrls(Default::default()))
         .setup(|app| {
@@ -56,16 +60,22 @@ pub fn run() {
                 "".into()
             };
 
-            tauri::WebviewWindowBuilder::new(app, "main", Default::default())
+            let mut window_builder = tauri::WebviewWindowBuilder::new(app, "main", Default::default())
                 .initialization_script(&format!("window.openedUrls = [`{opened_urls}`]"))
                 // .initialization_script(&format!("console.log(`{opened_urls}`)"))
-                .inner_size(800f64, 650f64)
-                .fullscreen(false)
-                .resizable(true)
-                .title("3D Model Viewer")
-                .disable_drag_drop_handler()
-                .build()
-                .unwrap();
+                ;
+
+            #[cfg(desktop)]
+            {
+                window_builder = window_builder
+                    .inner_size(800.0, 650.0) // TODO: Fix window size API in Tauri 2.0
+                    .fullscreen(false)
+                    .resizable(true)
+                    .title("3D Model Viewer")
+                    .disable_drag_drop_handler()
+            }
+
+            window_builder.build().unwrap();
 
             Ok(())
         })

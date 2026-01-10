@@ -46,12 +46,20 @@
             "core:menu:default",
             "core:path:default",
             "core:resources:default",
-            "core:window:default",
+            "core:window:default"
+          ]
+        },
+        {
+          "identifier": "desktop-capability",
+          "description": "Desktop-only permissions for shell, dialog, process, and updater",
+          "windows": ["*"],
+          "permissions": [
             "updater:default",
             "shell:allow-open",
             "dialog:default",
             "process:default"
-          ]
+          ],
+          "platforms": ["linux", "macOS", "windows"]
         }
       ]
     },
