@@ -435,6 +435,11 @@ async function init() {
     await viewer.addPlugins(importPlugins)
     await viewer.addPlugins(processingPlugins)
 
+    const bloom = viewer.getPlugin(BloomPlugin)
+    if(bloom){
+        bloom.enabled = false
+    }
+
     const sharePlugin = viewer.getPlugin(TransfrSharePlugin)!
     sharePlugin.queryParam = 'm' // this is the default
     sharePlugin.pageUrl = 'https://3dviewer.xyz/' // this is the default
