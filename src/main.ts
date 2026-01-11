@@ -67,6 +67,18 @@ import {
     TilesRendererPlugin,
 } from '@threepipe/plugin-3d-tiles-renderer'
 import {TransfrSharePlugin} from "@threepipe/plugin-network";
+import { platform } from '@tauri-apps/plugin-os';
+const platformName = platform();
+
+import eruda from 'eruda';
+
+// Initialize Eruda for mobile debugging (iOS/Android) - only in debug mode
+// Add ?debug to URL to enable the floating dev tools button
+// const isDebugMode = new URLSearchParams(window.location.search).has('debug');
+if (/*isDebugMode &&*/ platformName === 'ios' && (window.__TAURI__ || /mobile|android|iphone|ipad|ipod/i.test(navigator.userAgent))) {
+    eruda.init();
+}
+console.log("platformName", platformName);
 
 // todo
 // import draco_decoder from './libs/draco_decoder.1.5.6.js?raw'
@@ -634,8 +646,15 @@ async function init() {
     const promises: Promise<any>[] = [envPromise]
 
     const loadFile = async (op?: { file?: File, path: string })=>{
-        if (!op?.file) console.log('no file')
-        else return loadModel(op).catch(e => console.error(e))
+        if (!op?.file) {
+            console.log('No file provided');
+        } else {
+            op.path = op.path.replace(/^file:\/\//, '') // remove file:// for tauri files
+            return loadModel(op).catch(e => {
+                console.error('Error loading model:', e);
+                throw e;
+            })
+        }
     }
 
     const nativePromises = nativeWrapper.init(loadFile)
@@ -686,6 +705,8 @@ async function init() {
             )
         }
     }
+
+
 }
 
 document.addEventListener('DOMContentLoaded', init)

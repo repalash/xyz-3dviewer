@@ -13,7 +13,9 @@
     "tauri:js:dev": "tsc && cross-env BUILDING=tauri vite",
     "tauri": "tauri",
     "tauri:dev": "tauri dev -- -- file.glb",
-    "tauri:ios:dev": "tauri ios dev",
+    "tauri:ios:dev": "tauri ios dev --host",
+    "tauri:ios:dev:device": "tauri ios dev \"Palash's iPhone\"",
+    "tauri:ios:xcode": "tauri ios dev --open --host",
     "tauri:build:macos": "node -r dotenv/config src-tauri/scripts/build-mac-bundle.mjs",
     "tauri:release:macos": "node -r dotenv/config src-tauri/scripts/build-mac-bundle.mjs --release",
     "tauri:icon": "node src-tauri/scripts/update-icons.mjs",
@@ -24,6 +26,7 @@
     "@tauri-apps/api": "^2.0.0-rc.0",
     "@tauri-apps/cli": "^2.0.0-rc.1",
     "@tauri-apps/plugin-dialog": "^2.0.0-rc.0",
+    "@tauri-apps/plugin-os": "^2.3.2",
     "@tauri-apps/plugin-process": "^2.0.0-rc.0",
     "@tauri-apps/plugin-shell": "^2.0.0-rc.0",
     "@tauri-apps/plugin-updater": "^2.0.0-rc.0",
@@ -47,7 +50,8 @@
     "tippy.js": "^6.3.7",
     "typescript": "^5.0.2",
     "vite": "^7.1.12",
-    "vite-plugin-singlefile": "^2.3.0"
+    "vite-plugin-singlefile": "^2.3.0",
+    "eruda": "^3.4.3"
   },
   "repository": {
     "type": "git",

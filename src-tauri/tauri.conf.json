@@ -46,7 +46,8 @@
             "core:menu:default",
             "core:path:default",
             "core:resources:default",
-            "core:window:default"
+            "core:window:default",
+            "os:allow-platform"
           ]
         },
         {

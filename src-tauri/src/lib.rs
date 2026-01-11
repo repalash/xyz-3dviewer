@@ -1,5 +1,8 @@
 // Prevents additional console window on Windows in release, DO NOT REMOVE!!
-#![cfg_attr(all(not(debug_assertions), target_os = "windows"), windows_subsystem = "windows")]
+#![cfg_attr(
+    all(not(debug_assertions), target_os = "windows"),
+    windows_subsystem = "windows"
+)]
 
 #[cfg(any(windows, target_os = "linux"))]
 use std::env;
@@ -14,12 +17,11 @@ async fn read_file(path: &str) -> Result<Response, String> {
     Ok(Response::new(contents))
 }
 
-
 struct OpenedUrls(Mutex<Option<Vec<url::Url>>>);
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    let mut builder = tauri::Builder::default();
+    let mut builder = tauri::Builder::default().plugin(tauri_plugin_os::init());
 
     #[cfg(desktop)]
     {
@@ -85,12 +87,21 @@ pub fn run() {
             #[cfg(any(target_os = "macos", target_os = "ios"))]
             if let tauri::RunEvent::Opened { urls } = event {
                 if let Some(w) = app.get_webview_window("main") {
-                    let urls = urls
+                    let url_strings = urls
                         .iter()
-                        .map(|u| u.as_str())
+                        .map(|u| {
+                            // Properly escape the URL for JavaScript
+                            let escaped = u.as_str().replace("\\", "\\\\").replace("`", "\\`").replace("$", "\\$");
+                            format!("`{}`", escaped)
+                        })
                         .collect::<Vec<_>>()
                         .join(",");
-                    let _ = w.eval(&format!("window.onFileOpen && window.onFileOpen(`{urls}`)"));
+
+                    let js_call = format!("window.onFileOpen && window.onFileOpen({})", url_strings);
+                    let result = w.eval(&js_call);
+                    if let Err(e) = result {
+                        eprintln!("[Tauri ERROR] Failed to eval JavaScript: {}", e);
+                    }
                 }
 
                 app.state::<OpenedUrls>().0.lock().unwrap().replace(urls);

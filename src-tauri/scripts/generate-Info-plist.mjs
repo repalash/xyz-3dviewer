@@ -356,6 +356,12 @@ ${SupportedExtensions.map(i=>template2(...i)).join('\n')}
         <key>LSSupportsOpeningDocumentsInPlace</key>
         <true/>
         
+        <key>UISupportsDocumentBrowser</key>
+        <true/>
+        
+        <!--<key>UIFileSharingEnabled</key>-->
+        <!--<true/>-->
+        
         <!--NSDownloadsUbiquitousContents-->
 
         <key>NSHumanReadableCopyright</key>

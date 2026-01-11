@@ -5,10 +5,23 @@ import {open as openShell} from '@tauri-apps/plugin-shell'
 // import {relaunch} from "@tauri-apps/plugin-process";
 
 async function readFile(path: string){
-    if(!window.__TAURI__) return;
-    path = decodeURI(path).replace(/^file:\/\//, '')
-    const arr: ArrayBuffer = await window.__TAURI__.core.invoke('read_file', {path})
-    return {file: new File([new Uint8Array(arr)], path), path}
+    if(!window.__TAURI__) {
+        console.warn('[readFile] __TAURI__ is not available');
+        return;
+    }
+
+    try {
+        const decodedPath = decodeURI(path).replace(/^file:\/\//, '');
+        const arr: ArrayBuffer = await window.__TAURI__.core.invoke('read_file', {path: decodedPath})
+        const file = new File([new Uint8Array(arr)], decodedPath, {
+            type: 'application/octet-stream'
+        });
+
+        return {file, path: decodedPath}
+    } catch (error) {
+        console.error('[readFile] Error reading file:', path, error);
+        throw error;
+    }
 }
 
 export const nativeWrapper = {
@@ -31,7 +44,7 @@ export const nativeWrapper = {
         window.onFileOpen = (...files: string[]) => {
             files.filter(url => !!url)
                 .map(openedUrl => readFile(openedUrl)
-                    .then(c => loadFile({file: c ? new File([c.file], openedUrl) : undefined, path: openedUrl}))
+                    .then(c => loadFile({file: c ? new File([c.file], c.path || openedUrl) : undefined, path: c?.path || openedUrl}))
                     .catch(e => console.error(e)))
         }
 
@@ -50,7 +63,15 @@ export const nativeWrapper = {
         // }
         return promises
     },
-    checkUpdate: async () => window.__TAURI__ ? await check({}) : null,
+    checkUpdate: async () => {
+        if (!window.__TAURI__) return null;
+        try {
+            return await check({});
+        } catch (e) {
+            // console.warn('[checkUpdate] Updater plugin not available:', e);
+            return null;
+        }
+    },
     finish: async ()=> window.quicklook?.finishedLoading(),
     askUpdate: async (update: Update) => {
         if(!window.__TAURI__) return false;
