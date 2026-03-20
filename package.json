@@ -23,13 +23,13 @@
   },
   "author": "repalash <palash@shaders.app>",
   "devDependencies": {
-    "@tauri-apps/api": "^2.0.0-rc.0",
-    "@tauri-apps/cli": "^2.0.0-rc.1",
-    "@tauri-apps/plugin-dialog": "^2.0.0-rc.0",
-    "@tauri-apps/plugin-os": "^2.3.2",
-    "@tauri-apps/plugin-process": "^2.0.0-rc.0",
-    "@tauri-apps/plugin-shell": "^2.0.0-rc.0",
-    "@tauri-apps/plugin-updater": "^2.0.0-rc.0",
+    "@tauri-apps/api": "^2.0.3",
+    "@tauri-apps/cli": "^2.0.4",
+    "@tauri-apps/plugin-dialog": "^2.0.2",
+    "@tauri-apps/plugin-os": "^2.0.0",
+    "@tauri-apps/plugin-process": "^2.0.0",
+    "@tauri-apps/plugin-shell": "^2.0.1",
+    "@tauri-apps/plugin-updater": "^2.0.0",
     "@threepipe/plugin-3d-tiles-renderer": "^0.3.2",
     "@threepipe/plugin-blend-importer": "^0.1.0",
     "@threepipe/plugin-configurator": "^0.2.3",
@@ -42,6 +42,7 @@
     "changelog-parser": "^3.0.1",
     "cross-env": "^7.0.3",
     "dotenv": "^16.3.1",
+    "eruda": "^3.4.3",
     "postcss": "^8.4.29",
     "quicklookjs": "^1.0.1",
     "rclone.js": "^0.6.6",
@@ -50,11 +51,13 @@
     "tippy.js": "^6.3.7",
     "typescript": "^5.0.2",
     "vite": "^7.1.12",
-    "vite-plugin-singlefile": "^2.3.0",
-    "eruda": "^3.4.3"
+    "vite-plugin-singlefile": "^2.3.0"
   },
   "repository": {
     "type": "git",
     "url": "git://github.com/repalash/xyz-3dviewer.git"
+  },
+  "dependencies": {
+    "@tauri-apps/plugin-log": "^2.8.0"
   }
 }

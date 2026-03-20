@@ -36,7 +36,6 @@ import {
     USDZLoadPlugin,
     VignettePlugin
 } from 'threepipe'
-import './style.css'
 import {extraImportPlugins} from '@threepipe/plugins-extra-importers'
 import {initSamples} from './sample-files.ts'
 import tippy from 'tippy.js';
@@ -67,18 +66,6 @@ import {
     TilesRendererPlugin,
 } from '@threepipe/plugin-3d-tiles-renderer'
 import {TransfrSharePlugin} from "@threepipe/plugin-network";
-import { platform } from '@tauri-apps/plugin-os';
-const platformName = platform();
-
-import eruda from 'eruda';
-
-// Initialize Eruda for mobile debugging (iOS/Android) - only in debug mode
-// Add ?debug to URL to enable the floating dev tools button
-// const isDebugMode = new URLSearchParams(window.location.search).has('debug');
-if (/*isDebugMode &&*/ platformName === 'ios' && (window.__TAURI__ || /mobile|android|iphone|ipad|ipod/i.test(navigator.userAgent))) {
-    eruda.init();
-}
-console.log("platformName", platformName);
 
 // todo
 // import draco_decoder from './libs/draco_decoder.1.5.6.js?raw'

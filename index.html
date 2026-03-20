@@ -5,6 +5,8 @@
     <title>3D Model Viewer - Preview 3D Files Online and Offline</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
+    <link rel="stylesheet" href="./src/style.css">
+
     <meta name="description" content="A 3D Model Viewer to quickly view 3d files online and offline apps.">
     <meta name="keywords" content="3D, Model Viewer, MacOS QuickLook, GLTF Viewer, FBX, OBJ, PLY, 3DM, STL, Rhino, Draco, GLB, three.js, threepipe, webgi">
     <meta name="author" content="Palash Bansal <palash@shaders.app>">
@@ -46,9 +48,34 @@
     <!-- Remove this when import maps will be widely supported -->
     <!--<script async src="https://unpkg.com/es-module-shims@1.6.3/dist/es-module-shims.js"></script>-->
 
-    <script type="module" src="src/main.ts"></script>
+<!--    <script type="module">-->
+<!--        import eruda from 'eruda';-->
+<!--        eruda.init();-->
+<!--    </script>-->
 
-    <script type="module"></script>
+    <script type="module">
+        import { warn, debug, trace, info, error } from '@tauri-apps/plugin-log';
+
+        function forwardConsole(
+            fnName,
+            logger
+        ) {
+            const original = console[fnName];
+            console[fnName] = (message) => {
+                original(message);
+                logger(message);
+            };
+        }
+
+        forwardConsole('log', trace);
+        forwardConsole('debug', debug);
+        forwardConsole('info', info);
+        forwardConsole('warn', warn);
+        forwardConsole('error', error);
+    </script>
+
+    <script type="module" src="./src/main.ts"></script>
+
 </head>
 <body class="">
 <!--<div id="body-gradient"></div>-->
