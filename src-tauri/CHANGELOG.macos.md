@@ -8,7 +8,7 @@ App for viewing and quicklook 3d models on MacOS.
 
 ### Notes
 
-- The website has moved to 3dviewer.dev. The app keeps updating by itself.
+- The website has moved to 3dviewer.dev. The app still tells you when an update is out.
 - Better rendering: reflections, ambient occlusion, bloom, depth of field and more, with a button to turn them off.
 - Open 3D Tiles (tileset, b3dm, i3dm, pnts, cmpt) and Deep Zoom images.
 - Share a model as a link, with an optional password. Links expire after 2 weeks.
