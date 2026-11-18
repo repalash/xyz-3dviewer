@@ -1,6 +1,6 @@
 {
   "productName": "3D Model Viewer",
-  "version": "0.3.2",
+  "version": "0.3.3",
   "identifier": "xyz.3dviewer.macos",
   "build": {
     "beforeBuildCommand": ""
@@ -16,7 +16,10 @@
   },
   "plugins": {
     "updater": {
-      "endpoints": ["https://release.3dviewer.xyz/macos/version.json?{{target}}_{{arch}}_{{current_version}}"]
+      "endpoints": [
+        "https://release.3dviewer.dev/macos/version.json?{{target}}_{{arch}}_{{current_version}}",
+        "https://release.3dviewer.xyz/macos/version.json?{{target}}_{{arch}}_{{current_version}}"
+      ]
     }
   }
 }

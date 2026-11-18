@@ -38,7 +38,7 @@ export function isHighPerformanceCheck() {
     } else if (renderer.includes('Intel')) {
         if (!renderer.match(/UHD/) &&
             !renderer.match(/Graphics 6/)) isHighPerformance = false;
-    } else if (!renderer.toUpperCase().includes('NVIDIA') || !renderer.toUpperCase().includes('RADEON')) {
+    } else if (!renderer.toUpperCase().includes('NVIDIA') && !renderer.toUpperCase().includes('RADEON')) {
         isHighPerformance = false;
     }
     return isHighPerformance

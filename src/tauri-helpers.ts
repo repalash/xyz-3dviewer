@@ -101,7 +101,7 @@ export const nativeWrapper = {
 
         // Open download URL.
         const platform = navigator && navigator.platform ? (navigator.platform.toLowerCase().startsWith('mac') ? 'mac' : navigator.platform.toLowerCase().startsWith('win') ? 'win' : '') : ''
-        openShell('https://3dviewer.xyz/?'+['download',platform].join('&'))
+        openShell('https://3dviewer.dev/?'+['download',platform].join('&'))
 
         // todo Auto updater fails for MacOS sandboxed apps https://github.com/tauri-apps/tauri/issues/8258
         // try {
@@ -115,7 +115,7 @@ export const nativeWrapper = {
         //     console.error(e)
         //     await message('There was an error downloading the update. Please download the update manually from the website.')
         //     const platform = navigator && navigator.platform ? (navigator.platform.toLowerCase().startsWith('mac') ? 'mac' : navigator.platform.toLowerCase().startsWith('win') ? 'win' : '') : ''
-        //     openShell('https://3dviewer.xyz/?'+['download',platform].join('&'))
+        //     openShell('https://3dviewer.dev/?'+['download',platform].join('&'))
         // }
     },
     openLink: async (url: string) => {

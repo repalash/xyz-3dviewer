@@ -14,14 +14,14 @@
     <!-- Open Graph Meta Tags (for social sharing) -->
     <meta property="og:title" content="3D Model Viewer - Preview 3D Files Online and Offline">
     <meta property="og:description" content="Quickly preview 3D files in various formats using our simple online 3D viewer and apps for MacOS and Windows.">
-    <meta property="og:image" content="https://3dviewer.xyz/preview-image.jpg"> <!-- Replace with your image URL -->
-    <meta property="og:url" content="https://3dviewer.xyz">
+    <meta property="og:image" content="https://3dviewer.dev/preview-image.jpg"> <!-- Replace with your image URL -->
+    <meta property="og:url" content="https://3dviewer.dev">
 
     <!-- Twitter Card Meta Tags (for Twitter sharing) -->
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="3D Model Viewer - Preview 3D Files Online">
     <meta name="twitter:description" content="Quickly preview 3D files in various formats using our simple online 3D viewer and apps for MacOS and Windows.">
-    <meta name="twitter:image" content="https://3dviewer.xyz/preview-image.jpg"> <!-- Replace with your image URL -->
+    <meta name="twitter:image" content="https://3dviewer.dev/preview-image.jpg"> <!-- Replace with your image URL -->
 
     <!-- Favicon -->
     <!-- Files were generated with [RealFaviconGenerator](https://realfavicongenerator.net/) [v0.16](https://realfavicongenerator.net/change_log#v0.16) -->
@@ -54,24 +54,28 @@
 <!--    </script>-->
 
     <script type="module">
+        // forward console output to the tauri log file, only inside the app
         import { warn, debug, trace, info, error } from '@tauri-apps/plugin-log';
 
-        function forwardConsole(
-            fnName,
-            logger
-        ) {
-            const original = console[fnName];
-            console[fnName] = (message) => {
-                original(message);
-                logger(message);
-            };
+        if (window.__TAURI_INTERNALS__) {
+            const toText = (args) => args.map(a => {
+                if (typeof a === 'string') return a
+                if (a instanceof Error) return a.stack || a.message
+                try { return JSON.stringify(a) } catch { return String(a) }
+            }).join(' ')
+            const forwardConsole = (fnName, logger) => {
+                const original = console[fnName]
+                console[fnName] = (...args) => {
+                    original(...args)
+                    logger(toText(args)).catch(() => {})
+                }
+            }
+            forwardConsole('log', trace)
+            forwardConsole('debug', debug)
+            forwardConsole('info', info)
+            forwardConsole('warn', warn)
+            forwardConsole('error', error)
         }
-
-        forwardConsole('log', trace);
-        forwardConsole('debug', debug);
-        forwardConsole('info', info);
-        forwardConsole('warn', warn);
-        forwardConsole('error', error);
     </script>
 
     <script type="module" src="./src/main.ts"></script>
@@ -80,7 +84,7 @@
 <body class="">
 <!--<div id="body-gradient"></div>-->
 <div class="top-bar">
-    <a href="https://3dviewer.xyz/" class="top-logo select-none">
+    <a href="https://3dviewer.dev/" class="top-logo select-none">
         <svg class="inline" width="26" height="26" viewBox="0 0 72 72" fill="none" xmlns="http://www.w3.org/2000/svg">
             <path d="M25.2669 61.8537C30.5337 64.6179 33.1671 65.9997 36 65.9997V35.9997L7.91406 21.2176C7.87269 21.2841 7.8321 21.3512 7.7922 21.419C6 24.4625 6 28.2497 6 35.8242V36.1752C6 43.7496 6 47.5371 7.7922 50.5806C9.58437 53.6241 12.8119 55.3179 19.2669 58.7052L25.2669 61.8537Z"
                   fill="#F83493" fill-opacity="0.34"/>
@@ -103,7 +107,7 @@
             </defs>
         </svg>
         <span>
-      3dviewer.<span class="xyz-gradient">xyz </span>
+      3dviewer.<span class="xyz-gradient">dev </span>
     </span>
     </a>
 

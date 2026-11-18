@@ -271,11 +271,11 @@ const checkUrl = (url: string)=>{
 }
 
 const downloadVersions = {
-    mac: '0.3.2',
+    mac: '0.3.3',
     win: '0.0.0',
 }
 const downloadLinks = {
-    mac: `https://release.3dviewer.xyz/macos/v${downloadVersions.mac}/3D%20Model%20Viewer_${downloadVersions.mac}_universal.dmg`,
+    mac: `https://release.3dviewer.dev/macos/v${downloadVersions.mac}/3D%20Model%20Viewer_${downloadVersions.mac}_universal.dmg`,
     win: ''
 } as const
 
@@ -441,7 +441,8 @@ async function init() {
 
     const sharePlugin = viewer.getPlugin(TransfrSharePlugin)!
     sharePlugin.queryParam = 'm' // this is the default
-    sharePlugin.pageUrl = 'https://3dviewer.xyz/' // this is the default
+    // share links open the website, also from the app and quicklook
+    sharePlugin.pageUrl = native ? 'https://3dviewer.dev/' : window.location.origin + '/'
 
     const assetExporterPlugin = viewer.getPlugin(AssetExporterPlugin)!
 
@@ -506,7 +507,17 @@ async function init() {
                 else p.disable('viewer')
             }
         }
+        if(enable) for (const plugin of heavyEffects) viewer.getPlugin(plugin.PluginType)?.enable('performance')
         states.postProcessing = enable
+    }
+
+    // heavy screen-space effects start off in quicklook (tight time and memory limits) and on phones and tablets.
+    // the post-processing button turns them on.
+    const heavyEffects = [SSReflectionPlugin, SSAOPlugin, TemporalAAPlugin, VelocityBufferPlugin,
+        SSGIPlugin, SSContactShadowsPlugin, DepthOfFieldPlugin, BloomPlugin]
+    if(checkQL || isMobile){
+        for (const plugin of heavyEffects) viewer.getPlugin(plugin.PluginType)?.disable('performance')
+        states.postProcessing = false
     }
 
     const handleShare = async ()=>{
@@ -589,7 +600,6 @@ async function init() {
     viewer.scene.addObject(new AmbientLight(0xeeeeff, 0.25), {addToRoot: true})
 
     viewer.scene.addEventListener('addSceneObject', ()=> {
-        console.log('here')
         toggleSpinner(false)
         if(interactionPrompt) interactionPrompt.enable('viewer')
         elements['share-button'].style.display = 'block'
@@ -664,6 +674,11 @@ async function init() {
     // console.log(updateResponse)
     if(updateResponse?.available && await nativeWrapper.askUpdate(updateResponse)){
         nativeWrapper.doUpdate(updateResponse)
+    } else if(checkTauri && !checkQL && !localStorage.getItem('movedNoticeShown')){
+        // one-time notice about the new name and domain (0.3.3)
+        localStorage.setItem('movedNoticeShown', '1')
+        await showAlert('3D Model Viewer is now 3D Viewer',
+            'The website has moved to 3dviewer.dev. This app keeps updating by itself, and a new version with more features is on the way.')
     }
 
     // const result = await viewer.load('https://threejs.org/examples/models/gltf/DamagedHelmet/glTF/DamagedHelmet.gltf', {

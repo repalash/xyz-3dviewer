@@ -29,7 +29,7 @@ pub fn run() {
                 ))
                 .target(tauri_plugin_log::Target::new(
                     tauri_plugin_log::TargetKind::LogDir {
-                        file_name: Some("logs1234123".to_string()),
+                        file_name: Some("3d-viewer".to_string()),
                     },
                 ))
                 // .level(tauri_plugin_log::log::LevelFilter::Info)

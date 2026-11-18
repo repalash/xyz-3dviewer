@@ -49,7 +49,7 @@ try {
 // upload release
 if(process.argv.includes('--release')) {
     const releaseBucket = process.env.CFR2_RELEASE_BUCKET_NAME
-    const releaseUrl = 'https://release.3dviewer.xyz/' // todo
+    const releaseUrl = 'https://release.3dviewer.dev/'
     const target = 'universal'
     const platform = 'apple-darwin'
     const type = 'macos'
@@ -102,7 +102,7 @@ if(process.argv.includes('--release')) {
         "version": version,
         "pub_date": new Date().toISOString(),
         "notes": changelogNotes,
-        "url": path.join(releaseUrl, type, 'v'+version, updaterName), // 'https://release.3dviewer.xyz/macos/1.0.0/3D ModelViewer.app.tar.gz'
+        "url": new URL([type, 'v'+version, encodeURIComponent(updaterName)].join('/'), releaseUrl).href, // 'https://release.3dviewer.dev/macos/v1.0.0/3D%20Model%20Viewer.app.tar.gz'
         "signature": updaterSig,
     }
 
