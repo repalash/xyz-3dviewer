@@ -1,12 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
-<!--
-  Developer ID (direct download) build: not sandboxed, so the Tauri updater can replace the app bundle.
-  The QuickLook extension keeps its own sandboxed entitlements (quicklookjs PreviewExtension.entitlements).
-  The Mac App Store build must be sandboxed: use entitlements.macos.appstore.plist there, and no updater.
--->
 <dict>
+	<key>com.apple.security.app-sandbox</key>
+	<true/>
+	<key>com.apple.security.files.user-selected.read-write</key>
+	<true/>
 	<key>com.apple.security.network.client</key>
 	<true/>
 </dict>

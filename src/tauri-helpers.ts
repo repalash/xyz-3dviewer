@@ -1,12 +1,8 @@
 import {check, Update} from '@tauri-apps/plugin-updater'
-import {relaunch} from '@tauri-apps/plugin-process'
-import {ask, message} from '@tauri-apps/plugin-dialog'
+// import {relaunch} from '@tauri-apps/plugin-process'
+import {ask, /*message*/} from '@tauri-apps/plugin-dialog'
 import {open as openShell} from '@tauri-apps/plugin-shell'
-
-function openDownloadPage(){
-    const platform = navigator && navigator.platform ? (navigator.platform.toLowerCase().startsWith('mac') ? 'mac' : navigator.platform.toLowerCase().startsWith('win') ? 'win' : '') : ''
-    openShell('https://3dviewer.dev/?'+['download',platform].join('&'))
-}
+// import {relaunch} from "@tauri-apps/plugin-process";
 
 async function readFile(path: string){
     if(!window.__TAURI__) {
@@ -82,10 +78,10 @@ export const nativeWrapper = {
         const lastAsk = localStorage.getItem('lastAskUpdate')
         if(lastAsk && Date.now() - parseInt(lastAsk) < 1000*60*60*24*1) return false; // 1 day
         const ret = await ask(
-            `Version ${update.version} is now available, you have ${update.currentVersion}.\n\nv${update.version} Release Notes: \n${update.body}\n\nWould you like to install it now?`, {
+            `Version ${update.version} is now available, you have ${update.currentVersion}.\n\nv${update.version} Release Notes: \n${update.body}\n\nWould you like to download the latest version now?`, {
             title: 'A new version of 3D Model Viewer is available',
             kind: 'info',
-            okLabel: 'Install Update',
+            okLabel: 'Download Update',
             cancelLabel: 'Not now',
         })
         if(!ret){
@@ -101,20 +97,26 @@ export const nativeWrapper = {
         // })
     },
     doUpdate: async (update: Update) => {
-        // Installs in place (the app is not sandboxed since 0.3.3). Falls back to the download page,
-        // for example when the app runs from the DMG or the app folder is not writable.
-        try {
-            await update.downloadAndInstall()
-        } catch (e) {
-            console.error('[doUpdate] install failed', e)
-            await message('The update could not be installed automatically. The download page will open, get the new version from there.', {
-                title: 'Update failed', kind: 'warning',
-            })
-            openDownloadPage()
-            return
-        }
-        await message(`Version ${update.version} is installed. The app will now restart.`, {title: 'Update installed', kind: 'info'})
-        await relaunch()
+        console.log('update available', update)
+
+        // Open download URL.
+        const platform = navigator && navigator.platform ? (navigator.platform.toLowerCase().startsWith('mac') ? 'mac' : navigator.platform.toLowerCase().startsWith('win') ? 'win' : '') : ''
+        openShell('https://3dviewer.dev/?'+['download',platform].join('&'))
+
+        // todo Auto updater fails for MacOS sandboxed apps https://github.com/tauri-apps/tauri/issues/8258
+        // try {
+        //     await Promise.all([
+        //         message('Downloading the update in the background. You will be notified when it is ready to install.'),
+        //         update.downloadAndInstall()
+        //     ])
+        //     await message('The update has been downloaded. The application will now relaunch to install the update.')
+        //     await relaunch()
+        // }catch (e){
+        //     console.error(e)
+        //     await message('There was an error downloading the update. Please download the update manually from the website.')
+        //     const platform = navigator && navigator.platform ? (navigator.platform.toLowerCase().startsWith('mac') ? 'mac' : navigator.platform.toLowerCase().startsWith('win') ? 'win' : '') : ''
+        //     openShell('https://3dviewer.dev/?'+['download',platform].join('&'))
+        // }
     },
     openLink: async (url: string) => {
         if(!window.__TAURI__) return;

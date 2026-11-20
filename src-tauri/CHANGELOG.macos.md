@@ -8,8 +8,7 @@ App for viewing and quicklook 3d models on MacOS.
 
 ### Notes
 
-- The website has moved to 3dviewer.dev.
-- Updates now install themselves: click Install Update and the app restarts on the new version.
+- The website has moved to 3dviewer.dev. The app still tells you when an update is out.
 - Better rendering: reflections, ambient occlusion, bloom, depth of field and more, with a button to turn them off.
 - Open 3D Tiles (tileset, b3dm, i3dm, pnts, cmpt) and Deep Zoom images.
 - Share a model as a link, with an optional password. Links expire after 2 weeks.
@@ -19,7 +18,6 @@ App for viewing and quicklook 3d models on MacOS.
 - Update threepipe to 0.3.0, add webgi plugins and 3D Tiles support.
 - Move the updater and downloads to release.3dviewer.dev, with release.3dviewer.xyz as a fallback.
 - Fix console logging to the app log file.
-- Remove the App Sandbox from the direct-download app so the Tauri updater can replace the bundle; the QuickLook extension stays sandboxed.
 
 ## 0.3.2 - 2024-08-04
 

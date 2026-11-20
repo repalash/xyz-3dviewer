@@ -678,7 +678,7 @@ async function init() {
         // one-time notice about the new name and domain (0.3.3)
         localStorage.setItem('movedNoticeShown', '1')
         await showAlert('3D Model Viewer is now 3D Viewer',
-            'The website has moved to 3dviewer.dev. From now on this app installs its updates itself, and a new version with more features is on the way.')
+            'The website has moved to 3dviewer.dev. This app still tells you when an update is out, and a new version with more features is on the way.')
     }
 
     // const result = await viewer.load('https://threejs.org/examples/models/gltf/DamagedHelmet/glTF/DamagedHelmet.gltf', {
