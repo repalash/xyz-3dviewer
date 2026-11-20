@@ -13,6 +13,7 @@
     "tauri:js:dev": "tsc && cross-env BUILDING=tauri vite",
     "tauri": "tauri",
     "tauri:dev": "tauri dev -- -- file.glb",
+    "tauri:check": "cargo check --manifest-path src-tauri/Cargo.toml",
     "tauri:ios:dev": "tauri ios dev --host",
     "tauri:ios:dev:device": "tauri ios dev \"Palash's iPhone\"",
     "tauri:ios:xcode": "tauri ios dev --open --host",
