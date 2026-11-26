@@ -9,6 +9,8 @@
   "assets": { "directory": "./dist", "binding": "ASSETS" },
   // older site builds under versions/<version>/, uploaded by scripts/upload-r2.mjs
   "r2_buckets": [{ "binding": "WEBSITE", "bucket_name": "xyz-3dviewer-website" }],
+  // anonymous A/B test events from src/analytics.ts (POST /api/e)
+  "analytics_engine_datasets": [{ "binding": "EVENTS", "dataset": "3dviewer_website_events" }],
   "routes": [{ "pattern": "3dviewer.dev", "custom_domain": true }],
   "observability": { "enabled": true }
 }
