@@ -42,6 +42,7 @@ import tippy from 'tippy.js';
 import 'tippy.js/dist/tippy.css';
 import {isHighPerformanceCheck, isMobileCheck} from './device-checks.ts'
 import {nativeWrapper} from './tauri-helpers.ts'
+import {clearBlendPreview, onBlendLoad, showBlendPreview} from './blend-preview.ts'
 import {MaterialConfiguratorPlugin, SwitchNodePlugin} from "@threepipe/plugin-configurator";
 import {BlendLoadPlugin} from "@threepipe/plugin-blend-importer";
 import {
@@ -139,6 +140,7 @@ const states = {
         autoCenter: true,
         autoScale: true,
         disposeSceneObjects: true,
+        onBlendLoad, // keeps the preview image of .blend files, shown when the file imports empty
     },
     darkMode: document.documentElement.classList.contains('dark'),
     isLoadingFile: false,
@@ -200,6 +202,7 @@ if(native){
 }
 
 if(checkQL) {
+    document.documentElement.classList.add('quicklook') // minimal branding, see style.css
     document.documentElement.style.background = 'transparent'
     document.body.style.background = 'transparent'
     elements['canvas-overlay'].style.background = 'transparent'
@@ -486,6 +489,7 @@ async function init() {
         if(states.isLoadingFile) return
         viewer.canvas.blur()
         viewer.scene.disposeSceneModels(true)
+        clearBlendPreview()
         viewer.scene.backgroundColor = null;
         if(interactionPrompt) interactionPrompt.disable('viewer')
         elements['share-button'].style.display = 'none'
@@ -601,7 +605,8 @@ async function init() {
 
     viewer.scene.addEventListener('addSceneObject', ()=> {
         toggleSpinner(false)
-        if(interactionPrompt) interactionPrompt.enable('viewer')
+        showBlendPreview(document.getElementById('webgi-canvas-container')!, viewer.scene.modelRoot, checkQL)
+        if(interactionPrompt && !checkQL) interactionPrompt.enable('viewer') // no hand animation in quicklook
         elements['share-button'].style.display = 'block'
         elements['post-process-toggle-button'].style.display = 'block'
         // fadeOverlay(false)

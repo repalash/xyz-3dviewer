@@ -362,3 +362,42 @@ img {
 /*.desktop-only{*/
 /*  display: none;*/
 /*}*/
+
+/* preview image from a .blend file (src/blend-preview.ts) */
+.blend-preview {
+  position: absolute;
+  pointer-events: none;
+  z-index: 5;
+}
+.blend-preview-full {
+  inset: 0;
+  margin: auto;
+  width: min(80vw, 80vh, 384px);
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: contain;
+}
+.blend-preview-corner {
+  top: 12px;
+  left: 12px;
+  width: 72px;
+  height: auto;
+  border-radius: 6px;
+  background: rgba(127, 127, 127, 0.12);
+  box-shadow: 0 0 0 1px rgba(127, 127, 127, 0.25);
+}
+
+/* QuickLook: no top bar, only a small faint cube mark in the bottom-right corner (class set in main.ts) */
+.quicklook .top-bar {
+  box-shadow: none;
+  pointer-events: none;
+}
+.quicklook .top-logo {
+  position: fixed;
+  right: 10px;
+  bottom: 10px;
+  padding: 0;
+  opacity: 0.35;
+}
+.quicklook .top-logo > span { display: none; }
+.quicklook .top-logo svg { width: 16px; height: 16px; }
