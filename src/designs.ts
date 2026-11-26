@@ -54,35 +54,46 @@ function drawWires(root: HTMLElement) {
 
 /**
  * Design B: an empty 3D viewport. A floor grid in perspective that fades to the horizon, the two floor axes, and a
- * dashed bounding box where the model will appear. Placed between the headline and the bottom bar.
+ * dashed bounding box where the model will appear. In two columns the box sits under the samples card and right of
+ * the headline column (so no card covers it); in one column it sits between the headline and the samples card.
  */
 function drawViewport(root: HTMLElement) {
     const stage = root.querySelector<HTMLElement>('.db-root')!
     const svg = root.querySelector<SVGSVGElement>('.db-scene')!
     const tag = root.querySelector<HTMLElement>('.db-tag')!
     const hero = root.querySelector<HTMLElement>('.db-hero')!
-    const bar = root.querySelector<HTMLElement>('.db-bar')!
+    const actions = root.querySelector<HTMLElement>('.db-actions')!
+    const samples = root.querySelector<HTMLElement>('.db-samples')!
     const draw = () => {
         const W = stage.clientWidth, H = stage.clientHeight
         if (!W || !H) return
-        const wide = W >= 900
+        const wide = W >= 760
         const s = stage.getBoundingClientRect()
-        const heroBottom = hero.getBoundingClientRect().bottom - s.top
-        const barTop = bar.getBoundingClientRect().top - s.top
-        const horizon = wide ? Math.max(H * .36, heroBottom + 32) : heroBottom + 24
-        const base = barTop - (wide ? Math.max(H * .14, 48) : 32)
-        if (base - horizon < 80) { svg.innerHTML = ''; tag.style.display = 'none'; return }
+        const rect = (el: HTMLElement) => {
+            const r = el.getBoundingClientRect()
+            return {top: r.top - s.top, bottom: r.bottom - s.top, left: r.left - s.left, right: r.right - s.left}
+        }
+        const heroR = rect(hero), samplesR = rect(samples), actionsR = rect(actions)
+        // the horizon sits just under the buttons; in one column the floor ends above the samples card
+        const horizon = wide ? Math.max(H * .36, actionsR.bottom + 32) : heroR.bottom + 24
+        const base = wide ? H - Math.max(H * .1, 40) : samplesR.top - 32
+        // in two columns the box (and its tag above it) stays under the samples card
+        const room = wide ? base - (samplesR.bottom + 64) : base - horizon
+        const boxPx = Math.min(wide ? 168 : 120, (base - horizon) * (wide ? .6 : .5), room)
+        if (base - horizon < 80 || boxPx < 48) { svg.innerHTML = ''; tag.style.display = 'none'; return }
         const f = H * 1.2, camH = 6
         const Zb = f * camH / (base - horizon) // depth that puts the base of the box on `base`
         const camX = -Zb * (wide ? .22 : .16)
-        const cx = W * (wide ? .66 : .5) + f * camX / Zb
+        // centre of the box: right of the headline column (and its Mac card) in two columns
+        const boxX = wide ? Math.max(W * .66, heroR.right + 48 + boxPx) : W * .5
+        const cx = boxX + f * camX / Zb
         const P = (X: number, Y: number, Z: number) => [cx + f * (X - camX) / Z, horizon + f * (camH - Y) / Z]
         let grid = ''
         for (let x = -80; x <= 80; x += 2) grid += line(x === 0 ? 'axis-z' : 'grid', P(x, 0, 6), P(x, 0, 400))
         for (let z = 6; z <= 400; z += (z < 60 ? 2 : 6)) grid += line('grid', P(-200, 0, z), P(200, 0, z))
         grid += line('axis-x', P(-200, 0, Zb), P(200, 0, Zb))
 
-        const size = Zb * Math.min(wide ? 168 : 120, (base - horizon) * (wide ? .6 : .5)) / f
+        const size = Zb * boxPx / f
         const z0 = Zb - size / 2, x0 = -size / 2
         const v: number[][] = []
         for (const y of [0, size]) for (const [x, z] of [[x0, z0], [x0 + size, z0], [x0 + size, z0 + size], [x0, z0 + size]]) v.push(P(x, y, z))
@@ -92,10 +103,22 @@ function drawViewport(root: HTMLElement) {
         box += edges.map(([a, b]) => line('box', v[a], v[b])).join('')
         box += v.map(p => `<rect class="handle" x="${(p[0] - 3.5).toFixed(1)}" y="${(p[1] - 3.5).toFixed(1)}" width="7" height="7" rx="1.5"/>`).join('')
 
-        const top = v[6], tx = top[0] + 56, ty = top[1] - 40
-        const leader = wide ? `<polyline class="lead" points="${top[0]},${top[1]} ${tx - 12},${ty} ${tx},${ty}"/>` : ''
+        // the tag: up and to the right of the box, or straight above it when there is no room on the right
+        let leader = ''
         tag.style.display = wide ? '' : 'none'
-        tag.style.transform = `translate(${tx + 4}px, ${ty - 12}px)`
+        if (wide) {
+            const tw = tag.offsetWidth, th = tag.offsetHeight
+            const corner = v[6]
+            let tx = corner[0] + 56, ty = corner[1] - 40, left = tx + 4
+            if (left + tw > W - 16) {
+                const topMid = [(v[4][0] + v[6][0]) / 2, Math.min(v[6][1], v[7][1])]
+                tx = topMid[0]; ty = topMid[1] - 36; left = tx - tw / 2
+                leader = `<polyline class="lead" points="${topMid[0]},${topMid[1]} ${tx},${ty}"/>`
+            } else {
+                leader = `<polyline class="lead" points="${corner[0]},${corner[1]} ${tx - 12},${ty} ${tx},${ty}"/>`
+            }
+            tag.style.transform = `translate(${left.toFixed(1)}px, ${(ty - th / 2).toFixed(1)}px)`
+        }
 
         svg.setAttribute('viewBox', `0 0 ${W} ${H}`)
         svg.innerHTML = `<defs><linearGradient id="db-fade" x1="0" y1="${horizon}" x2="0" y2="${H}" gradientUnits="userSpaceOnUse">
