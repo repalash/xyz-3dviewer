@@ -146,6 +146,7 @@ const states = {
         autoCenter: true,
         autoScale: true,
         disposeSceneObjects: true,
+        cacheAsset: false, // one model at a time: don't keep the opened file (it can be 100+ MB) in the importer's cache
         onBlendLoad, // keeps the preview image of .blend files, shown when the file imports empty
     },
     darkMode: document.documentElement.classList.contains('dark'),
@@ -685,7 +686,8 @@ async function init() {
     const envPromise = viewer.setEnvironmentMap(envMap)
     const promises: Promise<any>[] = [envPromise]
 
-    const loadFile = async (op?: { file?: File, path: string })=>{
+    const loadFile = async (op?: { file?: File, path: string, url?: string })=>{
+        if (op?.url) return loadModel(op.url) // a file opened in the app, through the asset protocol (tauri-helpers.ts)
         if (!op?.file) {
             console.log('No file provided');
         } else {

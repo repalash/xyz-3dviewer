@@ -47,7 +47,9 @@ const PROBLEM_WARNING = /unsupported|not found|failed|missing|isn't imported|lef
 
 /** a linked file that failed without a message, or with a 404 */
 const isMissing = (m: string) => !m || /responded with 404|not found/i.test(m)
-const baseName = (p: string) => decodeURIComponent(p.replace(/[?#].*$/, '').replace(/^.*[\\/]/, '')) || p
+const decode = (p: string) => { try { return decodeURIComponent(p) } catch { return p } }
+// decode first: asset:// urls of opened files encode the whole path, slashes included
+const baseName = (p: string) => decode(p.replace(/[?#].*$/, '')).replace(/^.*[\\/]/, '') || p
 const extOf = (p: string) => (p.replace(/[?#].*$/, '').match(/\.([a-z0-9]+)$/i)?.[1] ?? '').toLowerCase()
 const isUrlPath = (p: string) => /^(https?:)?\/\//i.test(p)
 

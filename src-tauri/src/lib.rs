@@ -7,15 +7,8 @@
 #[cfg(any(windows, target_os = "linux"))]
 use std::env;
 use std::sync::Mutex;
-// use std::any::Any;
-use std::fs::read;
-use tauri::{command, ipc::Response, Manager};
-
-#[command]
-async fn read_file(path: &str) -> Result<Response, String> {
-    let contents = read(path).map_err(|e| e.to_string())?;
-    Ok(Response::new(contents))
-}
+use tauri::Manager;
+// Opened files are loaded by the page through the asset protocol (asset://), see src/tauri-helpers.ts.
 
 struct OpenedUrls(Mutex<Option<Vec<url::Url>>>);
 
@@ -46,7 +39,6 @@ pub fn run() {
     }
 
     builder
-        .invoke_handler(tauri::generate_handler![read_file])
         .manage(OpenedUrls(Default::default()))
         .setup(|app| {
 

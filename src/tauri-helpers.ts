@@ -2,50 +2,36 @@ import {check, Update} from '@tauri-apps/plugin-updater'
 // import {relaunch} from '@tauri-apps/plugin-process'
 import {ask, /*message*/} from '@tauri-apps/plugin-dialog'
 import {open as openShell} from '@tauri-apps/plugin-shell'
+import {convertFileSrc} from '@tauri-apps/api/core'
 // import {relaunch} from "@tauri-apps/plugin-process";
 
-async function readFile(path: string){
-    if(!window.__TAURI__) {
-        console.warn('[readFile] __TAURI__ is not available');
-        return;
-    }
-
-    try {
-        const decodedPath = decodeURI(path).replace(/^file:\/\//, '');
-        const arr: ArrayBuffer = await window.__TAURI__.core.invoke('read_file', {path: decodedPath})
-        const file = new File([new Uint8Array(arr)], decodedPath, {
-            type: 'application/octet-stream'
-        });
-
-        return {file, path: decodedPath}
-    } catch (error) {
-        console.error('[readFile] Error reading file:', path, error);
-        throw error;
-    }
+/**
+ * A file opened in the app (Finder, Open With, drag onto the Dock icon) is loaded straight from the Tauri asset
+ * protocol (asset://), so the importer fetches it once. Reading it through the read_file command made two more
+ * copies of the whole file in the page: the bytes from the IPC call, and the File built from them.
+ */
+function openedFileUrl(path: string) {
+    const decodedPath = decodeURI(path).replace(/^file:\/\//, '')
+    return {url: convertFileSrc(decodedPath), path: decodedPath}
 }
 
 export const nativeWrapper = {
     check: ()=> !!window.__TAURI__,
     checkQL: ()=> !!window.quicklook,
-    init: (loadFile: (op?: { file?: File, path: string }) => Promise<any>) => {
+    init: (loadFile: (op?: { file?: File, path: string, url?: string }) => Promise<any>) => {
         let promises: Promise<any>[] = []
 
         if(window.quicklook) promises.push(window.quicklook.getPreviewedFile().then(loadFile));
 
         if (window.openedUrls) {
             const urls = window.openedUrls.filter(url => !!url)
-            promises.push(...urls.map(openedUrl => readFile(openedUrl)
-                .then(loadFile)
-                .catch(e => console.error(e)))
-            )
+            promises.push(...urls.map(openedUrl => loadFile(openedFileUrl(openedUrl)).catch(e => console.error(e))))
             // const filename = await basename(input)
             // console.log(filename)
         }
         window.onFileOpen = (...files: string[]) => {
             files.filter(url => !!url)
-                .map(openedUrl => readFile(openedUrl)
-                    .then(c => loadFile({file: c ? new File([c.file], c.path || openedUrl) : undefined, path: c?.path || openedUrl}))
-                    .catch(e => console.error(e)))
+                .map(openedUrl => loadFile(openedFileUrl(openedUrl)).catch(e => console.error(e)))
         }
 
         // let update: Promise<Update|null> = Promise.resolve(null)
