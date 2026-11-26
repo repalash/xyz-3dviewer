@@ -347,3 +347,128 @@ img {
 }
 .quicklook .top-logo > span { display: none; }
 .quicklook .top-logo svg { width: 16px; height: 16px; }
+
+/* what went wrong with a file (src/load-report.ts): a card at the bottom, and a one-line note for missing parts */
+.load-report {
+  position: absolute;
+  left: 50%;
+  bottom: 24px;
+  z-index: 120;
+  width: min(480px, calc(100% - 32px));
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 16px 12px 16px 16px;
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow-pop);
+  transform: translateX(-50%);
+  animation: load-report-in .25s var(--ease);
+}
+.load-report[hidden], .load-note[hidden] { display: none; }
+@keyframes load-report-in { from { opacity: 0; translate: 0 8px; } }
+@media (prefers-reduced-motion: reduce) { .load-report, .load-note { animation: none; } }
+.lr-icon { flex: none; width: 20px; height: 20px; margin-top: 1px; color: var(--ink-2); }
+.lr-icon svg { width: 20px; height: 20px; }
+.load-report[data-kind="error"] .lr-icon { color: #d4483e; }
+.dark .load-report[data-kind="error"] .lr-icon { color: #f07167; }
+.load-report[data-kind="error"] .lr-icon-info,
+.load-report:not([data-kind="error"]) .lr-icon-error { display: none; }
+.lr-body { flex: 1; min-width: 0; }
+.lr-title { font-size: 15px; font-weight: 500; text-wrap: pretty; overflow-wrap: anywhere; }
+.lr-reason { margin-top: 2px; font-size: 14px; color: var(--ink-2); text-wrap: pretty; }
+.lr-actions { display: flex; gap: 16px; margin-top: 10px; }
+.lr-link {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink-2);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--line-2);
+  transition: color .15s var(--ease), text-decoration-color .15s var(--ease);
+}
+.lr-link:hover { color: var(--ink); text-decoration-color: var(--ink); }
+.lr-link[hidden] { display: none; }
+.lr-details {
+  margin-top: 10px;
+  max-height: 200px;
+  overflow: auto;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--bg);
+  box-shadow: inset 0 0 0 1px var(--line);
+  font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace;
+  color: var(--ink-2);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.lr-close {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  margin: -6px -2px 0 0;
+  padding: 7px;
+  border-radius: 8px;
+  color: var(--ink-3);
+  transition: background-color .15s var(--ease), color .15s var(--ease);
+}
+.lr-close:hover { background: var(--raised); color: var(--ink); }
+.lr-close svg, .ln-close svg { width: 18px; height: 18px; }
+
+.load-note {
+  position: absolute;
+  left: 50%;
+  bottom: 24px;
+  z-index: 120;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px;
+  border-radius: 20px;
+  background: var(--surface);
+  box-shadow: var(--shadow-pop);
+  transform: translateX(-50%);
+  animation: load-report-in .25s var(--ease);
+}
+.ln-open {
+  height: 32px;
+  padding: 0 8px 0 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-radius: 16px;
+  font-size: 13px;
+  color: var(--ink-2);
+  white-space: nowrap;
+  transition: color .15s var(--ease);
+}
+.ln-open:hover { color: var(--ink); }
+.ln-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--face-a); }
+.ln-close {
+  width: 32px;
+  height: 32px;
+  padding: 7px;
+  border-radius: 16px;
+  color: var(--ink-3);
+  transition: background-color .15s var(--ease), color .15s var(--ease);
+}
+.ln-close:hover { background: var(--raised); color: var(--ink); }
+
+/* QuickLook: only a quiet centred text, no card and no buttons */
+.quicklook .load-report {
+  top: 50%;
+  bottom: auto;
+  width: min(420px, calc(100% - 48px));
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 0;
+  text-align: center;
+  background: transparent;
+  box-shadow: none;
+  transform: translate(-50%, -50%);
+  animation: none;
+}
+.quicklook .load-report[data-kind] .lr-icon { color: var(--ink-3); }
+.quicklook .lr-actions, .quicklook .lr-close, .quicklook .lr-details { display: none; }

@@ -29,6 +29,10 @@ export default defineConfig(async () => ({
   // 3. to make use of `TAURI_DEBUG` and other env variables
   // https://tauri.studio/v1/api/config#buildconfig.beforedevcommand
   envPrefix: ["VITE_", "TAURI_"],
+  // the app version, shown in the "Copy details" text of load errors (npm sets npm_package_version for npm run)
+  define: {
+    __APP_VERSION__: JSON.stringify(process.env.npm_package_version ?? ''),
+  },
 
   plugins: [
     isTauri ? viteSingleFile() : null,

@@ -46,7 +46,7 @@ function hasNodesModifier(object: any) {
     return false
 }
 
-function hasGeometry(root: Object3D) {
+export function hasGeometry(root: Object3D) {
     let found = false
     root.traverse((o: any) => {
         if (found || !o.visible) return

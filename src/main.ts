@@ -69,6 +69,7 @@ import {
 import {TransfrSharePlugin} from "@threepipe/plugin-network";
 import {mountDesign} from './designs.ts'
 import {track} from './analytics.ts'
+import {LoadReport} from './load-report.ts'
 
 // todo
 // import draco_decoder from './libs/draco_decoder.1.5.6.js?raw'
@@ -481,9 +482,33 @@ async function init() {
         }
     })
 
+    // tells people when a file doesn't open, opens empty, or opens with parts missing
+    const loadReport = new LoadReport(viewer.assetManager.importer, {
+        quicklook: checkQL,
+        version: __APP_VERSION__,
+        ignore: (path)=> path === envMap,
+        modelRoot: ()=> viewer.scene.modelRoot,
+        onFailed: ()=> {
+            fileStates = {}
+            toggleSpinner(false)
+            if(!checkQL && !states.canvasOverlayVisible) fadeOverlay(true)
+        },
+    })
+
     const loadModel = async (url: string|IAsset, ops?: ImportAddOptions)=> {
-        const a = await viewer.load(url, {...states.modalLoadOptions, ...ops|| {}})
-        if(a?.userData?.library) delete a.userData.library // for collada files, todo remove in next threepipe update
+        const path = typeof url === 'string' ? url : url.path
+        loadReport.begin([path], ops?.fileExtension)
+        if(typeof url !== 'string') loadReport.setSize(url.file?.size)
+        try {
+            const a = await viewer.load(url, {...states.modalLoadOptions, ...ops|| {}})
+            if(a?.userData?.library) delete a.userData.library // for collada files, todo remove in next threepipe update
+        } catch (e) {
+            // reported to the user by loadReport; not rethrown, so the app and quicklook still finish loading
+            console.error('Error loading model:', e)
+            loadReport.error(e)
+        } finally {
+            loadReport.end()
+        }
     }
 
     const loadEnteredUrl = async (value?: string)=>{
@@ -500,6 +525,7 @@ async function init() {
         viewer.canvas.blur()
         viewer.scene.disposeSceneModels(true)
         clearBlendPreview()
+        loadReport.clear()
         viewer.scene.backgroundColor = null;
         if(interactionPrompt) interactionPrompt.disable('viewer')
         elements['share-button'].style.display = 'none'
@@ -588,7 +614,10 @@ async function init() {
     const dropzone = viewer.getPlugin(DropzonePlugin)!
     elements['choose-file-button'].onclick = ()=> dropzone.promptForFile()
     // the dropzone handles both: a drag and drop (native 'drop' event) and the file picker of promptForFile ('change')
-    dropzone.addEventListener('drop', (e)=> track('model_open', e.nativeEvent?.type === 'drop' ? 'drop' : 'file'))
+    dropzone.addEventListener('drop', (e)=> {
+        loadReport.end() // begun by the importer's 'importFiles' event
+        track('model_open', e.nativeEvent?.type === 'drop' ? 'drop' : 'file')
+    })
     elements['close-button'].onclick = removeModel
     elements['share-button'].onclick = handleShare
     elements['share-generate-button'].onclick = generateShareLink
@@ -622,7 +651,7 @@ async function init() {
 
     viewer.scene.addEventListener('addSceneObject', ()=> {
         toggleSpinner(false)
-        showBlendPreview(document.getElementById('webgi-canvas-container')!, viewer.scene.modelRoot, checkQL)
+        loadReport.previewReplaced(showBlendPreview(document.getElementById('webgi-canvas-container')!, viewer.scene.modelRoot, checkQL))
         if(interactionPrompt && !checkQL) interactionPrompt.enable('viewer') // no hand animation in quicklook
         elements['share-button'].style.display = 'block'
         elements['post-process-toggle-button'].style.display = 'block'
@@ -633,17 +662,9 @@ async function init() {
     function checkStates(){
         const fStates = Object.values(fileStates)
         if(fStates.every((v:any)=>v === 'error')){
-            showAlert(
-                'Unable to load file(s)',
-                'There was an error during import. The following files cannot be imported: \n'
-                + Object.keys(fileStates)
-                    .map(a=>a.replace(/^.*[\\\/]/, '')) // remove path
-                    .map((a, i)=>(i+1).toString() + '. ' + a)
-                    .join('\n'));
-            // alert('Error loading file')
+            // a failed file can be a part of a model that is still loading, like a texture. Whether the load failed
+            // is decided by loadReport when it ends (onFailed: spinner off, back to the drop screen)
             fileStates = {}
-            toggleSpinner(false)
-            fadeOverlay(true)
         }
         if(fStates.every((v:any)=>v === 'done')){
             fileStates = {}
