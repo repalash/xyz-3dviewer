@@ -32,11 +32,21 @@ try {
     const oldEnv = Object.keys(dmgBackgroundEnv).map(k => process.env[k])
     Object.assign(process.env, dmgBackgroundEnv)
 
-    sh('RUST_BACKTRACE=1 npx tauri build -v --target universal-apple-darwin')
+    // Notarization is only needed to distribute the app. Without --release the build is signed but not notarized,
+    // which is enough to run it on this Mac. tauri skips notarization when the Apple ID credentials are not set.
+    if(!process.argv.includes('--release')) {
+        console.log('Local build: skipping notarization (use --release to notarize)')
+        delete process.env.APPLE_ID
+        delete process.env.APPLE_PASSWORD
+    }
+
+    // no -v: verbose output prints the certificate and keychain passwords
+    sh('RUST_BACKTRACE=1 npx tauri build --target universal-apple-darwin')
 
     Object.keys(dmgBackgroundEnv).forEach(k => process.env[k] = oldEnv[k])
 }catch (e) {
     console.error(e)
+    process.exit(1) // never go on to upload after a failed build
 }
 // sh('rm src-tauri/file-icon.icns')
 // sh('rm src-tauri/Info.plist')
