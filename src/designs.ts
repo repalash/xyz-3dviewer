@@ -1,0 +1,126 @@
+import {Design, pickDesign} from './analytics.ts'
+import {renderSampleChips} from './sample-files.ts'
+
+/**
+ * The drop screen has three designs (index.html, <template id="design-a|b|c">) for an anonymous A/B test.
+ * mountDesign() picks one (analytics.ts), puts its markup into #canvas-overlay and sets `html[data-design]`, which
+ * scopes the design's css (src/designs.css). Call it before looking up any drop-screen element: every design has
+ * the same element ids (choose-file-button, enter-url-button, download-button-mac/win, btn-<sample>).
+ */
+export function mountDesign(): Design {
+    const design = pickDesign()
+    const overlay = document.getElementById('canvas-overlay')!
+    const template = document.getElementById('design-' + design) as HTMLTemplateElement
+    overlay.replaceChildren(template.content.cloneNode(true))
+    document.documentElement.dataset.design = design
+    renderSampleChips(overlay)
+    if (design === 'a') drawWires(overlay)
+    if (design === 'b') drawViewport(overlay)
+    trackDragging(document.getElementById('webgi-canvas-container')!)
+    return design
+}
+
+/** Redraws when the element changes size, which includes the overlay being shown again after a model is closed. */
+function onResize(el: Element, draw: () => void) {
+    new ResizeObserver(() => draw()).observe(el)
+    document.fonts?.ready.then(draw)
+}
+
+function line(cls: string, a: number[], b: number[]) {
+    return `<line class="${cls}" x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}"/>`
+}
+
+/** Design A: curved wires from each output port to the matching input port of the viewer node. */
+function drawWires(root: HTMLElement) {
+    const graph = root.querySelector<HTMLElement>('.da-graph')!
+    const svg = root.querySelector<SVGSVGElement>('.da-wires')!
+    const draw = () => {
+        const g = graph.getBoundingClientRect()
+        const center = (el: Element) => {
+            const r = el.getBoundingClientRect()
+            return [r.left + r.width / 2 - g.left, r.top + r.height / 2 - g.top]
+        }
+        const outs = [...graph.querySelectorAll('.port.out')]
+        const ins = [...graph.querySelectorAll('.port.in')]
+        svg.innerHTML = outs.map((o, i) => {
+            if (!ins[i] || !(o as HTMLElement).offsetParent) return ''
+            const [x1, y1] = center(o), [x2, y2] = center(ins[i])
+            const dx = Math.max(24, (x2 - x1) / 2)
+            return `<path d="M${x1} ${y1} C${x1 + dx} ${y1} ${x2 - dx} ${y2} ${x2} ${y2}"/>`
+        }).join('')
+    }
+    onResize(graph, draw)
+}
+
+/**
+ * Design B: an empty 3D viewport. A floor grid in perspective that fades to the horizon, the two floor axes, and a
+ * dashed bounding box where the model will appear. Placed between the headline and the bottom bar.
+ */
+function drawViewport(root: HTMLElement) {
+    const stage = root.querySelector<HTMLElement>('.db-root')!
+    const svg = root.querySelector<SVGSVGElement>('.db-scene')!
+    const tag = root.querySelector<HTMLElement>('.db-tag')!
+    const hero = root.querySelector<HTMLElement>('.db-hero')!
+    const bar = root.querySelector<HTMLElement>('.db-bar')!
+    const draw = () => {
+        const W = stage.clientWidth, H = stage.clientHeight
+        if (!W || !H) return
+        const wide = W >= 900
+        const s = stage.getBoundingClientRect()
+        const heroBottom = hero.getBoundingClientRect().bottom - s.top
+        const barTop = bar.getBoundingClientRect().top - s.top
+        const horizon = wide ? Math.max(H * .36, heroBottom + 32) : heroBottom + 24
+        const base = barTop - (wide ? Math.max(H * .14, 48) : 32)
+        if (base - horizon < 80) { svg.innerHTML = ''; tag.style.display = 'none'; return }
+        const f = H * 1.2, camH = 6
+        const Zb = f * camH / (base - horizon) // depth that puts the base of the box on `base`
+        const camX = -Zb * (wide ? .22 : .16)
+        const cx = W * (wide ? .66 : .5) + f * camX / Zb
+        const P = (X: number, Y: number, Z: number) => [cx + f * (X - camX) / Z, horizon + f * (camH - Y) / Z]
+        let grid = ''
+        for (let x = -80; x <= 80; x += 2) grid += line(x === 0 ? 'axis-z' : 'grid', P(x, 0, 6), P(x, 0, 400))
+        for (let z = 6; z <= 400; z += (z < 60 ? 2 : 6)) grid += line('grid', P(-200, 0, z), P(200, 0, z))
+        grid += line('axis-x', P(-200, 0, Zb), P(200, 0, Zb))
+
+        const size = Zb * Math.min(wide ? 168 : 120, (base - horizon) * (wide ? .6 : .5)) / f
+        const z0 = Zb - size / 2, x0 = -size / 2
+        const v: number[][] = []
+        for (const y of [0, size]) for (const [x, z] of [[x0, z0], [x0 + size, z0], [x0 + size, z0 + size], [x0, z0 + size]]) v.push(P(x, y, z))
+        const face = (ids: number[], cls: string) => `<path class="${cls}" d="M${ids.map(i => v[i].map(n => n.toFixed(1)).join(' ')).join(' L')} Z"/>`
+        let box = face([4, 5, 6, 7], 'face-top') + face([0, 1, 5, 4], 'face-front') + face([0, 3, 7, 4], 'face-side')
+        const edges = [[0, 1], [1, 2], [2, 3], [3, 0], [4, 5], [5, 6], [6, 7], [7, 4], [0, 4], [1, 5], [2, 6], [3, 7]]
+        box += edges.map(([a, b]) => line('box', v[a], v[b])).join('')
+        box += v.map(p => `<rect class="handle" x="${(p[0] - 3.5).toFixed(1)}" y="${(p[1] - 3.5).toFixed(1)}" width="7" height="7" rx="1.5"/>`).join('')
+
+        const top = v[6], tx = top[0] + 56, ty = top[1] - 40
+        const leader = wide ? `<polyline class="lead" points="${top[0]},${top[1]} ${tx - 12},${ty} ${tx},${ty}"/>` : ''
+        tag.style.display = wide ? '' : 'none'
+        tag.style.transform = `translate(${tx + 4}px, ${ty - 12}px)`
+
+        svg.setAttribute('viewBox', `0 0 ${W} ${H}`)
+        svg.innerHTML = `<defs><linearGradient id="db-fade" x1="0" y1="${horizon}" x2="0" y2="${H}" gradientUnits="userSpaceOnUse">
+<stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".45" stop-color="#fff"/></linearGradient>
+<mask id="db-mask"><rect width="${W}" height="${H}" fill="url(#db-fade)"/></mask></defs>
+<g mask="url(#db-mask)">${grid}</g><g class="db-box">${box}${leader}</g>`
+    }
+    onResize(stage, draw)
+}
+
+/** Sets `is-dragging` on the drop target while a file is dragged over the page, for each design's drop feedback. */
+function trackDragging(el: HTMLElement) {
+    let depth = 0
+    const set = (on: boolean) => el.classList.toggle('is-dragging', on)
+    el.addEventListener('dragenter', (e) => {
+        if (!e.dataTransfer?.types.includes('Files')) return
+        depth++
+        set(true)
+    })
+    el.addEventListener('dragleave', () => {
+        depth = Math.max(0, depth - 1)
+        if (!depth) set(false)
+    })
+    el.addEventListener('drop', () => {
+        depth = 0
+        set(false)
+    })
+}

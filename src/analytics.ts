@@ -18,10 +18,10 @@ let activeMs = 0
 let visibleSince = document.visibilityState === 'visible' ? performance.now() : -1
 const sentOnce = new Set<TrackEvent>()
 
-/** Picks this page load's design: `?design=b` forces one, otherwise random on the website, 'a' in the app. */
+/** Picks this page load's design: 'a' in the app and QuickLook; on the website `?design=b` forces one, otherwise random. */
 export function pickDesign(): Design {
     const forced = new URLSearchParams(location.search).get('design') as Design | null
-    design = forced && designs.includes(forced) ? forced : isWeb ? designs[Math.floor(Math.random() * designs.length)] : 'a'
+    design = !isWeb ? 'a' : forced && designs.includes(forced) ? forced : designs[Math.floor(Math.random() * designs.length)]
     return design
 }
 

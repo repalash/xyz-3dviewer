@@ -34,6 +34,31 @@ export const sampleFiles = {
     // zip: 'https://threejs.org/examples/models/zip/3ds_max.zip',
 }
 
+/** The sample chips on the drop screen, in display order: [key in sampleFiles, label]. The chip's id is `btn-<key>`. */
+export const sampleChips: [keyof typeof sampleFiles, string][] = [
+    ['gltf', 'gltf'], ['glb', 'glb'], ['fbx', 'fbx'], ['obj', 'obj'], ['stl', 'stl'], ['blend', 'blend'],
+    ['usdz', 'usdz'], ['rhino3dm', '3dm'], ['ply', 'ply'], ['threemf', '3mf'], ['splat', 'splat'], ['dae', 'dae'],
+    ['amf', 'amf'], ['vox', 'vox'], ['pcd', 'pcd'], ['wrl', 'vrml'], ['draco', 'drc'], ['threeds', '3ds'],
+    ['vtk', 'vtk'], ['gcode', 'gcode'], ['xyz', 'xyz'], ['ldraw', 'ldraw'], ['tileset', 'tileset'], ['b3dm', 'b3dm'],
+    ['i3dm', 'i3dm'], ['pnts', 'pnts'], ['cmpt', 'cmpt'], ['dzi', 'dzi'],
+]
+
+/** Fills each `[data-sample-chips]` element with one button per sample (class from the attribute value). */
+export function renderSampleChips(root: ParentNode = document){
+    root.querySelectorAll<HTMLElement>('[data-sample-chips]').forEach(container => {
+        const className = container.dataset.sampleChips || 'chip'
+        container.replaceChildren(...sampleChips.map(([key, label]) => {
+            const b = document.createElement('button')
+            b.type = 'button'
+            b.id = 'btn-' + key
+            b.className = className
+            b.textContent = label
+            b.title = 'Open a sample ' + label + ' file'
+            return b
+        }))
+    })
+}
+
 export function initSamples(dispatch:(m: string)=>void){
     (Object.keys(sampleFiles) as (keyof typeof sampleFiles)[]).forEach((key)=>{
         document.getElementById('btn-' + key)?.addEventListener('click', ()=>{

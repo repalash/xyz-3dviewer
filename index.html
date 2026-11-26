@@ -2,25 +2,25 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>3D Model Viewer - Preview 3D Files Online and Offline</title>
+    <title>3D Viewer - Preview 3D Files Online and Offline</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
     <link rel="stylesheet" href="./src/style.css">
 
-    <meta name="description" content="A 3D Model Viewer to quickly view 3d files online and offline apps.">
-    <meta name="keywords" content="3D, Model Viewer, MacOS QuickLook, GLTF Viewer, FBX, OBJ, PLY, 3DM, STL, Rhino, Draco, GLB, three.js, threepipe, webgi">
+    <meta name="description" content="3D Viewer: a free viewer for gltf, glb, fbx, obj, stl, blend, usdz and 21 more 3D formats, in the browser and on Mac with QuickLook.">
+    <meta name="keywords" content="3D, 3D Viewer, Model Viewer, MacOS QuickLook, GLTF Viewer, FBX, OBJ, PLY, 3DM, STL, Rhino, Draco, GLB, three.js, threepipe, webgi">
     <meta name="author" content="Palash Bansal <palash@shaders.app>">
 
     <!-- Open Graph Meta Tags (for social sharing) -->
-    <meta property="og:title" content="3D Model Viewer - Preview 3D Files Online and Offline">
-    <meta property="og:description" content="Quickly preview 3D files in various formats using our simple online 3D viewer and apps for MacOS and Windows.">
+    <meta property="og:title" content="3D Viewer - Preview 3D Files Online and Offline">
+    <meta property="og:description" content="Preview 3D files in 28 formats in your browser, or offline in the Mac app with QuickLook.">
     <meta property="og:image" content="https://3dviewer.dev/preview-image.jpg"> <!-- Replace with your image URL -->
     <meta property="og:url" content="https://3dviewer.dev">
 
     <!-- Twitter Card Meta Tags (for Twitter sharing) -->
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="3D Model Viewer - Preview 3D Files Online">
-    <meta name="twitter:description" content="Quickly preview 3D files in various formats using our simple online 3D viewer and apps for MacOS and Windows.">
+    <meta name="twitter:title" content="3D Viewer - Preview 3D Files Online">
+    <meta name="twitter:description" content="Preview 3D files in 28 formats in your browser, or offline in the Mac app with QuickLook.">
     <meta name="twitter:image" content="https://3dviewer.dev/preview-image.jpg"> <!-- Replace with your image URL -->
 
     <!-- Favicon -->
@@ -30,9 +30,10 @@
     <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
     <link rel="manifest" href="/site.webmanifest">
     <link rel="mask-icon" href="/safari-pinned-tab.svg" color="#5bbad5">
-    <meta name="apple-mobile-web-app-title" content="3D Model Viewer">
-    <meta name="application-name" content="3D Model Viewer">
-    <meta name="theme-color" content="#ffffff">
+    <meta name="apple-mobile-web-app-title" content="3D Viewer">
+    <meta name="application-name" content="3D Viewer">
+    <meta name="theme-color" content="#f2f3f5" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#131416" media="(prefers-color-scheme: dark)">
 
     <script>
         let hasTheme = localStorage.theme !== undefined;
@@ -81,11 +82,10 @@
     <script type="module" src="./src/main.ts"></script>
 
 </head>
-<body class="">
-<!--<div id="body-gradient"></div>-->
+<body>
 <div class="top-bar">
-    <a href="https://3dviewer.dev/" class="top-logo select-none">
-        <svg class="inline" width="26" height="26" viewBox="0 0 72 72" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <a href="https://3dviewer.dev/" class="top-logo select-none" aria-label="3dviewer.dev home">
+        <svg width="24" height="24" aria-hidden="true" viewBox="0 0 72 72" fill="none" xmlns="http://www.w3.org/2000/svg">
             <path d="M25.2669 61.8537C30.5337 64.6179 33.1671 65.9997 36 65.9997V35.9997L7.91406 21.2176C7.87269 21.2841 7.8321 21.3512 7.7922 21.419C6 24.4625 6 28.2497 6 35.8242V36.1752C6 43.7496 6 47.5371 7.7922 50.5806C9.58437 53.6241 12.8119 55.3179 19.2669 58.7052L25.2669 61.8537Z"
                   fill="#F83493" fill-opacity="0.34"/>
             <path d="M52.7326 13.2946L46.7326 10.1459C41.4658 7.38198 38.8324 6 35.9995 6C33.1666 6 30.5332 7.38198 25.2663 10.1459L19.2663 13.2946C12.955 16.6066 9.72969 18.2992 7.91406 21.2176L36 35.9997L64.0855 21.2179C62.2696 18.2995 59.0437 16.6066 52.7326 13.2946Z"
@@ -106,283 +106,246 @@
                 </linearGradient>
             </defs>
         </svg>
-        <span>
-      3dviewer.<span class="xyz-gradient">dev </span>
-    </span>
+        <span>3dviewer<span class="tld">.dev</span></span>
     </a>
 
-    <div id="top-bar-side-buttons" class="absolute top-0 right-0 m-8 z-100 flex flex-row gap-2">
-        <button id="share-button" class="generic-button corner-button p-2" style="display: none;">
-            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
-                 stroke="currentColor"
-                 class="w-5 h-5">
-                <path stroke-linecap="round" stroke-linejoin="round"
-                      d="M7.217 10.907a2.25 2.25 0 100 2.186m0-2.186c.18.324.283.696.283 1.093s-.103.77-.283 1.093m0-2.186l9.566-5.314m-9.566 7.5l9.566 5.314m0 0a2.25 2.25 0 103.935 2.186 2.25 2.25 0 00-3.935-2.186zm0-12.814a2.25 2.25 0 103.933-2.185 2.25 2.25 0 00-3.933 2.185z"/>
-            </svg>
+    <div id="top-bar-side-buttons" class="corner-buttons">
+        <button type="button" id="share-button" class="corner-button" aria-label="Share model" style="display: none;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M7.217 10.907a2.25 2.25 0 100 2.186m0-2.186c.18.324.283.696.283 1.093s-.103.77-.283 1.093m0-2.186l9.566-5.314m-9.566 7.5l9.566 5.314m0 0a2.25 2.25 0 103.935 2.186 2.25 2.25 0 00-3.935-2.186zm0-12.814a2.25 2.25 0 103.933-2.185 2.25 2.25 0 00-3.933 2.185z"/></svg>
         </button>
-        <button id="post-process-toggle-button" class="generic-button corner-button p-2">
-            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
-                 stroke="currentColor"
-                 class="w-5 h-5">
-                <path stroke-linecap="round" stroke-linejoin="round"
-                      d="M9.53 16.122a3 3 0 00-5.78 1.128 2.25 2.25 0 01-2.4 2.245 4.5 4.5 0 008.4-2.245c0-.399-.078-.78-.22-1.128zm0 0a15.998 15.998 0 003.388-1.62m-5.043-.025a15.994 15.994 0 011.622-3.395m3.42 3.42a15.995 15.995 0 004.764-4.648l3.876-5.814a1.151 1.151 0 00-1.597-1.597L14.146 6.32a15.996 15.996 0 00-4.649 4.763m3.42 3.42a6.776 6.776 0 00-3.42-3.42"/>
-            </svg>
+        <button type="button" id="post-process-toggle-button" class="corner-button" aria-label="Toggle post-processing">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9.53 16.122a3 3 0 00-5.78 1.128 2.25 2.25 0 01-2.4 2.245 4.5 4.5 0 008.4-2.245c0-.399-.078-.78-.22-1.128zm0 0a15.998 15.998 0 003.388-1.62m-5.043-.025a15.994 15.994 0 011.622-3.395m3.42 3.42a15.995 15.995 0 004.764-4.648l3.876-5.814a1.151 1.151 0 00-1.597-1.597L14.146 6.32a15.996 15.996 0 00-4.649 4.763m3.42 3.42a6.776 6.776 0 00-3.42-3.42"/></svg>
         </button>
-        <button id="dark-toggle-button" class="generic-button corner-button p-2">
-            <svg id="dark-mode-svg" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
-                 stroke="currentColor"
-                 class="w-5 h-5" style="display: none;">
-                <path stroke-linecap="round" stroke-linejoin="round"
-                      d="M21.752 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z"/>
-            </svg>
-            <svg id="light-mode-svg" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
-                 stroke="currentColor"
-                 class="w-5 h-5" style="display: none;">
-                <path stroke-linecap="round" stroke-linejoin="round"
-                      d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z"/>
-            </svg>
+        <button type="button" id="dark-toggle-button" class="corner-button" aria-label="Toggle dark mode">
+            <svg id="dark-mode-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true" style="display: none;"><path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z"/></svg>
+            <svg id="light-mode-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true" style="display: none;"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z"/></svg>
         </button>
-        <a id="github-button" class="generic-button corner-button p-2"
-           href="https://github.com/repalash/threepipe" target="_blank" >
-            <svg class="w-5 h-5" viewBox="0 0 98 96" width="24" height="24"
-                 xmlns="http://www.w3.org/2000/svg">
-                <path fill-rule="evenodd"
-                      clip-rule="evenodd"
-                      d="M48.854 0C21.839 0 0 22 0 49.217c0 21.756 13.993 40.172 33.405 46.69 2.427.49 3.316-1.059 3.316-2.362 0-1.141-.08-5.052-.08-9.127-13.59 2.934-16.42-5.867-16.42-5.867-2.184-5.704-5.42-7.17-5.42-7.17-4.448-3.015.324-3.015.324-3.015 4.934.326 7.523 5.052 7.523 5.052 4.367 7.496 11.404 5.378 14.235 4.074.404-3.178 1.699-5.378 3.074-6.6-10.839-1.141-22.243-5.378-22.243-24.283 0-5.378 1.94-9.778 5.014-13.2-.485-1.222-2.184-6.275.486-13.038 0 0 4.125-1.304 13.426 5.052a46.97 46.97 0 0 1 12.214-1.63c4.125 0 8.33.571 12.213 1.63 9.302-6.356 13.427-5.052 13.427-5.052 2.67 6.763.97 11.816.485 13.038 3.155 3.422 5.015 7.822 5.015 13.2 0 18.905-11.404 23.06-22.324 24.283 1.78 1.548 3.316 4.481 3.316 9.126 0 6.6-.08 11.897-.08 13.526 0 1.304.89 2.853 3.316 2.364 19.412-6.52 33.405-24.935 33.405-46.691C97.707 22 75.788 0 48.854 0z"
-                      fill="currentColor"/>
-            </svg>
+        <a id="github-button" class="corner-button" href="https://github.com/repalash/threepipe" target="_blank" rel="noopener" aria-label="threepipe on GitHub">
+            <svg viewBox="0 0 98 96" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" clip-rule="evenodd" d="M48.854 0C21.839 0 0 22 0 49.217c0 21.756 13.993 40.172 33.405 46.69 2.427.49 3.316-1.059 3.316-2.362 0-1.141-.08-5.052-.08-9.127-13.59 2.934-16.42-5.867-16.42-5.867-2.184-5.704-5.42-7.17-5.42-7.17-4.448-3.015.324-3.015.324-3.015 4.934.326 7.523 5.052 7.523 5.052 4.367 7.496 11.404 5.378 14.235 4.074.404-3.178 1.699-5.378 3.074-6.6-10.839-1.141-22.243-5.378-22.243-24.283 0-5.378 1.94-9.778 5.014-13.2-.485-1.222-2.184-6.275.486-13.038 0 0 4.125-1.304 13.426 5.052a46.97 46.97 0 0 1 12.214-1.63c4.125 0 8.33.571 12.213 1.63 9.302-6.356 13.427-5.052 13.427-5.052 2.67 6.763.97 11.816.485 13.038 3.155 3.422 5.015 7.822 5.015 13.2 0 18.905-11.404 23.06-22.324 24.283 1.78 1.548 3.316 4.481 3.316 9.126 0 6.6-.08 11.897-.08 13.526 0 1.304.89 2.853 3.316 2.364 19.412-6.52 33.405-24.935 33.405-46.691C97.707 22 75.788 0 48.854 0z"/></svg>
         </a>
-        <button id="close-button"
-             class="generic-button corner-button pt-1 pb-[0.25rem] px-[0.65rem] select-none">
-            &#x2715;
+        <button type="button" id="close-button" class="corner-button" aria-label="Close model">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
         </button>
     </div>
 </div>
 <div id="webgi-canvas-container" class="w-full h-full relative">
     <canvas id="webgi-canvas" class="w-full h-full absolute top-0 left-0" tabindex="0"></canvas>
-    <div id="spinner-overlay" class="absolute w-full h-full flex-col justify-center items-center hidden">
-        <div class="inline-block h-8 w-8 animate-spin rounded-full
-        border-4 border-solid border-current border-r-transparent
-        align-[-0.125em] motion-reduce:animate-[spin_1.5s_linear_infinite]" role="status">
-            <span class="!absolute !-m-px !h-px !w-px !overflow-hidden
-            !whitespace-nowrap !border-0 !p-0 ![clip:rect(0,0,0,0)]">Loading...</span>
-        </div>
+    <div id="spinner-overlay" class="absolute inset-0 flex-col justify-center items-center hidden">
+        <div class="spinner" role="status"><span class="sr-only">Loading</span></div>
     </div>
-    <div id="canvas-overlay" class="w-full h-full absolute top-0 left-0 overflow-y-scroll" style="display: none; opacity: 0;">
-        <div class="container center-container mx-auto flex flex-col items-center content-center gap-4">
-            <!--      <h1 class="main-title">Drag & Drop <br/> 3D Models here</h1>-->
-            <h1 class="main-title">3D Model Viewer</h1>
-            <h3 class="sub-title px-2">universal, fast, free, and offline</h3>
-
-            <div class="grid grid-cols-2 mx-5 gap-y-6 gap-x-4 max-w-xl">
-                <div class="drop-box model-drop-box w-full h-auto flex-col p-6 gap-4 col-span-2">
-                    <h3 class="transition-none">Drag and drop files here</h3>
-                    <h3 class="sub-title sub-title-buttons grid grid-cols-5 sm:grid-cols-8 gap-1">
-                        <span id="btn-gltf">gltf</span>
-                        <span id="btn-glb">glb</span>
-                        <span id="btn-fbx">fbx</span>
-                        <span id="btn-obj">obj</span>
-                        <span id="btn-stl">stl</span>
-                        <span id="btn-rhino3dm">3dm</span>
-                        <span id="btn-usdz">usdz</span>
-                        <span id="btn-ply">ply</span>
-                        <!--<span id="btn-nrrd">nrrd</span>-->
-                        <!--<span id="btn-mmd">mmd</span>-->
-                        <span id="btn-blend">blend</span>
-                        <span id="btn-threemf" id="btn-3mf">3mf</span>
-                        <span id="btn-dae" class="long-ext-button">collada<span class="long-extra"> / dae</span></span>
-                        <span id="btn-amf">amf</span>
-                        <!--<span id="btn-bvh">bvh</span>-->
-                        <span id="btn-vox">vox</span>
-                        <!--<span id="btn-ifc">ifc</span>-->
-                        <!--<span id="btn-md2">md2</span>-->
-                        <!--<span id="btn-mdd">mdd</span>-->
-                        <span id="btn-pcd">pcd</span>
-                        <span id="btn-wrl">vrml</span>
-                        <span id="btn-draco">drc</span>
-                        <!--<span id="btn-pdb">pdb</span>-->
-                        <span id="btn-threeds">3ds</span>
-                        <span id="btn-vtk">vtk</span>
-                        <span id="btn-gcode">gcode</span>
-                        <span id="btn-xyz">xyz</span>
-                        <span id="btn-ldraw" class="long-ext-button">ldraw<span class="long-extra"> / mpd</span></span>
-                        <span id="btn-tileset">tileset</span>
-                        <span id="btn-b3dm">b3dm</span>
-                        <span id="btn-i3dm">i3dm</span>
-                        <span id="btn-pnts">pnts</span>
-                        <span id="btn-cmpt">cmpt</span>
-                        <span id="btn-dzi">dzi</span>
-                        <!--<span id="btn-zip">zip</span>-->
-                    </h3>
-                    <p class="hidden">Supported Formats</p>
-                    <div class="flex gap-4">
-                        <button class="button-primary-icon generic-button" id="choose-file-button">
-                            <svg class="button-icon" fill="none" stroke="currentColor" stroke-width="1.5"
-                                 viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                                <path stroke-linecap="round" stroke-linejoin="round"
-                                      d="M3.75 9.776c.112-.017.227-.026.344-.026h15.812c.117 0 .232.009.344.026m-16.5 0a2.25 2.25 0 00-1.883 2.542l.857 6a2.25 2.25 0 002.227 1.932H19.05a2.25 2.25 0 002.227-1.932l.857-6a2.25 2.25 0 00-1.883-2.542m-16.5 0V6A2.25 2.25 0 016 3.75h3.879a1.5 1.5 0 011.06.44l2.122 2.12a1.5 1.5 0 001.06.44H18A2.25 2.25 0 0120.25 9v.776"></path>
-                            </svg>
-                            <div class="primary-button-text"> Open file</div>
-                        </button>
-                        <button class="button-primary-icon generic-button" id="enter-url-button">
-                            <svg class="button-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
-                                 stroke-width="1.5" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round"
-                                      d="M13.19 8.688a4.5 4.5 0 011.242 7.244l-4.5 4.5a4.5 4.5 0 01-6.364-6.364l1.757-1.757m13.35-.622l1.757-1.757a4.5 4.5 0 00-6.364-6.364l-4.5 4.5a4.5 4.5 0 001.242 7.244"/>
-                            </svg>
-
-                            <div class="primary-button-text"> Enter URL</div>
-                        </button>
-                    </div>
-                </div>
-                <button class="drop-box download-button generic-button desktop-only web-only" id="download-button-mac">
-                    <svg fill="currentColor" class="w-1/2 h-full flex-1 min-w-[40px] pr-1" width="100" height="100"
-                         xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
-                         viewBox="0 0 512 512" xml:space="preserve">
-      <g id="7935ec95c421cee6d86eb22ecd114eed">
-      <path style="display: inline;" d="M248.644,123.476c-5.45-29.71,8.598-60.285,25.516-80.89
-              c18.645-22.735,50.642-40.17,77.986-42.086c4.619,31.149-8.093,61.498-24.826,82.965
-              C309.37,106.527,278.508,124.411,248.644,123.476z M409.034,231.131c8.461-23.606,25.223-44.845,51.227-59.175
-              c-26.278-32.792-63.173-51.83-97.99-51.83c-46.065,0-65.542,21.947-97.538,21.947c-32.96,0-57.965-21.947-97.866-21.947
-              c-39.127,0-80.776,23.848-107.19,64.577c-9.712,15.055-16.291,33.758-19.879,54.59c-9.956,58.439,4.916,134.557,49.279,202.144
-              c21.57,32.796,50.321,69.737,87.881,70.059c33.459,0.327,42.951-21.392,88.246-21.616c45.362-0.258,53.959,21.841,87.372,21.522
-              c37.571-0.317,67.906-41.199,89.476-73.991c15.359-23.532,21.167-35.418,33.11-62.023
-              C414.435,352.487,389.459,285.571,409.034,231.131z">
-      </path>
-      </g>
-      </svg>
-                    <div class="basis-1/2 flex-1 text-base text-left">
-                        Get Mac App <br/>(With&nbsp;QuickLook)
-                    </div>
-                </button>
-                <button class="drop-box download-button generic-button desktop-only web-only" id="download-button-win" disabled>
-                    <svg class="w-1/2 h-full flex-1 min-w-[40px]" width="100" height="80" viewBox="0 9 54 30"
-                         xmlns="http://www.w3.org/2000/svg">
-                        <g transform="translate(271.22 -22.579)" fill="#0078d4">
-                            <rect x="-271.22" y="22.579" width="23.105" height="23.105"/>
-                            <rect x="-245.58" y="22.579" width="23.105" height="23.105"/>
-                            <rect x="-271.22" y="48.221" width="23.105" height="23.105"/>
-                            <rect x="-245.58" y="48.221" width="23.105" height="23.105"/>
-                        </g>
-                    </svg>
-                    <div class="basis-1/2 flex-1 text-base text-left">
-<!--                        Get<br/> -->
-                        Windows App
-                        <br/>(Coming Soon)
-                    </div>
-                </button>
-            </div>
-        </div>
-    </div>
+    <!-- the drop screen: one of the <template id="design-*"> below is put here (src/designs.ts) -->
+    <div id="canvas-overlay" style="display: none; opacity: 0;"></div>
     <div id="modal-overlay" style="display: none;">
-        <div class="drop-box modal-box" id="enter-url-popup">
-            <label for="enter-url-input" class="popup-title">Enter Model URL</label>
+        <div class="modal-box" id="enter-url-popup">
+            <label for="enter-url-input" class="popup-title">Open a model from a URL</label>
+            <p class="popup-text">A public link to a 3D file, like a .glb or .gltf.</p>
             <div class="popup-input">
-                <input type="url"
-                       pattern="https://.*" required
-                       id="enter-url-input" placeholder="https://example.com/model.gltf"/>
+                <input type="url" pattern="https://.*" required spellcheck="false" autocomplete="off"
+                       id="enter-url-input" placeholder="https://example.com/model.glb"/>
             </div>
-            <button class="generic-button popup-modal-button"
-                    id="enter-url-load-button">Load
-            </button>
+            <div class="popup-actions">
+                <button type="button" class="btn btn-primary" id="enter-url-load-button">Open</button>
+            </div>
         </div>
-        <div class="drop-box modal-box" id="alert-popup">
-            <div id="alert-popup-title" class="text-lg">Alert</div>
-            <div id="alert-popup-text" class="w-full text-base text-left my-2 leading-5">
+        <div class="modal-box" id="alert-popup">
+            <div id="alert-popup-title" class="popup-title">Alert</div>
+            <div id="alert-popup-text" class="popup-text whitespace-pre-line"></div>
+            <div class="popup-actions">
+                <button type="button" class="btn btn-primary" id="alert-popup-ok-button">OK</button>
             </div>
-            <button class="generic-button popup-modal-button"
-                    id="alert-popup-ok-button">OK
-            </button>
         </div>
-        <div class="drop-box modal-box !w-full !max-w-[600px]" id="download-popup">
-            <div id="download-popup-title" class="text-lg">
-                <span id="download-popup-title-mac">Downloading Mac App...</span>
-                <span id="download-popup-title-win">Downloading Windows App...</span>
+        <div class="modal-box modal-box-wide" id="download-popup">
+            <div id="download-popup-title" class="popup-title">
+                <span id="download-popup-title-mac">Downloading the Mac app</span>
+                <span id="download-popup-title-win">Downloading the Windows app</span>
             </div>
-            <div id="download-popup-text" class="w-full text-sm text-left my-2 leading-6">
-                The download has been started, <a href="#DOWNLOAD" id="download-popup-link" class="underline underline-offset-2">click here</a> if it doesn't start automatically.
-                <br/>
-                <br/>
-                <span id="download-popup-text-mac">
-                    After download, open the <span class="single-code">.dmg</span> file and drag the <span class="single-code">3D Model Viewer.app</span> to the <span class="single-code">Applications</span> folder.<br/>
-                    Then, open the app to load any <span class="single-code">3D model file</span>, or open a file in the <span class="single-code">Finder</span> to preview it. <br/>
-                    The supported extensions are same as on this website.
-                </span>
-                <span id="download-popup-text-win">
-                    After download, open the <span class="single-code">.msi</span> file and install the application by following the instructions.<br/>
-                    Then, open the app to load any <span class="single-code">3D model file</span>, or open a file in the <span class="single-code">File Explorer</span> to preview it. <br/>
-                </span>
+            <div id="download-popup-text" class="popup-text">
+                <p>The download has started. <a href="#DOWNLOAD" id="download-popup-link" class="text-link">Download it again</a> if it didn't.</p>
+                <p id="download-popup-text-mac">
+                    Open the <span class="single-code">.dmg</span> file and drag <span class="single-code">3D Model Viewer.app</span> to <span class="single-code">Applications</span>.
+                    Then open a 3D file with the app, or select one in <span class="single-code">Finder</span> and press <kbd>Space</kbd> to preview it.
+                    It opens the same formats as this website.
+                </p>
+                <p id="download-popup-text-win">
+                    Open the <span class="single-code">.msi</span> file and follow the steps to install the app.
+                    Then open a 3D file with the app, or from <span class="single-code">File Explorer</span>.
+                </p>
             </div>
-            <button class="generic-button popup-modal-button"
-                    id="download-popup-close-button">Close
-            </button>
+            <div class="popup-actions">
+                <button type="button" class="btn btn-secondary" id="download-popup-close-button">Close</button>
+            </div>
         </div>
-        <div class="drop-box modal-box" id="share-popup">
-            <div id="share-popup-title" class="text-lg">Share Model</div>
+        <div class="modal-box" id="share-popup">
+            <div id="share-popup-title" class="popup-title">Share this model</div>
             <!-- Step 1: Encryption options -->
-            <div id="share-step-1" style="display: block;" class="w-full h-full">
-                <div class="w-full text-sm text-left my-2 leading-6">
-                    Generate a link to share this model online.
-                    <br/>
-                    <span class="text-xs opacity-75 leading-3">Note: The link will expire and the model will be deleted after 2 weeks.</span>
-                </div>
-                <form class="w-full flex flex-col gap-2">
-                    <label class="flex items-center gap-2 cursor-pointer">
-                        <input type="checkbox" id="share-encrypt-checkbox" class="w-4 h-4 cursor-pointer"/>
-                        <span class="text-sm">Encrypt with password</span>
+            <div id="share-step-1" style="display: block;" class="w-full">
+                <p class="popup-text">Makes a link that opens this model on 3dviewer.dev. The model is uploaded and deleted after 2 weeks.</p>
+                <form class="share-form" onsubmit="return false">
+                    <label class="checkbox-row">
+                        <input type="checkbox" id="share-encrypt-checkbox"/>
+                        <span>Protect with a password</span>
                     </label>
-                    <div class="popup-input flex gap-2 mb-2">
-                    <input type="password"
-                           id="share-password-input"
-                           class="popup-input !mt-0"
-                           style="display: none;"
-                           placeholder="Enter password"/>
+                    <div class="popup-input">
+                        <input type="password" id="share-password-input" style="display: none;" placeholder="Password" autocomplete="new-password"/>
                     </div>
                 </form>
-                <div class="flex gap-2">
-                    <button class="generic-button popup-modal-button"
-                            id="share-generate-button">Generate Link
-                    </button>
-                    <button class="generic-button popup-modal-button"
-                            id="share-popup-close-button">Cancel
-                    </button>
+                <div class="popup-actions">
+                    <button type="button" class="btn btn-secondary" id="share-popup-close-button">Cancel</button>
+                    <button type="button" class="btn btn-primary" id="share-generate-button">Create link</button>
                 </div>
-
             </div>
-
             <!-- Step 2: Show generated link -->
-            <div id="share-step-2" style="display: none;" class="w-full h-full">
-                <div class="w-full text-sm text-left my-2 leading-6">
-                    Share this link to view the model:
-                    <br/>
-                    <span class="text-xs opacity-75">This link will expire in 2 weeks.</span>
-                </div>
-                <div class="popup-input flex gap-2 mb-2">
-                    <input type="text"
-                           readonly
-                           id="share-popup-input"
-                           class="flex-1"
-                           placeholder="Generating link..."/>
-                    <button class="generic-button !px-3 !py-2"
-                            id="share-copy-button">
-                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
-                             stroke="currentColor" class="w-5 h-5">
-                            <path stroke-linecap="round" stroke-linejoin="round"
-                                  d="M15.666 3.888A2.25 2.25 0 0013.5 2.25h-3c-1.03 0-1.9.693-2.166 1.638m7.332 0c.055.194.084.4.084.612v0a.75.75 0 01-.75.75H9a.75.75 0 01-.75-.75v0c0-.212.03-.418.084-.612m7.332 0c.646.049 1.288.11 1.927.184 1.1.128 1.907 1.077 1.907 2.185V19.5a2.25 2.25 0 01-2.25 2.25H6.75A2.25 2.25 0 014.5 19.5V6.257c0-1.108.806-2.057 1.907-2.185a48.208 48.208 0 011.927-.184"/>
-                        </svg>
+            <div id="share-step-2" style="display: none;" class="w-full">
+                <p class="popup-text">Anyone with this link can open the model. It stops working after 2 weeks.</p>
+                <div class="popup-input popup-input-row">
+                    <input type="text" readonly id="share-popup-input" placeholder="Creating link..."/>
+                    <button type="button" class="btn btn-secondary btn-icon" id="share-copy-button" aria-label="Copy link">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="w-5 h-5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15.666 3.888A2.25 2.25 0 0013.5 2.25h-3c-1.03 0-1.9.693-2.166 1.638m7.332 0c.055.194.084.4.084.612v0a.75.75 0 01-.75.75H9a.75.75 0 01-.75-.75v0c0-.212.03-.418.084-.612m7.332 0c.646.049 1.288.11 1.927.184 1.1.128 1.907 1.077 1.907 2.185V19.5a2.25 2.25 0 01-2.25 2.25H6.75A2.25 2.25 0 014.5 19.5V6.257c0-1.108.806-2.057 1.907-2.185a48.208 48.208 0 011.927-.184"/></svg>
                     </button>
                 </div>
-                <div class="flex gap-2">
-                    <button class="generic-button popup-modal-button"
-                            id="share-new-link-button">Generate New Link
-                    </button>
-                    <button class="generic-button popup-modal-button"
-                            id="share-popup-close-button-2">Close
-                    </button>
+                <div class="popup-actions">
+                    <button type="button" class="btn btn-secondary" id="share-new-link-button">New link</button>
+                    <button type="button" class="btn btn-primary" id="share-popup-close-button-2">Done</button>
                 </div>
             </div>
         </div>
     </div>
 </div>
+
+<!--
+  The three drop-screen designs of the A/B test (src/designs.ts picks one; the app and QuickLook use a).
+  Each has the same ids: choose-file-button, enter-url-button, download-button-mac, download-button-win and the
+  sample chips (btn-<key>, filled from src/sample-files.ts into [data-sample-chips]).
+-->
+
+<!-- A: node canvas. Inputs wired into a viewer node, like the shaders.app editor -->
+<template id="design-a">
+    <div class="da-graph">
+        <svg class="da-wires" aria-hidden="true"></svg>
+        <div class="da-inputs">
+            <section class="node">
+                <h2 class="node-head">Your file</h2>
+                <div class="node-body">
+                    <p class="when-mouse">Drag a file onto this page, or pick one here.</p>
+                    <p class="when-touch">Pick a file from your device or a link.</p>
+                    <div class="btn-row">
+                        <button type="button" class="btn btn-primary" id="choose-file-button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 9.776c.112-.017.227-.026.344-.026h15.812c.117 0 .232.009.344.026m-16.5 0a2.25 2.25 0 00-1.883 2.542l.857 6a2.25 2.25 0 002.227 1.932H19.05a2.25 2.25 0 002.227-1.932l.857-6a2.25 2.25 0 00-1.883-2.542m-16.5 0V6A2.25 2.25 0 016 3.75h3.879a1.5 1.5 0 011.06.44l2.122 2.12a1.5 1.5 0 001.06.44H18A2.25 2.25 0 0120.25 9v.776"/></svg>Open file</button>
+                        <button type="button" class="btn btn-secondary" id="enter-url-button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M13.19 8.688a4.5 4.5 0 011.242 7.244l-4.5 4.5a4.5 4.5 0 01-6.364-6.364l1.757-1.757m13.35-.622l1.757-1.757a4.5 4.5 0 00-6.364-6.364l-4.5 4.5a4.5 4.5 0 001.242 7.244"/></svg>Enter URL</button>
+                    </div>
+                </div>
+                <span class="port out" style="--c: var(--face-a)"></span>
+            </section>
+            <section class="node">
+                <h2 class="node-head">Sample <span class="node-meta">28 formats</span></h2>
+                <div class="node-body">
+                    <p>Pick a format to open an example model.</p>
+                    <div class="chips" data-sample-chips="chip"></div>
+                </div>
+                <span class="port out" style="--c: var(--face-c)"></span>
+            </section>
+        </div>
+        <div class="da-outputs">
+            <section class="node da-viewer">
+                <h2 class="node-head">Viewer <span class="node-meta">Empty</span></h2>
+                <div class="node-body">
+                    <svg class="da-box" viewBox="24 0 330 142" aria-hidden="true">
+                        <line class="axis-x" x1="0" y1="109" x2="230" y2="109"/>
+                        <line class="axis-z" x1="54" y1="140" x2="150" y2="78"/>
+                        <path class="face-top" d="M40 50 L130 50 L164 28 L74 28 Z"/>
+                        <path class="face-front" d="M40 120 L130 120 L130 50 L40 50 Z"/>
+                        <path class="face-side" d="M130 120 L164 98 L164 28 L130 50 Z"/>
+                        <path class="box box-hidden" d="M74 98 L164 98 M74 98 L74 28 M74 98 L40 120"/>
+                        <path class="box" d="M40 120 L130 120 L130 50 L40 50 Z M130 120 L164 98 L164 28 L130 50 M40 50 L74 28 L164 28"/>
+                        <g class="handles">
+                            <rect x="36.5" y="116.5" width="7" height="7" rx="1.5"/><rect x="126.5" y="116.5" width="7" height="7" rx="1.5"/>
+                            <rect x="36.5" y="46.5" width="7" height="7" rx="1.5"/><rect x="126.5" y="46.5" width="7" height="7" rx="1.5"/>
+                            <rect x="70.5" y="94.5" width="7" height="7" rx="1.5"/><rect x="160.5" y="94.5" width="7" height="7" rx="1.5"/>
+                            <rect x="70.5" y="24.5" width="7" height="7" rx="1.5"/><rect x="160.5" y="24.5" width="7" height="7" rx="1.5"/>
+                        </g>
+                        <polyline class="lead" points="164,28 180,12 192,12"/>
+                        <rect class="tag" x="194" y="1" width="150" height="22" rx="6"/>
+                        <text class="tag-text" x="269" y="16.5" text-anchor="middle">Your model lands here</text>
+                    </svg>
+                    <h1><span class="when-mouse">Drop a 3D file anywhere</span><span class="when-touch">Open a 3D file</span></h1>
+                    <p class="lede">gltf, fbx, obj, stl, blend, usdz and 22 more formats open right here, on your device. Nothing is uploaded.</p>
+                </div>
+                <span class="port in" style="--c: var(--face-a); top: 40%"></span>
+                <span class="port in" style="--c: var(--face-c); top: 60%"></span>
+            </section>
+            <section class="node da-mac web-only desktop-only">
+                <h2 class="node-head">Mac app</h2>
+                <div class="node-body">
+                    <div class="da-mac-text">
+                        <strong>QuickLook for 3D files</strong>
+                        <span>Select a file in Finder and press <kbd>Space</kbd>. Works offline.</span>
+                    </div>
+                    <div class="btn-row">
+                        <button type="button" class="btn btn-secondary" id="download-button-mac"><svg viewBox="0 0 512 512" fill="currentColor" aria-hidden="true"><path d="M248.644,123.476c-5.45-29.71,8.598-60.285,25.516-80.89 c18.645-22.735,50.642-40.17,77.986-42.086c4.619,31.149-8.093,61.498-24.826,82.965 C309.37,106.527,278.508,124.411,248.644,123.476z M409.034,231.131c8.461-23.606,25.223-44.845,51.227-59.175 c-26.278-32.792-63.173-51.83-97.99-51.83c-46.065,0-65.542,21.947-97.538,21.947c-32.96,0-57.965-21.947-97.866-21.947 c-39.127,0-80.776,23.848-107.19,64.577c-9.712,15.055-16.291,33.758-19.879,54.59c-9.956,58.439,4.916,134.557,49.279,202.144 c21.57,32.796,50.321,69.737,87.881,70.059c33.459,0.327,42.951-21.392,88.246-21.616c45.362-0.258,53.959,21.841,87.372,21.522 c37.571-0.317,67.906-41.199,89.476-73.991c15.359-23.532,21.167-35.418,33.11-62.023 C414.435,352.487,389.459,285.571,409.034,231.131z"/></svg>Download</button>
+                        <button type="button" class="btn btn-secondary" id="download-button-win" disabled title="The Windows app is coming soon">Windows soon</button>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+</template>
+
+<!-- B: an empty 3D viewport, with a dashed box where the model will be -->
+<template id="design-b">
+    <div class="db-root">
+        <svg class="db-scene" aria-hidden="true"></svg>
+        <div class="db-tag" aria-hidden="true">Your model lands here</div>
+        <div class="db-hero">
+            <h1><span class="when-mouse">Drop a 3D file anywhere</span><span class="when-touch">Open a 3D file</span></h1>
+            <p class="lede">gltf, fbx, obj, stl, blend, usdz and 22 more formats, viewed right here on your device. Nothing is uploaded.</p>
+            <div class="btn-row">
+                <button type="button" class="btn btn-primary btn-lg" id="choose-file-button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 9.776c.112-.017.227-.026.344-.026h15.812c.117 0 .232.009.344.026m-16.5 0a2.25 2.25 0 00-1.883 2.542l.857 6a2.25 2.25 0 002.227 1.932H19.05a2.25 2.25 0 002.227-1.932l.857-6a2.25 2.25 0 00-1.883-2.542m-16.5 0V6A2.25 2.25 0 016 3.75h3.879a1.5 1.5 0 011.06.44l2.122 2.12a1.5 1.5 0 001.06.44H18A2.25 2.25 0 0120.25 9v.776"/></svg>Open file</button>
+                <button type="button" class="btn btn-secondary btn-lg" id="enter-url-button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M13.19 8.688a4.5 4.5 0 011.242 7.244l-4.5 4.5a4.5 4.5 0 01-6.364-6.364l1.757-1.757m13.35-.622l1.757-1.757a4.5 4.5 0 00-6.364-6.364l-4.5 4.5a4.5 4.5 0 001.242 7.244"/></svg>Enter URL</button>
+            </div>
+        </div>
+        <svg class="db-gizmo" viewBox="-28 -28 56 56" aria-hidden="true">
+            <line x1="0" y1="0" x2="20" y2="8" stroke="var(--face-b)"/><circle cx="20" cy="8" r="3.5" fill="var(--face-b)"/>
+            <line x1="0" y1="0" x2="0" y2="-21" stroke="var(--face-a)"/><circle cx="0" cy="-21" r="3.5" fill="var(--face-a)"/>
+            <line x1="0" y1="0" x2="-15" y2="12" stroke="var(--face-c)"/><circle cx="-15" cy="12" r="3.5" fill="var(--face-c)"/>
+        </svg>
+        <div class="db-bar">
+            <span class="db-bar-label">Or open a sample</span>
+            <div class="chips" data-sample-chips="chip"></div>
+            <div class="db-mac web-only desktop-only">
+                <span>Mac app, with QuickLook in Finder</span>
+                <button type="button" class="btn btn-secondary btn-sm" id="download-button-mac"><svg viewBox="0 0 512 512" fill="currentColor" aria-hidden="true"><path d="M248.644,123.476c-5.45-29.71,8.598-60.285,25.516-80.89 c18.645-22.735,50.642-40.17,77.986-42.086c4.619,31.149-8.093,61.498-24.826,82.965 C309.37,106.527,278.508,124.411,248.644,123.476z M409.034,231.131c8.461-23.606,25.223-44.845,51.227-59.175 c-26.278-32.792-63.173-51.83-97.99-51.83c-46.065,0-65.542,21.947-97.538,21.947c-32.96,0-57.965-21.947-97.866-21.947 c-39.127,0-80.776,23.848-107.19,64.577c-9.712,15.055-16.291,33.758-19.879,54.59c-9.956,58.439,4.916,134.557,49.279,202.144 c21.57,32.796,50.321,69.737,87.881,70.059c33.459,0.327,42.951-21.392,88.246-21.616c45.362-0.258,53.959,21.841,87.372,21.522 c37.571-0.317,67.906-41.199,89.476-73.991c15.359-23.532,21.167-35.418,33.11-62.023 C414.435,352.487,389.459,285.571,409.034,231.131z"/></svg>Download</button>
+                <button type="button" class="btn btn-secondary btn-sm" id="download-button-win" disabled title="The Windows app is coming soon">Windows soon</button>
+            </div>
+        </div>
+    </div>
+</template>
+
+<!-- C: a blank artboard with a wall of the formats -->
+<template id="design-c">
+    <div class="dc-board">
+        <span class="mark tl"></span><span class="mark tr"></span><span class="mark bl"></span><span class="mark br"></span>
+        <div class="dc-layout">
+            <div class="dc-main">
+                <h1><span class="when-mouse">Drop a 3D file anywhere on this page</span><span class="when-touch">Open a 3D file</span></h1>
+                <p class="lede">A free viewer for 28 formats. Files open right here, on your device. Nothing is uploaded.</p>
+                <div class="btn-row">
+                    <button type="button" class="btn btn-primary btn-lg" id="choose-file-button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 9.776c.112-.017.227-.026.344-.026h15.812c.117 0 .232.009.344.026m-16.5 0a2.25 2.25 0 00-1.883 2.542l.857 6a2.25 2.25 0 002.227 1.932H19.05a2.25 2.25 0 002.227-1.932l.857-6a2.25 2.25 0 00-1.883-2.542m-16.5 0V6A2.25 2.25 0 016 3.75h3.879a1.5 1.5 0 011.06.44l2.122 2.12a1.5 1.5 0 001.06.44H18A2.25 2.25 0 0120.25 9v.776"/></svg>Open file</button>
+                    <button type="button" class="btn btn-secondary btn-lg" id="enter-url-button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M13.19 8.688a4.5 4.5 0 011.242 7.244l-4.5 4.5a4.5 4.5 0 01-6.364-6.364l1.757-1.757m13.35-.622l1.757-1.757a4.5 4.5 0 00-6.364-6.364l-4.5 4.5a4.5 4.5 0 001.242 7.244"/></svg>Enter URL</button>
+                </div>
+                <div class="dc-mac web-only desktop-only">
+                    <span class="dc-mac-icon"><svg viewBox="0 0 512 512" fill="currentColor" aria-hidden="true"><path d="M248.644,123.476c-5.45-29.71,8.598-60.285,25.516-80.89 c18.645-22.735,50.642-40.17,77.986-42.086c4.619,31.149-8.093,61.498-24.826,82.965 C309.37,106.527,278.508,124.411,248.644,123.476z M409.034,231.131c8.461-23.606,25.223-44.845,51.227-59.175 c-26.278-32.792-63.173-51.83-97.99-51.83c-46.065,0-65.542,21.947-97.538,21.947c-32.96,0-57.965-21.947-97.866-21.947 c-39.127,0-80.776,23.848-107.19,64.577c-9.712,15.055-16.291,33.758-19.879,54.59c-9.956,58.439,4.916,134.557,49.279,202.144 c21.57,32.796,50.321,69.737,87.881,70.059c33.459,0.327,42.951-21.392,88.246-21.616c45.362-0.258,53.959,21.841,87.372,21.522 c37.571-0.317,67.906-41.199,89.476-73.991c15.359-23.532,21.167-35.418,33.11-62.023 C414.435,352.487,389.459,285.571,409.034,231.131z"/></svg></span>
+                    <div class="dc-mac-text"><strong>Mac app with QuickLook</strong>Press <kbd>Space</kbd> on a 3D file in Finder. Works offline.</div>
+                    <div class="btn-row">
+                        <button type="button" class="btn btn-secondary btn-sm" id="download-button-mac">Download</button>
+                        <button type="button" class="btn btn-secondary btn-sm" id="download-button-win" disabled title="The Windows app is coming soon">Windows soon</button>
+                    </div>
+                </div>
+            </div>
+            <div class="dc-formats">
+                <p class="dc-caption"><span class="tri" aria-hidden="true"><i style="--c: var(--face-a)"></i><i style="--c: var(--face-b)"></i><i style="--c: var(--face-c)"></i></span>Pick a format to open a sample</p>
+                <div class="dc-wall" data-sample-chips="dc-word"></div>
+            </div>
+        </div>
+    </div>
+</template>
 </body>
 </html>

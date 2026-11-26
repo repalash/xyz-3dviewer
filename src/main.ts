@@ -67,11 +67,16 @@ import {
     TilesRendererPlugin,
 } from '@threepipe/plugin-3d-tiles-renderer'
 import {TransfrSharePlugin} from "@threepipe/plugin-network";
+import {mountDesign} from './designs.ts'
+import {track} from './analytics.ts'
 
 // todo
 // import draco_decoder from './libs/draco_decoder.1.5.6.js?raw'
 // DRACOLoader2.SetDecoderJsString(draco_decoder)
 // todo preload also
+
+// the drop screen design of this page load (A/B test). Puts its markup in #canvas-overlay, so it runs before the lookups below
+mountDesign()
 
 function gid(elementId: string){
     return document.getElementById(elementId)
@@ -196,6 +201,8 @@ const checkQL = nativeWrapper.checkQL()
 const native = checkTauri || checkQL
 elements['canvas-overlay'].style.opacity = native ? '0' : '1'
 elements['canvas-overlay'].style.display = native ? 'none' : 'block'
+// the drop screen is visible from the start on the website, except when a share link (?m=) opens a model
+if(!native && !getUrlQueryParam('m') && !getUrlQueryParam('model')) track('view')
 
 if(native){
     document.querySelectorAll('.web-only').forEach((v:any)=>v.style.display='none')
@@ -228,6 +235,7 @@ Object.values(modalPopups).forEach(v=>v.style.display = 'none')
 //     b.style.display = 'none'
 // }
 const _fadeOverlay = async (show: boolean, _timeout = 300)=>{
+    if(show) track('view') // sent once per page load, the first time the drop screen shows
     elements['close-button'].style.display = show ? 'none' : 'block'
     elements['github-button'].style.display = !show ? 'none' : 'block'
     let a = elements['canvas-overlay']
@@ -284,6 +292,7 @@ const downloadLinks = {
 
 function downloadApp(type: keyof typeof downloadLinks){
     const link =  downloadLinks[type]
+    if(type === 'mac') track('download')
     elements['download-popup-title-mac'].style.display = type==='mac' ? 'block' : 'none'
     elements['download-popup-title-win'].style.display = type==='win' ? 'block' : 'none'
     elements['download-popup-text-mac'].style.display = type==='mac' ? 'block' : 'none'
@@ -480,6 +489,7 @@ async function init() {
     const loadEnteredUrl = async (value?: string)=>{
         value = value || elements['enter-url-input'].value
         if(!checkUrl(value)) return
+        track('model_open', 'url')
         await Promise.all([
             closeModal(),
             loadModel(value)])
@@ -561,6 +571,7 @@ async function init() {
             const link = `${sharePlugin.pageUrl}?${sharePlugin.queryParam}=${await sharePlugin.getLink()}`
 
             elements['share-popup-input'].value = link
+            track('share')
 
             // Auto-copy to clipboard
             try {
@@ -574,7 +585,10 @@ async function init() {
         }
     }
 
-    elements['choose-file-button'].onclick = ()=> viewer.getPlugin(DropzonePlugin)!.promptForFile()
+    const dropzone = viewer.getPlugin(DropzonePlugin)!
+    elements['choose-file-button'].onclick = ()=> dropzone.promptForFile()
+    // the dropzone handles both: a drag and drop (native 'drop' event) and the file picker of promptForFile ('change')
+    dropzone.addEventListener('drop', (e)=> track('model_open', e.nativeEvent?.type === 'drop' ? 'drop' : 'file'))
     elements['close-button'].onclick = removeModel
     elements['share-button'].onclick = handleShare
     elements['share-generate-button'].onclick = generateShareLink
@@ -597,7 +611,10 @@ async function init() {
         if(!states.canvasOverlayVisible && ev.key === 'Escape') removeModel()
     }
 
-    initSamples(loadModel)
+    initSamples((url)=>{
+        track('model_open', 'sample')
+        return loadModel(url)
+    })
 
     viewer.scene.addObject(new HemisphereLight(0xffffff, 0x444444, 3), {addToRoot: true})
     viewer.scene.addObject(new DirectionalLight(0xeeeeff, 3), {addToRoot: true})
@@ -706,6 +723,7 @@ async function init() {
         const model = getUrlQueryParam('m') || getUrlQueryParam('model')
         if (model) {
             const ext = getUrlQueryParam('ext') || getUrlQueryParam('model-extension') || undefined
+            track('model_open', 'link')
             await Promise.all([
                 closeModal(),
                 loadModel(model, {fileExtension: ext})]
