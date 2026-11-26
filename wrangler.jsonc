@@ -1,0 +1,14 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "3dviewer-website",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-11-01",
+  "account_id": "3c4cf55a12810e878be2349f1411ca08",
+  "workers_dev": false,
+  // the current site, built by `npm run website:build`
+  "assets": { "directory": "./dist", "binding": "ASSETS" },
+  // older site builds under versions/<version>/, uploaded by scripts/upload-r2.mjs
+  "r2_buckets": [{ "binding": "WEBSITE", "bucket_name": "xyz-3dviewer-website" }],
+  "routes": [{ "pattern": "3dviewer.dev", "custom_domain": true }],
+  "observability": { "enabled": true }
+}

@@ -8,7 +8,8 @@
     "website:dev": "vite",
     "website:build": "tsc && cross-env BUILDING=website vite build",
     "website:preview": "vite preview",
-    "website:release": "npm run website:build && node -r dotenv/config ./scripts/upload-r2.mjs dist /",
+    "website:release": "node -r dotenv/config ./scripts/upload-r2.mjs dist / && wrangler deploy",
+    "website:worker:dev": "npm run website:build && wrangler dev --ip 0.0.0.0",
     "tauri:js:build": "tsc && cross-env BUILDING=tauri vite build",
     "tauri:js:dev": "tsc && cross-env BUILDING=tauri vite",
     "tauri": "tauri",
@@ -24,6 +25,7 @@
   },
   "author": "repalash <palash@shaders.app>",
   "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261125.1",
     "@tauri-apps/api": "^2.0.3",
     "@tauri-apps/cli": "^2.0.4",
     "@tauri-apps/plugin-dialog": "^2.0.2",
@@ -52,7 +54,8 @@
     "tippy.js": "^6.3.7",
     "typescript": "^5.0.2",
     "vite": "^7.1.12",
-    "vite-plugin-singlefile": "^2.3.0"
+    "vite-plugin-singlefile": "^2.3.0",
+    "wrangler": "^4.168.0"
   },
   "repository": {
     "type": "git",
