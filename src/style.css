@@ -326,7 +326,7 @@ img {
 .blend-preview-corner {
   top: 12px;
   left: 12px;
-  width: 72px;
+  width: 144px;
   height: auto;
   border-radius: 6px;
   background: rgba(127, 127, 127, 0.12);
