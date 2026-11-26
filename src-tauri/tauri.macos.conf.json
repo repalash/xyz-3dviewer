@@ -1,6 +1,6 @@
 {
   "productName": "3D Model Viewer",
-  "version": "0.3.3",
+  "version": "0.3.4",
   "identifier": "xyz.3dviewer.macos",
   "build": {
     "beforeBuildCommand": ""

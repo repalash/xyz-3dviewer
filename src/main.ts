@@ -271,7 +271,7 @@ const checkUrl = (url: string)=>{
 }
 
 const downloadVersions = {
-    mac: '0.3.3',
+    mac: '0.3.4',
     win: '0.0.0',
 }
 const downloadLinks = {
@@ -675,7 +675,7 @@ async function init() {
     if(updateResponse?.available && await nativeWrapper.askUpdate(updateResponse)){
         nativeWrapper.doUpdate(updateResponse)
     } else if(checkTauri && !checkQL && !localStorage.getItem('movedNoticeShown')){
-        // one-time notice about the new name and domain (0.3.3)
+        // one-time notice about the new name and domain (0.3.4)
         localStorage.setItem('movedNoticeShown', '1')
         await showAlert('3D Model Viewer is now 3D Viewer',
             'The website has moved to 3dviewer.dev. This app still tells you when an update is out, and a new version with more features is on the way.')

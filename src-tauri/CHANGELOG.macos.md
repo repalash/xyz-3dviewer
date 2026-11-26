@@ -2,7 +2,7 @@
 
 App for viewing and quicklook 3d models on MacOS.
 
-## 0.3.3 - 2026-11-xx
+## 0.3.4 - 2026-11-xx
 
 3D Model Viewer is now 3D Viewer, at 3dviewer.dev
 
