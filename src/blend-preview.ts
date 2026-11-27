@@ -1,5 +1,5 @@
 import type {Object3D} from 'threepipe'
-import {BLEND_THUMBNAIL_BYTES, blendThumbnailImageData, readBlendThumbnail} from '@threepipe/plugin-blend-importer'
+import {BLEND_THUMBNAIL_BYTES, blendThumbnailImageData, type BlendViewSettings, blendViewSettings, readBlendThumbnail} from '@threepipe/plugin-blend-importer'
 
 /**
  * The preview image Blender stores in a .blend file (TEST block, read by the blend importer's onBlendLoad).
@@ -79,8 +79,22 @@ function clearEarlyPreview() {
 }
 
 /** Pass as the `onBlendLoad` load option. */
+let pendingView: BlendViewSettings | undefined
+
+/**
+ * Blender's color management for the .blend just loaded (view transform, exposure, as the nearest three.js tone
+ * mapping), once: main.ts applies it to the TonemapPlugin when the model is added. Lights come in Blender's units
+ * (blend-importer lightUnits 'blender'), so with this the picture matches Blender's.
+ */
+export function takeBlendViewSettings() {
+    const v = pendingView
+    pendingView = undefined
+    return v
+}
+
 export function onBlendLoad(blend: {thumbnail?: BlendThumbnail, objects?: Record<string, any[]>}) {
     pending = blend.thumbnail && blend.thumbnail.width > 0 ? thumbnailToCanvas(blend.thumbnail) : null
+    pendingView = blend.objects ? blendViewSettings(blend as any) : undefined
     // every mesh object made by Geometry Nodes: the import shows only their base meshes, so the saved image is closer
     const meshes = (blend.objects?.Object ?? []).filter(o => o?.type === 1 && o.data) // OB_MESH
     onlyNodesMeshes = meshes.length > 0 && meshes.every(hasNodesModifier)

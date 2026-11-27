@@ -31,6 +31,10 @@ import {
     ThreeViewer,
     timeout,
     TonemapPlugin,
+    NoToneMapping,
+    LinearToneMapping,
+    AgXToneMapping,
+    NeutralToneMapping,
     UnsignedByteType,
     USDZLoadPlugin,
     VignettePlugin
@@ -44,7 +48,7 @@ import tippy from 'tippy.js';
 import 'tippy.js/dist/tippy.css';
 import {isHighPerformanceCheck, isMobileCheck} from './device-checks.ts'
 import {nativeWrapper} from './tauri-helpers.ts'
-import {clearBlendPreview, onBlendLoad, showBlendPreview, showEarlyBlendPreview} from './blend-preview.ts'
+import {clearBlendPreview, onBlendLoad, showBlendPreview, showEarlyBlendPreview, takeBlendViewSettings} from './blend-preview.ts'
 import {MaterialConfiguratorPlugin, SwitchNodePlugin} from "@threepipe/plugin-configurator";
 import {BlendLoadPlugin} from "@threepipe/plugin-blend-importer";
 import {
@@ -674,7 +678,16 @@ async function init() {
     viewer.scene.addObject(new DirectionalLight(0xeeeeff, 3), {addToRoot: true})
     viewer.scene.addObject(new AmbientLight(0xeeeeff, 0.25), {addToRoot: true})
 
+    // tone mapping: a .blend brings Blender's view transform and exposure; any other model gets the viewer's defaults back
+    const tonemap = viewer.getPlugin(TonemapPlugin)
+    const defaultTonemap = tonemap ? {toneMapping: tonemap.toneMapping, exposure: tonemap.exposure} : undefined
+    const toneMappings = {NoToneMapping, LinearToneMapping, AgXToneMapping, NeutralToneMapping}
     viewer.scene.addEventListener('addSceneObject', ()=> {
+        const view = takeBlendViewSettings()
+        if(tonemap && defaultTonemap){
+            tonemap.toneMapping = view ? toneMappings[view.toneMapping] ?? defaultTonemap.toneMapping : defaultTonemap.toneMapping
+            tonemap.exposure = view ? view.toneMappingExposure : defaultTonemap.exposure
+        }
         toggleSpinner(false)
         loadReport.previewReplaced(showBlendPreview(document.getElementById('webgi-canvas-container')!, viewer.scene.modelRoot, checkQL))
         if(interactionPrompt && !checkQL) interactionPrompt.enable('viewer') // no hand animation in quicklook

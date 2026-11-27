@@ -35,7 +35,7 @@
     "@tauri-apps/plugin-shell": "^2.0.1",
     "@tauri-apps/plugin-updater": "^2.0.0",
     "@threepipe/plugin-3d-tiles-renderer": "^0.3.3",
-    "@threepipe/plugin-blend-importer": "file:vendor/threepipe-plugin-blend-importer-0.4.0-c3c13543.tgz",
+    "@threepipe/plugin-blend-importer": "file:vendor/threepipe-plugin-blend-importer-0.4.0-25759966.tgz",
     "@threepipe/plugin-configurator": "^0.2.4",
     "@threepipe/plugin-gaussian-splatting": "^0.2.6",
     "@threepipe/plugin-network": "^0.1.5",
