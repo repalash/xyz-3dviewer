@@ -8,15 +8,20 @@ App for viewing and quicklook 3d models on MacOS.
 
 ### Notes
 
-- The website has moved to 3dviewer.dev. The app still tells you when an update is out.
-- Better rendering: reflections, ambient occlusion, bloom, depth of field and more, with a button to turn them off.
-- Open 3D Tiles (tileset, b3dm, i3dm, pnts, cmpt) and Deep Zoom images.
-- Share a model as a link, with an optional password. Links expire after 2 weeks.
-- Faster QuickLook previews: the heavy effects are off there.
+- Opens .blend files much better: modifiers, Blender's lights and colours, and the preview image while it loads.
+- New formats: gaussian splats (.splat), 3D Tiles and Deep Zoom images. Compressed (meshopt) glTF now opens.
+- Better rendering, with buttons to turn the effects off and to switch between the file's lights and studio lights.
+- Clear messages when a file can't be opened, instead of an empty window.
+- Share a model as a link, with an optional password.
+- QuickLook previews are faster and lighter.
+- The website has moved to 3dviewer.dev.
 
 ### Changes
-- Update threepipe to 0.3.0, add webgi plugins and 3D Tiles support.
-- Move the updater and downloads to release.3dviewer.dev, with release.3dviewer.xyz as a fallback.
+- threepipe 0.6.1 (with the shadow budget and the autoScale light fix), webgi plugins 0.7.0, blend importer 0.4.0,
+  gaussian splatting plugin; meshopt decoder bundled.
+- Updates and downloads from release.3dviewer.dev, with release.3dviewer.xyz as a fallback.
+- Opened files load once through the asset protocol; the read_file command is removed.
+- New website: three designs, anonymous A/B test of which works best.
 - Fix console logging to the app log file.
 
 ## 0.3.2 - 2024-08-04
