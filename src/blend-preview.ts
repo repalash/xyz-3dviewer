@@ -1,4 +1,5 @@
 import type {Object3D} from 'threepipe'
+import {BLEND_THUMBNAIL_BYTES, blendThumbnailImageData, readBlendThumbnail} from '@threepipe/plugin-blend-importer'
 
 /**
  * The preview image Blender stores in a .blend file (TEST block, read by the blend importer's onBlendLoad).
@@ -15,18 +16,66 @@ let pending: HTMLCanvasElement | null = null
 let onlyNodesMeshes = false
 let shown: HTMLElement | null = null
 
-/** Blender stores the image as RGBA rows from the bottom up; returns it upright on a canvas. */
+/** The importer's preview image (rows bottom-up) on a canvas, upright. */
 function thumbnailToCanvas(t: BlendThumbnail) {
-    const {width, height} = t
-    const bytes = new Uint8ClampedArray(t.data.buffer, t.data.byteOffset, width * height * 4)
-    const flipped = new Uint8ClampedArray(bytes.length)
-    const row = width * 4
-    for (let y = 0; y < height; y++) flipped.set(bytes.subarray(y * row, (y + 1) * row), (height - 1 - y) * row)
     const canvas = document.createElement('canvas')
-    canvas.width = width
-    canvas.height = height
-    canvas.getContext('2d')!.putImageData(new ImageData(flipped, width, height), 0, 0)
+    canvas.width = t.width
+    canvas.height = t.height
+    canvas.getContext('2d')!.putImageData(blendThumbnailImageData(t), 0, 0)
     return canvas
+}
+
+let early: HTMLCanvasElement | null = null
+let earlyPath = ''
+let earlyToken = 0
+
+/** The first bytes of a url: a Range request, and only the start of the body even if the server ignores Range. */
+async function fetchStart(url: string) {
+    const res = await fetch(url, {headers: {Range: `bytes=0-${BLEND_THUMBNAIL_BYTES - 1}`}})
+    if (!res.ok || !res.body) return null
+    const reader = res.body.getReader()
+    const out = new Uint8Array(BLEND_THUMBNAIL_BYTES)
+    let length = 0
+    while (length < out.length) {
+        const {done, value} = await reader.read()
+        if (done) break
+        const n = Math.min(value.length, out.length - length)
+        out.set(value.subarray(0, n), length)
+        length += n
+    }
+    reader.cancel().catch(() => {})
+    return out.subarray(0, length)
+}
+
+/**
+ * While a .blend is loading: reads only the preview image from the start of the file (blend-importer
+ * readBlendThumbnail) and shows it under the spinner, so a big file shows something at once. Replaced when the
+ * model is added (showBlendPreview); kept when the load fails, since the image is all there is then.
+ */
+export async function showEarlyBlendPreview(container: HTMLElement, source: Blob | string, path: string) {
+    if (!/\.blend$/i.test(path.replace(/[?#].*$/, ''))) return
+    if (path === earlyPath) return // the same load, seen from two places (loadModel and the importer's event)
+    earlyPath = path
+    const token = ++earlyToken
+    try {
+        const bytes = typeof source === 'string' ? await fetchStart(source) : new Uint8Array(await source.slice(0, BLEND_THUMBNAIL_BYTES).arrayBuffer())
+        const thumbnail = bytes && readBlendThumbnail(bytes)
+        if (!thumbnail || token !== earlyToken || shown) return
+        early?.remove()
+        early = thumbnailToCanvas(thumbnail)
+        early.className = 'blend-preview blend-preview-full blend-preview-loading'
+        early.title = 'Preview image saved in the .blend file'
+        early.setAttribute('role', 'img')
+        early.setAttribute('aria-label', early.title)
+        container.appendChild(early)
+    } catch { /* the full load reports problems */ }
+}
+
+function clearEarlyPreview() {
+    early?.remove()
+    early = null
+    earlyPath = ''
+    earlyToken++
 }
 
 /** Pass as the `onBlendLoad` load option. */
@@ -59,6 +108,7 @@ export function hasGeometry(root: Object3D) {
 export function clearBlendPreview() {
     shown?.remove()
     shown = null
+    clearEarlyPreview()
 }
 
 /**
@@ -66,7 +116,9 @@ export function clearBlendPreview() {
  * @returns true when the preview replaces an empty model
  */
 export function showBlendPreview(container: HTMLElement, modelRoot: Object3D, quicklook: boolean) {
-    clearBlendPreview()
+    shown?.remove()
+    shown = null
+    clearEarlyPreview() // the model is here: the image shown while loading goes
     const canvas = pending
     pending = null
     if (!canvas) return false

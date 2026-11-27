@@ -472,3 +472,4 @@ img {
 }
 .quicklook .load-report[data-kind] .lr-icon { color: var(--ink-3); }
 .quicklook .lr-actions, .quicklook .lr-close, .quicklook .lr-details { display: none; }
+.blend-preview-loading { opacity: 0.85; }

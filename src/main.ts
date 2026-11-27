@@ -44,7 +44,7 @@ import tippy from 'tippy.js';
 import 'tippy.js/dist/tippy.css';
 import {isHighPerformanceCheck, isMobileCheck} from './device-checks.ts'
 import {nativeWrapper} from './tauri-helpers.ts'
-import {clearBlendPreview, onBlendLoad, showBlendPreview} from './blend-preview.ts'
+import {clearBlendPreview, onBlendLoad, showBlendPreview, showEarlyBlendPreview} from './blend-preview.ts'
 import {MaterialConfiguratorPlugin, SwitchNodePlugin} from "@threepipe/plugin-configurator";
 import {BlendLoadPlugin} from "@threepipe/plugin-blend-importer";
 import {
@@ -503,12 +503,22 @@ async function init() {
         onFailed: ()=> {
             fileStates = {}
             toggleSpinner(false)
+            if(!checkQL) clearBlendPreview() // quicklook keeps the .blend's own preview image when the file didn't open
             if(!checkQL && !states.canvasOverlayVisible) fadeOverlay(true)
         },
     })
 
+    const canvasContainer = document.getElementById('webgi-canvas-container')!
+    // a .blend dropped or picked: show its preview image while it loads (the importer's event has the File)
+    viewer.assetManager.importer.addEventListener('importFiles', (e: any)=>{
+        if(e.state !== 'start' || !e.files) return
+        for (const [p, f] of e.files as Map<string, File>) showEarlyBlendPreview(canvasContainer, f, p)
+    })
+
     const loadModel = async (url: string|IAsset, ops?: ImportAddOptions)=> {
         const path = typeof url === 'string' ? url : url.path
+        const blendSource = typeof url === 'string' ? url : url.file
+        if(blendSource) showEarlyBlendPreview(canvasContainer, blendSource, path)
         loadReport.begin([path], ops?.fileExtension)
         if(typeof url !== 'string') loadReport.setSize(url.file?.size)
         try {
