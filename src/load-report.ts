@@ -35,7 +35,7 @@ interface Load {
 }
 
 const MAX_LINES = 20
-const MODEL_FORMATS_WITHOUT_GEOMETRY_AT_LOAD = ['json', 'tileset', 'dzi'] // 3D Tiles and deep zoom stream in later
+const MODEL_FORMATS_WITHOUT_GEOMETRY_AT_LOAD = ['json', 'tileset', 'dzi', 'splat'] // 3D Tiles and deep zoom stream in later; splat attributes are set up by its worker after the load
 // files that come with a model (dropped together with it), not opened on their own
 const LINKED_EXTS = ['bin', 'mtl', 'png', 'jpg', 'jpeg', 'webp', 'avif', 'gif', 'bmp', 'tga', 'tif', 'tiff', 'ktx', 'ktx2', 'dds']
 const IMAGE_EXTS = ['png', 'jpg', 'jpeg', 'webp', 'avif', 'gif', 'bmp', 'tga', 'tif', 'tiff', 'exr', 'hdr', 'ktx', 'ktx2', 'dds']

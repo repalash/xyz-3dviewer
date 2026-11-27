@@ -69,6 +69,7 @@ import {
     TilesRendererPlugin,
 } from '@threepipe/plugin-3d-tiles-renderer'
 import {TransfrSharePlugin} from "@threepipe/plugin-network";
+import {GaussianSplattingPlugin} from "@threepipe/plugin-gaussian-splatting";
 import {mountDesign} from './designs.ts'
 import {track} from './analytics.ts'
 import {LoadReport} from './load-report.ts'
@@ -444,7 +445,9 @@ async function init() {
         ...extraImportPlugins,
         B3DMLoadPlugin, I3DMLoadPlugin, PNTSLoadPlugin, CMPTLoadPlugin,
         GlobeControlsPlugin, EnvironmentControlsPlugin,
-        TilesRendererPlugin, DeepZoomImageLoadPlugin,/* SlippyMapTilesLoadPlugin,*/
+        TilesRendererPlugin, DeepZoomImageLoadPlugin,
+        /* SlippyMapTilesLoadPlugin,*/
+        GaussianSplattingPlugin, // .splat
     ]
 
     await viewer.addPlugins(postProcessPlugins)

@@ -27,6 +27,7 @@ export const SupportedExtensions = [
     ['vtk', 'Visualization Toolkit File', ['vtk'], ['model/vtk'], 'Viewer', 'Alternate'],
     ['gcode', 'G-Code File', ['gcode'], ['model/gcode'], 'Viewer', 'Alternate'],
     ['xyz', 'XYZ Point Cloud Data File', ['xyz'], ['model/xyz'], 'Viewer', 'Alternate'],
+    ['splat', 'Gaussian Splat File', ['splat'], ['model/splat'], 'Viewer', 'Alternate'],
     // 3D Tiles related formats
     ['b3dm', '3D Tiles Batched Model', ['b3dm'], ['model/b3dm'], 'Viewer', 'Alternate'],
     ['i3dm', '3D Tiles Instanced Model', ['i3dm'], ['model/i3dm'], 'Viewer', 'Alternate'],
