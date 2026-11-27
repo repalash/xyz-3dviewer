@@ -23,7 +23,7 @@ export const sampleFiles = {
     tilt: 'https://threejs.org/examples/models/tilt/BRUSH_DOME.tilt',
     wrl: 'https://threejs.org/examples/models/vrml/meshWithTexture.wrl',
     ldraw: 'https://threejs.org/examples/models/ldraw/officialLibrary/models/car.ldr_Packed.mpd',
-    vtk: 'https://threejs.org/examples/models/vtk/bunny.vtk',
+    vtk: 'https://raw.githubusercontent.com/mrdoob/three.js/r183/examples/models/vtk/bunny.vtk',
     xyz: 'https://threejs.org/examples/models/xyz/helix_201.xyz',
     b3dm: 'https://samples.threepipe.org/minimal/root-tile.b3dm',
     i3dm: 'https://raw.githubusercontent.com/CesiumGS/3d-tiles-samples/main/1.0/TilesetWithTreeBillboards/tree.i3dm',
