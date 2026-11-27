@@ -12,7 +12,6 @@ import {
     getUrlQueryParam,
     GLTFAnimationPlugin,
     GLTFKHRMaterialVariantsPlugin,
-    GLTFMeshOptDecodePlugin,
     HDRiGroundPlugin,
     HemisphereLight,
     IAsset,
@@ -37,6 +36,9 @@ import {
     VignettePlugin
 } from 'threepipe'
 import {extraImportPlugins} from '@threepipe/plugins-extra-importers'
+// EXT_meshopt_compression: the decoder is bundled (works offline). threepipe's glTF loader uses window.MeshoptDecoder when
+// it is set; GLTFMeshOptDecodePlugin would load it from unpkg, and only once initialized.
+import {MeshoptDecoder} from 'meshoptimizer'
 import {initSamples} from './sample-files.ts'
 import tippy from 'tippy.js';
 import 'tippy.js/dist/tippy.css';
@@ -82,6 +84,8 @@ mountDesign()
 function gid(elementId: string){
     return document.getElementById(elementId)
 }
+
+window.MeshoptDecoder = MeshoptDecoder
 
 const elements = {
     ['share-button']: gid('share-button')!,
@@ -437,7 +441,6 @@ async function init() {
         STLLoadPlugin,
         USDZLoadPlugin,
         BlendLoadPlugin,
-        new GLTFMeshOptDecodePlugin(false, document.head), // todo test
         ...extraImportPlugins,
         B3DMLoadPlugin, I3DMLoadPlugin, PNTSLoadPlugin, CMPTLoadPlugin,
         GlobeControlsPlugin, EnvironmentControlsPlugin,
