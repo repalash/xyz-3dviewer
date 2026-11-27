@@ -54,7 +54,7 @@
     "rclone.js": "^0.6.6",
     "tailwindcss": "^3.3.3",
     "three": "npm:three-modded@^0.168.10008",
-    "threepipe": "file:vendor/threepipe-0.6.1-dev-bcd24df0.tgz",
+    "threepipe": "file:vendor/threepipe-0.6.1-dev-dcc1f60c.tgz",
     "tippy.js": "^6.3.7",
     "typescript": "^5.0.2",
     "vite": "^7.1.12",
