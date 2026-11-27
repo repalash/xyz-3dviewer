@@ -448,6 +448,14 @@ async function init() {
     await viewer.addPlugins(importPlugins)
     await viewer.addPlugins(processingPlugins)
 
+    // .blend packed textures: shrink while decoding to save memory (blend-importer 0.4+, older versions ignore these).
+    // QuickLook previews are small and get the least memory, so 1024 and no mipmaps there; phones 1024; else 2048.
+    const blendLoader = viewer.getPlugin(BlendLoadPlugin) as (BlendLoadPlugin & {maxTextureSize?: number, downsizedMipmaps?: boolean}) | undefined
+    if(blendLoader){
+        blendLoader.maxTextureSize = checkQL || isMobile ? 1024 : 2048
+        if(checkQL) blendLoader.downsizedMipmaps = false
+    }
+
     const bloom = viewer.getPlugin(BloomPlugin)
     if(bloom){
         bloom.enabled = false
