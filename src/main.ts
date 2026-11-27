@@ -96,6 +96,7 @@ const elements = {
     ['share-button']: gid('share-button')!,
     ['dark-toggle-button']: gid('dark-toggle-button')!,
     ['post-process-toggle-button']: gid('post-process-toggle-button')!,
+    ['lighting-toggle-button']: gid('lighting-toggle-button')!,
     ['github-button']: gid('github-button')!,
     ['dark-mode-svg']: gid('dark-mode-svg')!,
     ['light-mode-svg']: gid('light-mode-svg')!,
@@ -135,6 +136,7 @@ const tooltips: PartialRecord<keyof typeof elements, string> = {
     ['share-button']: 'Share model',
     ['dark-toggle-button']: 'Toggle dark mode',
     ['post-process-toggle-button']: 'Toggle post-processing',
+    ['lighting-toggle-button']: 'Scene lights / studio lights',
     ['github-button']: 'Star on Github',
     ['close-button']: 'Close model',
     // ['choose-file-button']: 'Choose file',
@@ -162,6 +164,7 @@ const states = {
     isLoadingFile: false,
     canvasOverlayVisible: true,
     postProcessing: true,
+    lighting: 'scene' as 'scene'|'studio', // the user's choice for files that bring their own lights
 }
 
 function setDarkMode(dark = false){
@@ -202,6 +205,7 @@ const modalPopups = {
 elements['close-button'].style.display = 'none'
 elements['share-button'].style.display = 'none'
 elements['post-process-toggle-button'].style.display = 'none'
+elements['lighting-toggle-button'].style.display = 'none'
 elements['modal-overlay'].style.opacity = '0'
 elements['modal-overlay'].style.display = 'none'
 elements['spinner-overlay'].style.display = 'none'
@@ -559,6 +563,7 @@ async function init() {
         if(interactionPrompt) interactionPrompt.disable('viewer')
         elements['share-button'].style.display = 'none'
         elements['post-process-toggle-button'].style.display = 'none'
+        elements['lighting-toggle-button'].style.display = 'none'
         fadeOverlay(true)
     }
 
@@ -674,9 +679,38 @@ async function init() {
         return loadModel(url)
     })
 
-    viewer.scene.addObject(new HemisphereLight(0xffffff, 0x444444, 3), {addToRoot: true})
-    viewer.scene.addObject(new DirectionalLight(0xeeeeff, 3), {addToRoot: true})
-    viewer.scene.addObject(new AmbientLight(0xeeeeff, 0.25), {addToRoot: true})
+    // studio lights: for models without lights of their own (most glTF). See setLighting
+    const studioLights = [
+        new HemisphereLight(0xffffff, 0x444444, 3),
+        new DirectionalLight(0xeeeeff, 3),
+        new AmbientLight(0xeeeeff, 0.25),
+    ]
+    for (const l of studioLights) viewer.scene.addObject(l, {addToRoot: true})
+
+    /**
+     * Lighting of the model: 'scene' = the lights that came with the file (a Blender scene) and the environment map
+     * dimmed for reflections; 'studio' = our lights and the full environment map, the file's lights hidden (they then
+     * draw nothing and cast no shadows). QuickLook always uses studio lights (consistent, fewer draws and shadow
+     * passes); elsewhere a file with lights opens with them, and the lighting button switches.
+     */
+    const defaultEnvIntensity = viewer.scene.envMapIntensity
+    const fileLights = ()=>{
+        const lights: any[] = []
+        viewer.scene.modelRoot.traverse((o: any)=>{ if(o.isLight && !o.isAmbientLight) lights.push(o) })
+        return lights
+    }
+    const setLighting = (mode: 'scene'|'studio')=>{
+        const lights = fileLights()
+        const scene = mode === 'scene' && lights.length > 0
+        for (const l of lights) l.visible = scene
+        for (const l of studioLights) l.visible = !scene
+        viewer.scene.envMapIntensity = scene ? defaultEnvIntensity * 0.25 : defaultEnvIntensity
+        states.lighting = mode
+        elements['lighting-toggle-button'].setAttribute('aria-pressed', String(scene))
+        viewer.renderManager.shadowBudgetNeedsUpdate() // only visible lights count for the shadow budget
+        viewer.setDirty()
+    }
+    elements['lighting-toggle-button'].onclick = ()=> setLighting(states.lighting === 'scene' ? 'studio' : 'scene')
 
     // tone mapping: a .blend brings Blender's view transform and exposure; any other model gets the viewer's defaults back
     const tonemap = viewer.getPlugin(TonemapPlugin)
@@ -693,6 +727,9 @@ async function init() {
         if(interactionPrompt && !checkQL) interactionPrompt.enable('viewer') // no hand animation in quicklook
         elements['share-button'].style.display = 'block'
         elements['post-process-toggle-button'].style.display = 'block'
+        const hasLights = fileLights().length > 0
+        elements['lighting-toggle-button'].style.display = hasLights && !checkQL ? 'block' : 'none'
+        setLighting(checkQL ? 'studio' : states.lighting)
         // fadeOverlay(false)
     })
 
