@@ -52,15 +52,15 @@ async function fetchStart(url: string) {
  * readBlendThumbnail) and shows it under the spinner, so a big file shows something at once. Replaced when the
  * model is added (showBlendPreview); kept when the load fails, since the image is all there is then.
  */
-export async function showEarlyBlendPreview(container: HTMLElement, source: Blob | string, path: string) {
-    if (!/\.blend$/i.test(path.replace(/[?#].*$/, ''))) return
-    if (path === earlyPath) return // the same load, seen from two places (loadModel and the importer's event)
+export async function showEarlyBlendPreview(container: HTMLElement, source: Blob | string, path: string): Promise<boolean> {
+    if (!isBlendPath(path)) return false
+    if (path === earlyPath) return false // the same load, seen from two places (loadModel and the importer's event)
     earlyPath = path
     const token = ++earlyToken
     try {
         const bytes = typeof source === 'string' ? await fetchStart(source) : new Uint8Array(await source.slice(0, BLEND_THUMBNAIL_BYTES).arrayBuffer())
         const thumbnail = bytes && readBlendThumbnail(bytes)
-        if (!thumbnail || token !== earlyToken || shown) return
+        if (!thumbnail || token !== earlyToken || shown) return false
         early?.remove()
         early = thumbnailToCanvas(thumbnail)
         early.className = 'blend-preview blend-preview-full blend-preview-loading'
@@ -68,7 +68,34 @@ export async function showEarlyBlendPreview(container: HTMLElement, source: Blob
         early.setAttribute('role', 'img')
         early.setAttribute('aria-label', early.title)
         container.appendChild(early)
+        return true
     } catch { /* the full load reports problems */ }
+    return false
+}
+
+export const isBlendPath = (path: string) => /\.blend$/i.test(path.replace(/[?#].*$/, ''))
+
+/**
+ * Shows the preview images of the local .blend files in `files` and waits until the page has painted them, then returns
+ * whether any was shown. QuickLook reveals the page then (main.ts), and the import, which parses the file in one go on
+ * the main thread, starts after the preview is on screen.
+ */
+export async function showBlendPreviewsFirst(container: HTMLElement, files: Iterable<[string, Blob]>) {
+    let shown = false
+    for (const [path, file] of files) if (isBlendPath(path)) shown = await showEarlyBlendPreview(container, file, path) || shown
+    if (shown) await nextPaint()
+    return shown
+}
+
+// after the next frame is painted (two animation frames); not longer than 200 ms, rAF doesn't run in a hidden page
+function nextPaint() {
+    return new Promise<void>(resolve => {
+        const timer = setTimeout(resolve, 200)
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+            clearTimeout(timer)
+            resolve()
+        }))
+    })
 }
 
 function clearEarlyPreview() {

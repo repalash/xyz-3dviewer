@@ -48,7 +48,7 @@ import tippy from 'tippy.js';
 import 'tippy.js/dist/tippy.css';
 import {isHighPerformanceCheck, isMobileCheck} from './device-checks.ts'
 import {nativeWrapper} from './tauri-helpers.ts'
-import {clearBlendPreview, onBlendLoad, showBlendPreview, showEarlyBlendPreview, takeBlendViewSettings} from './blend-preview.ts'
+import {clearBlendPreview, onBlendLoad, showBlendPreview, showBlendPreviewsFirst, showEarlyBlendPreview, takeBlendViewSettings} from './blend-preview.ts'
 import {MaterialConfiguratorPlugin, SwitchNodePlugin} from "@threepipe/plugin-configurator";
 import {BlendLoadPlugin} from "@threepipe/plugin-blend-importer";
 import {
@@ -526,10 +526,22 @@ async function init() {
         for (const [p, f] of e.files as Map<string, File>) showEarlyBlendPreview(canvasContainer, f, p)
     })
 
+    // QuickLook shows its own spinner over the page until finishedLoading (quicklookjs loadingStrategy 'waitForSignal',
+    // bundle-mac-quicklook.mjs). Reveal the page as soon as it shows something: a .blend's preview image, our spinner after
+    // a second, or the model
+    let quickLookRevealed = false
+    const revealQuickLook = ()=>{
+        if(quickLookRevealed) return
+        quickLookRevealed = true
+        nativeWrapper.finish()
+    }
+
     const loadModel = async (url: string|IAsset, ops?: ImportAddOptions)=> {
         const path = typeof url === 'string' ? url : url.path
-        const blendSource = typeof url === 'string' ? url : url.file
-        if(blendSource) showEarlyBlendPreview(canvasContainer, blendSource, path)
+        // a local file (QuickLook, opened in the app): its preview is painted before the import blocks the page;
+        // a URL: shown while it downloads
+        if(typeof url === 'string') showEarlyBlendPreview(canvasContainer, url, path)
+        else if(url.file && await showBlendPreviewsFirst(canvasContainer, [[path, url.file]]) && checkQL) revealQuickLook()
         loadReport.begin([path], ops?.fileExtension)
         if(typeof url !== 'string') loadReport.setSize(url.file?.size)
         try {
@@ -761,6 +773,7 @@ async function init() {
     const promises: Promise<any>[] = [envPromise]
 
     const loadFile = async (op?: { file?: File, path: string, url?: string })=>{
+        if(checkQL) setTimeout(revealQuickLook, 1000)
         if (op?.url) return loadModel(op.url) // a file opened in the app, through the asset protocol (tauri-helpers.ts)
         if (!op?.file) {
             console.log('No file provided');
@@ -785,7 +798,7 @@ async function init() {
     if(native && states.canvasOverlayVisible)
         await fadeOverlay(true, 0) // no file
 
-    await nativeWrapper.finish()
+    revealQuickLook()
 
     const updateCheck = nativeWrapper.checkUpdate()
 
