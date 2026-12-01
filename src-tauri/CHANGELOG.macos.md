@@ -17,7 +17,7 @@ App for viewing and quicklook 3d models on MacOS.
 - The website has moved to 3dviewer.dev.
 
 ### Changes
-- threepipe 0.6.1 (with the shadow budget and the autoScale light fix), webgi plugins 0.7.0, blend importer 0.4.0,
+- threepipe 0.7.0 (with the shadow budget and the autoScale light fix), webgi plugins 0.8.0, blend importer 0.4.0,
   gaussian splatting plugin; meshopt decoder bundled.
 - Updates and downloads from release.3dviewer.dev, with release.3dviewer.xyz as a fallback.
 - Opened files load once through the asset protocol; the read_file command is removed.
