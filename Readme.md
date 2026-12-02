@@ -130,7 +130,7 @@ when it's signed.
 | `npm run tauri:check` | `cargo check` for the Rust side |
 
 The signed build, releases and website deploys need signing keys and Cloudflare access. The variables are listed in
-[`.env.sample`](.env.sample). Releases upload with [rclone](https://rclone.org) (`brew install rclone`).
+[`.env.sample`](.env.sample).
 
 </details>
 
