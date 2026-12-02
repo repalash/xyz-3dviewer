@@ -30,3 +30,7 @@ dist-tauri
 *.backup
 
 .wrangler
+
+# local test files (large models, never committed)
+temp/
+public/test-blends/
