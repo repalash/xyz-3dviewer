@@ -21,6 +21,7 @@
     "tauri:ios:xcode": "tauri ios dev --open --host",
     "tauri:build:macos": "node -r dotenv/config src-tauri/scripts/build-mac-bundle.mjs",
     "tauri:release:macos": "node -r dotenv/config src-tauri/scripts/build-mac-bundle.mjs --release",
+    "tauri:release:macos:upload": "node -r dotenv/config src-tauri/scripts/build-mac-bundle.mjs --release --upload-only",
     "tauri:build:macos:unsigned": "node src-tauri/scripts/generate-Info-plist.mjs && cp src-tauri/file-icons/icon.icns src-tauri/file-icon.icns && tauri build --bundles app --config src-tauri/tauri.unsigned.conf.json",
     "tauri:icon": "node src-tauri/scripts/update-icons.mjs",
     "update-all-versions": "node ./scripts/update-all-versions.mjs"

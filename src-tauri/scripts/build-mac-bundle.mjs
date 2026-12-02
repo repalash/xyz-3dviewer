@@ -14,7 +14,9 @@ if(process.platform !== 'darwin') {
 // sh('rm src-tauri/file-icon.icns')
 // sh('rm src-tauri/Info.plist')
 // sh('rm -rf src-tauri/PluginIns/')
-try {
+// --upload-only: upload the bundles of the last build again (after a failed upload), without building
+const uploadOnly = process.argv.includes('--upload-only')
+if(!uploadOnly) try {
     sh('node src-tauri/scripts/generate-Info-plist.mjs')
     sh('cp src-tauri/file-icons/icon.icns src-tauri/file-icon.icns')
 
