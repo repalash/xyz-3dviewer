@@ -2,8 +2,9 @@
  * 3dviewer.dev website.
  * POST /api/e records an anonymous A/B test event (src/analytics.ts) in Workers Analytics Engine. No IP address,
  * cookie or user id is stored: only the event, the design, a random per-page-load id, the platform and the country.
- * The current site is served from the Worker's static assets (./dist), straight from the edge, without running this code.
- * This code runs only for paths that are not an asset: /versions/<version>/... serves older builds from the R2 website bucket.
+ * www.3dviewer.dev redirects to 3dviewer.dev (both are the Worker's custom domains, wrangler.jsonc).
+ * The current site is the Worker's static assets (./dist). The Worker runs first for every request (run_worker_first), so
+ * the www redirect covers the site's files too; /versions/<version>/... serves older builds from the R2 website bucket.
  */
 interface Env {
     ASSETS: Fetcher
@@ -39,6 +40,11 @@ async function recordEvent(request: Request, env: Env): Promise<Response> {
 export default {
     async fetch(request, env): Promise<Response> {
         const url = new URL(request.url)
+        if (url.hostname === 'www.3dviewer.dev') {
+            url.protocol = 'https:'
+            url.hostname = '3dviewer.dev'
+            return Response.redirect(url.toString(), 301)
+        }
         if (url.pathname === '/api/e') return request.method === 'POST' ? recordEvent(request, env) : new Response('Method Not Allowed', {status: 405})
         if (!url.pathname.startsWith('/versions/')) return env.ASSETS.fetch(request)
         if (request.method !== 'GET' && request.method !== 'HEAD') return new Response('Method Not Allowed', {status: 405, headers: {allow: 'GET, HEAD'}})

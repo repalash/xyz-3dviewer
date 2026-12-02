@@ -5,12 +5,13 @@
   "compatibility_date": "2026-11-01",
   "account_id": "3c4cf55a12810e878be2349f1411ca08",
   "workers_dev": false,
-  // the current site, built by `npm run website:build`
-  "assets": { "directory": "./dist", "binding": "ASSETS" },
+  // the current site, built by `npm run website:build`. The Worker runs first for every request, for the www redirect
+  "assets": { "directory": "./dist", "binding": "ASSETS", "run_worker_first": true },
   // older site builds under versions/<version>/, uploaded by scripts/upload-r2.mjs
   "r2_buckets": [{ "binding": "WEBSITE", "bucket_name": "xyz-3dviewer-website" }],
   // anonymous A/B test events from src/analytics.ts (POST /api/e)
   "analytics_engine_datasets": [{ "binding": "EVENTS", "dataset": "3dviewer_website_events" }],
-  "routes": [{ "pattern": "3dviewer.dev", "custom_domain": true }],
+  // www.3dviewer.dev redirects to 3dviewer.dev (worker/index.ts)
+  "routes": [{ "pattern": "3dviewer.dev", "custom_domain": true }, { "pattern": "www.3dviewer.dev", "custom_domain": true }],
   "observability": { "enabled": true }
 }
