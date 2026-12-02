@@ -155,6 +155,7 @@ to load.
 ## Credits
 
 Models in the pictures above:
+
 - Littlest Tokyo by Glen Fox, CC BY 4.0 (via the [three.js examples](https://threejs.org/examples/#webgl_animation_keyframes))
 - [Damaged Helmet](https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/DamagedHelmet) by theblueturtle_, CC BY-NC 4.0
 - Car from the [LDraw](https://www.ldraw.org) parts library, CCAL 2.0
