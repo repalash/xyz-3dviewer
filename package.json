@@ -10,6 +10,7 @@
     "website:build": "tsc && cross-env BUILDING=website vite build",
     "website:preview": "vite preview",
     "website:release": "node -r dotenv/config ./scripts/upload-r2.mjs dist / && wrangler deploy",
+    "website:redirects": "node -r dotenv/config ./scripts/cf-redirects.mjs",
     "ab:report": "node -r dotenv/config ./scripts/ab-report.mjs",
     "website:worker:dev": "npm run website:build && wrangler dev --ip 0.0.0.0",
     "tauri:js:build": "tsc && cross-env BUILDING=tauri vite build",
