@@ -60,6 +60,9 @@ Scene too dark, or just want it lit evenly? One button switches between the file
 The Mac app adds QuickLook previews for all of these formats. Select a file in Finder, press <kbd>Space</kbd>, and it's
 there, no window to open. Double-click a file and it opens in the app.
 
+<p align="center"><img src="docs/images/quicklook.webp" alt="A sci-fi corridor in an FBX file, previewed with QuickLook over Finder and turned around with the mouse" width="720"><br>
+<sub>QuickLook in Finder, from the very first version (2023)</sub></p>
+
 **[Download for Mac](https://3dviewer.dev/?download&mac)**, for Apple silicon and Intel. A Windows version is on its way.
 
 ## Looks good out of the box
