@@ -17,6 +17,7 @@ import {
     IAsset,
     ImportAddOptions,
     InteractionPromptPlugin,
+    DRACOLoader2,
     KTX2LoadPlugin,
     KTXLoadPlugin,
     NoiseBumpMaterialPlugin,
@@ -77,11 +78,7 @@ import {GaussianSplattingPlugin} from "@threepipe/plugin-gaussian-splatting";
 import {mountDesign} from './designs.ts'
 import {track} from './analytics.ts'
 import {LoadReport} from './load-report.ts'
-
-// todo
-// import draco_decoder from './libs/draco_decoder.1.5.6.js?raw'
-// DRACOLoader2.SetDecoderJsString(draco_decoder)
-// todo preload also
+import {cacheLibraryFor, useCachedLibraries} from './library-cache.ts'
 
 // the drop screen design of this page load (A/B test). Puts its markup in #canvas-overlay, so it runs before the lookups below
 mountDesign()
@@ -213,6 +210,13 @@ elements['spinner-overlay'].style.opacity = '0'
 
 const checkTauri = nativeWrapper.check()
 const checkQL = nativeWrapper.checkQL()
+
+// The Draco decoder and the Basis transcoder ship with the page (libs/, vite.config.ts), so Draco and KTX2 files open
+// offline. Not in QuickLook: its page can read only its own file (quicklookjs loadFileURL), so it keeps the CDN.
+if(!checkQL){
+    DRACOLoader2.DRACO_LIBRARY_PATH = new URL('./libs/draco/', location.href).href
+    KTX2LoadPlugin.TRANSCODER_LIBRARY_PATH = new URL('./libs/basis/', location.href).href
+}
 const native = checkTauri || checkQL
 elements['canvas-overlay'].style.opacity = native ? '0' : '1'
 elements['canvas-overlay'].style.display = native ? 'none' : 'block'
@@ -323,7 +327,9 @@ elements['download-button-win'].onclick = ()=> downloadApp('win')
 // const darkColor = '#0e0e10'
 // const lightColor = '#e5e5e7'
 const handleEscapeKey = !checkQL
-const envMap = getUrlQueryParam('env') ?? 'https://threejs.org/examples/textures/equirectangular/venice_sunset_1k.hdr'
+// shipped with the page (public/env, CC0 from Poly Haven), so the lighting works offline; QuickLook keeps the CDN (above)
+const envMap = getUrlQueryParam('env') ?? (checkQL ? 'https://threejs.org/examples/textures/equirectangular/venice_sunset_1k.hdr'
+    : new URL('./env/venice_sunset_1k.hdr', location.href).href)
 
 elements['enter-url-button'].onclick = ()=> showModal('enter-url-popup')
 elements['modal-overlay'].onclick = (ev)=>{
@@ -518,6 +524,9 @@ async function init() {
             if(!checkQL && !states.canvasOverlayVisible) fadeOverlay(true)
         },
     })
+
+    // a material whose shader fails isn't drawn (three.js only logs it): say so, once for each model
+    viewer.renderManager.addEventListener('shaderError', (e)=> loadReport.renderError(e))
 
     const canvasContainer = document.getElementById('webgi-canvas-container')!
     // a .blend dropped or picked: show its preview image while it loads (the importer's event has the File)
@@ -771,6 +780,13 @@ async function init() {
     })
     const envPromise = viewer.setEnvironmentMap(envMap)
     const promises: Promise<any>[] = [envPromise]
+
+    // a .3dm opened: its library (downloaded the first time) is kept for offline use (library-cache.ts)
+    viewer.assetManager.importer.addEventListener('importFile', (e)=>{
+        if(e.state === 'done' && /\.3dm([?#]|$)/i.test(e.path)) cacheLibraryFor('3dm')
+    })
+    // the big decoders saved earlier load from the cache, before any file is opened
+    await useCachedLibraries()
 
     const loadFile = async (op?: { file?: File, path: string, url?: string })=>{
         if(checkQL) setTimeout(revealQuickLook, 1000)

@@ -371,10 +371,10 @@ img {
 @media (prefers-reduced-motion: reduce) { .load-report, .load-note { animation: none; } }
 .lr-icon { flex: none; width: 20px; height: 20px; margin-top: 1px; color: var(--ink-2); }
 .lr-icon svg { width: 20px; height: 20px; }
-.load-report[data-kind="error"] .lr-icon { color: #d4483e; }
-.dark .load-report[data-kind="error"] .lr-icon { color: #f07167; }
-.load-report[data-kind="error"] .lr-icon-info,
-.load-report:not([data-kind="error"]) .lr-icon-error { display: none; }
+.load-report:is([data-kind="error"], [data-kind="render"]) .lr-icon { color: #d4483e; }
+.dark .load-report:is([data-kind="error"], [data-kind="render"]) .lr-icon { color: #f07167; }
+.load-report:is([data-kind="error"], [data-kind="render"]) .lr-icon-info,
+.load-report:not([data-kind="error"], [data-kind="render"]) .lr-icon-error { display: none; }
 .lr-body { flex: 1; min-width: 0; }
 .lr-title { font-size: 15px; font-weight: 500; text-wrap: pretty; overflow-wrap: anywhere; }
 .lr-reason { margin-top: 2px; font-size: 14px; color: var(--ink-2); text-wrap: pretty; }

@@ -2,6 +2,23 @@
 
 App for viewing and quicklook 3d models on MacOS.
 
+## Unreleased (0.3.5)
+
+### Notes
+
+- Works offline: Draco and KTX2 compressed models and the lighting no longer need the internet. Rhino (.3dm) support is
+  downloaded the first time and kept, so .3dm files open offline after that.
+- Clearer messages: a file that needs a download says so, and a model the graphics card can't fully draw tells you which
+  part, instead of showing nothing.
+
+### Changes
+- The Draco decoder and the Basis (KTX2) transcoder ship with the page (from the installed three.js, vite.config.ts),
+  and so does the environment map (public/env). QuickLook keeps the CDN: its page can read only its own file.
+- rhino3dm is saved in the app's cache directory after the first .3dm opens (cached_library and save_library_file
+  commands, src/library-cache.ts) and loads from there through the asset protocol.
+- Cards for threepipe's shaderError (a material that can't be drawn, with the GPU's texture limit) and for a format
+  whose decoder couldn't be downloaded.
+
 ## 0.3.4 - 2026-12-02
 
 3D Model Viewer is now 3D Viewer, at 3dviewer.dev

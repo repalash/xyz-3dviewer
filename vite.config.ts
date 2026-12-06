@@ -1,5 +1,35 @@
-import { defineConfig } from "vite";
+import { defineConfig, type Plugin } from "vite";
 import { viteSingleFile } from 'vite-plugin-singlefile'
+import { readFileSync } from 'node:fs'
+import path from 'node:path'
+
+// The Draco decoder and the Basis (KTX2) transcoder, served with the page so those files open offline (threepipe
+// loads them from jsDelivr by default; main.ts points DRACOLoader2 and KTX2LoadPlugin at libs/). They come from the
+// installed three.js, so they match its loaders: served by the dev server, emitted into dist/ by builds.
+const threeLibs = path.resolve(import.meta.dirname, 'node_modules/three/examples/jsm/libs')
+const decoderFiles: Record<string, string> = {
+  'libs/draco/draco_wasm_wrapper.js': 'draco/draco_wasm_wrapper.js',
+  'libs/draco/draco_decoder.wasm': 'draco/draco_decoder.wasm',
+  'libs/basis/basis_transcoder.js': 'basis/basis_transcoder.js',
+  'libs/basis/basis_transcoder.wasm': 'basis/basis_transcoder.wasm',
+}
+function localDecoders(): Plugin {
+  return {
+    name: 'local-decoders',
+    configureServer(server) {
+      server.middlewares.use((req, res, next) => {
+        const file = decoderFiles[(req.url ?? '').split('?')[0].replace(/^\/+/, '')]
+        if (!file) return next()
+        res.setHeader('Content-Type', file.endsWith('.wasm') ? 'application/wasm' : 'text/javascript')
+        res.end(readFileSync(path.join(threeLibs, file)))
+      })
+    },
+    generateBundle() {
+      for (const [fileName, file] of Object.entries(decoderFiles))
+        this.emitFile({type: 'asset', fileName, source: readFileSync(path.join(threeLibs, file))})
+    },
+  }
+}
 
 const isTauri = process.env.BUILDING === 'tauri'
 const host = process.env.TAURI_DEV_HOST;
@@ -35,6 +65,7 @@ export default defineConfig(async () => ({
   },
 
   plugins: [
+    localDecoders(),
     isTauri ? viteSingleFile() : null,
     // minifyHtml()
   ],

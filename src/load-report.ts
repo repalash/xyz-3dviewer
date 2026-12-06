@@ -19,7 +19,19 @@ import {hasGeometry} from './blend-preview.ts'
  * QuickLook gets a quiet centred text for the first two and nothing for the third.
  */
 
-type Kind = 'error' | 'empty' | 'partial'
+type Kind = 'error' | 'empty' | 'partial' | 'render'
+
+/** threepipe's RenderManager 'shaderError' event: a material's shader failed, so its objects aren't drawn */
+export interface ShaderErrorInfo {
+    materialName: string
+    programLog: string
+    fragmentLog: string
+    vertexLog: string
+    tooManyTextures: boolean
+}
+
+// formats whose decoder is downloaded the first time it is used (library-cache.ts saves it for offline use in the app)
+const DOWNLOADED_DECODERS: Record<string, string> = {'3dm': 'Rhino'}
 
 interface Load {
     name: string // file name shown to people
@@ -32,6 +44,7 @@ interface Load {
     warnings: string[]
     previewReplaced: boolean
     rejection?: string // an unhandled promise rejection during the load
+    tooManyTextures?: boolean // a render error card: the GPU's texture limit
 }
 
 const MAX_LINES = 20
@@ -85,6 +98,8 @@ export class LoadReport {
     private _last: {kind: Kind, load: Load} | null = null
     private _hideNote = 0
     private _idleEnd = 0
+    private _lastName = '' // the file of the last load, for the render error card
+    private _renderReported = false // one render error card for each model
     private readonly _card = document.getElementById('load-report')!
     private readonly _note = document.getElementById('load-note')!
 
@@ -141,8 +156,10 @@ export class LoadReport {
     begin(paths: string[], ext?: string, files?: Map<string, IFile>) {
         if (this._load) return
         this.clear()
+        this._renderReported = false
         const main = paths.find(p => !LINKED_EXTS.includes(extOf(p))) ?? paths[0] ?? ''
         const file = files?.get(main) as (File | undefined)
+        this._lastName = baseName(main)
         this._load = {
             name: baseName(main),
             main,
@@ -206,6 +223,26 @@ export class LoadReport {
         return false
     }
 
+    /**
+     * A shader failed (RenderManager 'shaderError'): the objects with that material aren't drawn. One card for each
+     * model, with the material and the GPU's log in the details. Not in QuickLook (the model is still shown).
+     */
+    renderError(e: ShaderErrorInfo) {
+        if (this._renderReported) return
+        this._renderReported = true
+        const lines = [`Error: material ${e.materialName ? `"${e.materialName}" ` : ''}${e.tooManyTextures ? 'needs more textures than this GPU allows' : 'could not be compiled'}`]
+        for (const log of [e.programLog, e.fragmentLog, e.vertexLog])
+            for (const line of log.split('\n').map(l => l.trim()).filter(Boolean).slice(0, 6)) lines.push('Info: ' + line.slice(0, 200))
+        const load: Load = {
+            name: this._lastName || 'this model', main: '', isUrl: false, ext: '',
+            rootErrors: new Map(), partErrors: new Map(), warnings: [...new Set(lines)],
+            previewReplaced: false, tooManyTextures: e.tooManyTextures,
+        }
+        this._last = {kind: 'render', load}
+        if (this._opts.quicklook) return
+        this._showCard('render', load, false)
+    }
+
     hide() {
         this._card.hidden = true
     }
@@ -247,6 +284,7 @@ export class LoadReport {
         const c = this._card
         c.dataset.kind = kind
         c.querySelector('.lr-title')!.textContent = kind === 'error' ? `Couldn't open ${load.name}`
+            : kind === 'render' ? `Part of ${load.name} can't be drawn on this device`
             : kind === 'empty' ? `${load.name} opened, but there's nothing in it this viewer can show yet`
                 : `${load.name} opened with some parts missing`
         c.querySelector('.lr-reason')!.textContent = this._reason(kind, load)
@@ -286,10 +324,22 @@ export class LoadReport {
             ? 'It may only hold things that aren\'t imported yet, like curves, armatures or Geometry Nodes.'
             : 'It doesn\'t contain any meshes, lines or points.'
         if (kind === 'partial') return 'The model is shown, but some files it links to couldn\'t be found or read.'
+        if (kind === 'render') return load.tooManyTextures
+            ? 'A material needs more textures than this device\'s graphics can use at once, so the objects that use it are hidden. A computer with a newer graphics card may show it.'
+            : 'A material couldn\'t be prepared for this device\'s graphics, so the objects that use it are hidden.'
         const msgs = [...load.rootErrors.values()].join(' ')
         const ext = load.ext ? `.${load.ext}` : 'This kind of'
         if (/Unable to find loader/i.test(msgs) || !OPENS.includes(load.ext))
             return `${ext} files can't be opened here. 3D Viewer opens gltf, glb, fbx, obj, stl, blend, usdz and 21 more formats.`
+        // the decoder of the format is downloaded the first time it is used (rhino3dm): it didn't download (offline, or
+        // the CDN failed), though the file itself may have. Before the link reasons: the link isn't the problem
+        const decoder = DOWNLOADED_DECODERS[load.ext]
+        const decoderFailed = /rhino3dm/i.test(msgs) || [...load.partErrors.keys()].some(p => /rhino3dm/i.test(p)) ||
+            !load.isUrl && !navigator.onLine
+        if (decoder && decoderFailed)
+            return navigator.onLine
+                ? `${decoder} support is downloaded the first time a ${ext} file is opened, and the download failed. Try again in a moment.`
+                : `${decoder} support is downloaded the first time a ${ext} file is opened. Connect to the internet once; after that ${ext} files open offline too.`
         const status = msgs.match(/responded with (\d{3})/)?.[1]
         if (load.isUrl && status === '404') return 'The link says the file doesn\'t exist (404). Check the address, and that the file is public.'
         if (load.isUrl && (status === '401' || status === '403')) return `The server didn't allow the download (${status}). The file may be private.`
