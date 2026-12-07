@@ -414,6 +414,15 @@ ${SupportedExtensions.map(i=>template2(...i.slice(0, 6), true)).join('\n')}
         <key>LSSupportsOpeningDocumentsInPlace</key>
         <false/>
 
+        <!-- The scene life cycle, required for apps built with the iOS 27 SDK (they fail to launch without it).
+             tao (0.38+) switches to it when this key is present, and installs its own scene delegate, so no
+             configurations are listed here. Files opened from other apps then arrive through scene:openURLContexts:. -->
+        <key>UIApplicationSceneManifest</key>
+        <dict>
+            <key>UIApplicationSupportsMultipleScenes</key>
+            <false/>
+        </dict>
+
         <key>NSHumanReadableCopyright</key>
         <string>${copyrightText}</string>
 
