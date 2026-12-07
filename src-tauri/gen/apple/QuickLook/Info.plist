@@ -50,6 +50,9 @@
                 <string>xyz.3dviewer.utis.cmpt</string>
                 <string>xyz.3dviewer.utis.dzi</string>
                 <string>xyz.3dviewer.utis.tileset</string>
+                <string>public.standard-tesselated-geometry-format</string>
+                <string>public.polygon-file-format</string>
+                <string>org.khronos.collada.digital-asset-exchange</string>
                 <string>org.khronos.gltf</string>
                 <string>org.khronos.glb</string>
                 <string>com.autodesk.mac.fbx</string>

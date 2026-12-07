@@ -37,3 +37,15 @@ export const SupportedExtensions = [
     ['dzi', 'Deep Zoom Image', ['dzi'], ['application/xml'], 'Viewer', 'Alternate'],
     ['tileset', '3D Tiles Tileset', ['tileset'], ['application/json'], 'Viewer', 'Alternate'],
 ]
+
+/**
+ * System types of some SupportedExtensions: macOS and iOS declare these, and a system declaration wins over the app's
+ * imported one (xyz.3dviewer.utis.<id>), so without them the app is not offered for these files and its Quick Look
+ * extensions are not used (an .stl showed a plain icon and no preview on iOS). The document types and the Quick Look
+ * extensions list both. Checked with UTType(filenameExtension:) on macOS 26.
+ */
+export const SystemUtis = {
+    stl: 'public.standard-tesselated-geometry-format',
+    ply: 'public.polygon-file-format',
+    dae: 'org.khronos.collada.digital-asset-exchange',
+}

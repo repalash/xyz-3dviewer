@@ -2,7 +2,7 @@ import process from 'node:process'
 import path from 'node:path'
 import fs from 'node:fs'
 import os from 'node:os'
-import {Default3DUtis, SupportedExtensions} from "./supported-extensions.mjs";
+import {Default3DUtis, SupportedExtensions, SystemUtis} from "./supported-extensions.mjs";
 import {initDir, sh, replacePlistValues} from "../../scripts/utils.mjs";
 import {identifier, utisPrefix} from "./mac-consts.js";
 
@@ -20,6 +20,7 @@ function run() {
     const cwd = process.cwd()
     const utis = [
         ...SupportedExtensions.map(a=>utisPrefix+'.utis.'+a[0]),
+        ...Object.values(SystemUtis),
         ...Default3DUtis
     ]
 
