@@ -158,6 +158,7 @@
 			<key>LSItemContentTypes</key>
 			<array>
 				<string>xyz.3dviewer.utis.stl</string>
+				<string>public.standard-tesselated-geometry-format</string>
 			</array>
 		</dict>
 		<dict>
@@ -198,6 +199,7 @@
 			<key>LSItemContentTypes</key>
 			<array>
 				<string>xyz.3dviewer.utis.ply</string>
+				<string>public.polygon-file-format</string>
 			</array>
 		</dict>
 		<dict>
@@ -238,6 +240,7 @@
 			<key>LSItemContentTypes</key>
 			<array>
 				<string>xyz.3dviewer.utis.dae</string>
+				<string>org.khronos.collada.digital-asset-exchange</string>
 			</array>
 		</dict>
 		<dict>
