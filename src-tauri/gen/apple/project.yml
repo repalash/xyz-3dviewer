@@ -111,7 +111,8 @@ targets:
         type: folder
     settings:
       base:
-        PRODUCT_NAME: QuickLook
+        # not QuickLook: the module would hide the system QuickLook framework (QLPreviewingController)
+        PRODUCT_NAME: PreviewExtension
         PRODUCT_BUNDLE_IDENTIFIER: com.repalash.viewer3d.quicklook
         INFOPLIST_FILE: QuickLook/Info.plist
         DEVELOPMENT_TEAM: VJ5A6W2PMS
