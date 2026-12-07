@@ -3,6 +3,7 @@ import {check, Update} from '@tauri-apps/plugin-updater'
 import {ask, /*message*/} from '@tauri-apps/plugin-dialog'
 import {open as openShell} from '@tauri-apps/plugin-shell'
 import {convertFileSrc} from '@tauri-apps/api/core'
+import {platform} from '@tauri-apps/plugin-os'
 // import {relaunch} from "@tauri-apps/plugin-process";
 
 /**
@@ -18,6 +19,15 @@ function openedFileUrl(path: string) {
 export const nativeWrapper = {
     check: ()=> !!window.__TAURI__,
     checkQL: ()=> !!window.quicklook,
+    /** the app's platform ('macos', 'ios', ...), undefined outside the app */
+    platform: ()=> {
+        if(!window.__TAURI__) return undefined
+        try {
+            return platform()
+        } catch {
+            return undefined
+        }
+    },
     init: (loadFile: (op?: { file?: File, path: string, url?: string }) => Promise<any>) => {
         let promises: Promise<any>[] = []
 

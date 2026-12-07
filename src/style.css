@@ -74,6 +74,8 @@ body {
 #canvas-overlay {
   position: absolute;
   inset: 0;
+  /* the page reaches under the notch and the home indicator (viewport-fit=cover); its content stays clear of them */
+  padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
   overflow-y: auto;
   overscroll-behavior: contain;
   opacity: 1;
@@ -88,7 +90,7 @@ body {
 /* top bar */
 .top-bar {
   position: absolute;
-  inset: 0 0 auto 0;
+  inset: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) auto env(safe-area-inset-left, 0px);
   height: 64px;
   z-index: 50;
   display: flex;
@@ -352,7 +354,7 @@ img {
 .load-report {
   position: absolute;
   left: 50%;
-  bottom: 24px;
+  bottom: calc(24px + env(safe-area-inset-bottom, 0px));
   z-index: 120;
   width: min(480px, calc(100% - 32px));
   display: flex;
@@ -419,7 +421,7 @@ img {
 .load-note {
   position: absolute;
   left: 50%;
-  bottom: 24px;
+  bottom: calc(24px + env(safe-area-inset-bottom, 0px));
   z-index: 120;
   display: flex;
   align-items: center;

@@ -822,8 +822,8 @@ async function init() {
     // console.log(updateResponse)
     if(updateResponse?.available && await nativeWrapper.askUpdate(updateResponse)){
         nativeWrapper.doUpdate(updateResponse)
-    } else if(checkTauri && !checkQL && !localStorage.getItem('movedNoticeShown')){
-        // one-time notice about the new name and domain (0.3.4)
+    } else if(checkTauri && !checkQL && nativeWrapper.platform() === 'macos' && !localStorage.getItem('movedNoticeShown')){
+        // one-time notice about the new name and domain (0.3.4), for the Mac app's users: the iOS app is new
         localStorage.setItem('movedNoticeShown', '1')
         await showAlert('3D Model Viewer is now 3D Viewer',
             'The website has moved to 3dviewer.dev. This app still tells you when an update is out, and a new version with more features is on the way.')
