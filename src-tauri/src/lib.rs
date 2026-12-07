@@ -9,8 +9,29 @@ use std::env;
 use std::sync::Mutex;
 use tauri::Manager;
 // Opened files are loaded by the page through the asset protocol (asset://), see src/tauri-helpers.ts.
+//
+// A file can arrive before the page is ready for it: on iOS, a file shared to the app that starts it comes in a
+// RunEvent::Opened after the window was made, while the page is still loading. So files wait here until the page
+// takes them (take_opened_files, once it can load them); after that each one goes to the page right away.
 
-struct OpenedUrls(Mutex<Option<Vec<url::Url>>>);
+#[derive(Default)]
+struct OpenedFilesState {
+    /// files not given to the page yet
+    pending: Vec<String>,
+    /// the page took the pending files and handles new ones itself (window.onFileOpen)
+    page_ready: bool,
+}
+
+struct OpenedFiles(Mutex<OpenedFilesState>);
+
+/// The files opened with the app so far (from the command line, the Finder, or another app), for the page to load.
+/// From now on the page gets new ones through window.onFileOpen.
+#[tauri::command]
+fn take_opened_files(state: tauri::State<OpenedFiles>) -> Vec<String> {
+    let mut state = state.0.lock().unwrap();
+    state.page_ready = true;
+    std::mem::take(&mut state.pending)
+}
 
 // Libraries the page downloads the first time a file needs them (rhino3dm for .3dm files), kept in the app's cache
 // directory so those files open offline later. The page fetches them from their CDN and saves them here; next time it
@@ -92,40 +113,22 @@ pub fn run() {
     }
 
     builder
-        .manage(OpenedUrls(Default::default()))
-        .invoke_handler(tauri::generate_handler![cached_library, save_library_file])
+        .manage(OpenedFiles(Default::default()))
+        .invoke_handler(tauri::generate_handler![cached_library, save_library_file, take_opened_files])
         .setup(|app| {
 
             // https://github.com/tauri-apps/tauri/blob/753900dd6e549aaf56f419144382669e3b246404/examples/file-associations/src-tauri/src/main.rs
             #[cfg(any(windows, target_os = "linux"))]
             {
                 // NOTICE: `args` may include URL protocol (`your-app-protocol://`) or arguments (`--`) if app supports them.
-                let mut urls = Vec::new();
-                for arg in env::args().skip(1) {
-                    if let Ok(url) = url::Url::parse(&arg) {
-                        urls.push(url);
-                    }
-                }
-
-                if !urls.is_empty() {
-                    app.state::<OpenedUrls>().0.lock().unwrap().replace(urls);
-                }
+                let urls = env::args()
+                    .skip(1)
+                    .filter_map(|arg| url::Url::parse(&arg).ok())
+                    .map(|u| u.to_string());
+                app.state::<OpenedFiles>().0.lock().unwrap().pending.extend(urls);
             }
 
-            let opened_urls = if let Some(urls) = &*app.state::<OpenedUrls>().0.lock().unwrap() {
-                urls
-                    .iter()
-                    .map(|u| u.as_str().replace("\\", "\\\\"))
-                    .collect::<Vec<_>>()
-                    .join(", ")
-            } else {
-                "".into()
-            };
-
-            let mut window_builder = tauri::WebviewWindowBuilder::new(app, "main", Default::default())
-                .initialization_script(&format!("window.openedUrls = [`{opened_urls}`]"))
-                // .initialization_script(&format!("console.log(`{opened_urls}`)"))
-                ;
+            let mut window_builder = tauri::WebviewWindowBuilder::new(app, "main", Default::default());
 
             #[cfg(desktop)]
             {
@@ -146,25 +149,21 @@ pub fn run() {
         .run(|app, event| {
             #[cfg(any(target_os = "macos", target_os = "ios"))]
             if let tauri::RunEvent::Opened { urls } = event {
-                if let Some(w) = app.get_webview_window("main") {
-                    let url_strings = urls
-                        .iter()
-                        .map(|u| {
-                            // Properly escape the URL for JavaScript
-                            let escaped = u.as_str().replace("\\", "\\\\").replace("`", "\\`").replace("$", "\\$");
-                            format!("`{}`", escaped)
-                        })
-                        .collect::<Vec<_>>()
-                        .join(",");
-
-                    let js_call = format!("window.onFileOpen && window.onFileOpen({})", url_strings);
-                    let result = w.eval(&js_call);
-                    if let Err(e) = result {
-                        eprintln!("[Tauri ERROR] Failed to eval JavaScript: {}", e);
+                let urls: Vec<String> = urls.iter().map(|u| u.to_string()).collect();
+                let state = app.state::<OpenedFiles>();
+                let mut state = state.0.lock().unwrap();
+                let window = app.get_webview_window("main");
+                match window {
+                    Some(w) if state.page_ready => {
+                        // JSON strings are valid JavaScript strings
+                        let js = format!("window.onFileOpen(...{})", serde_json::to_string(&urls).unwrap());
+                        if let Err(e) = w.eval(&js) {
+                            eprintln!("could not give the opened files to the page: {e}");
+                        }
                     }
+                    // the page takes them when it is ready (take_opened_files)
+                    _ => state.pending.extend(urls),
                 }
-
-                app.state::<OpenedUrls>().0.lock().unwrap().replace(urls);
             }
         });
 }

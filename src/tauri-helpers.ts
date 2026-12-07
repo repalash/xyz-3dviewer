@@ -2,7 +2,7 @@ import {check, Update} from '@tauri-apps/plugin-updater'
 // import {relaunch} from '@tauri-apps/plugin-process'
 import {ask, /*message*/} from '@tauri-apps/plugin-dialog'
 import {open as openShell} from '@tauri-apps/plugin-shell'
-import {convertFileSrc} from '@tauri-apps/api/core'
+import {convertFileSrc, invoke} from '@tauri-apps/api/core'
 import {platform} from '@tauri-apps/plugin-os'
 // import {relaunch} from "@tauri-apps/plugin-process";
 
@@ -33,15 +33,16 @@ export const nativeWrapper = {
 
         if(window.quicklook) promises.push(window.quicklook.getPreviewedFile().then(loadFile));
 
-        if (window.openedUrls) {
-            const urls = window.openedUrls.filter(url => !!url)
-            promises.push(...urls.map(openedUrl => loadFile(openedFileUrl(openedUrl)).catch(e => console.error(e))))
-            // const filename = await basename(input)
-            // console.log(filename)
-        }
-        window.onFileOpen = (...files: string[]) => {
-            files.filter(url => !!url)
-                .map(openedUrl => loadFile(openedFileUrl(openedUrl)).catch(e => console.error(e)))
+        // files opened with the app: the ones that came before the page was ready wait in the app until it takes
+        // them (take_opened_files in src-tauri/src/lib.rs), later ones come through onFileOpen. onFileOpen is set
+        // first, so a file that arrives while the pending ones are being taken still has somewhere to go.
+        const openFiles = (files: string[]) => files.filter(url => !!url)
+            .map(openedUrl => loadFile(openedFileUrl(openedUrl)).catch(e => console.error(e)))
+        window.onFileOpen = (...files: string[]) => { openFiles(files) }
+        if (window.__TAURI__ && !window.quicklook) {
+            promises.push(invoke<string[]>('take_opened_files')
+                .then(files => Promise.all(openFiles(files)))
+                .catch(e => console.error('Could not get the opened files', e)))
         }
 
         // let update: Promise<Update|null> = Promise.resolve(null)
