@@ -37,3 +37,9 @@ export const SupportedExtensions = [
     ['dzi', 'Deep Zoom Image', ['dzi'], ['application/xml'], 'Viewer', 'Alternate'],
     ['tileset', '3D Tiles Tileset', ['tileset'], ['application/json'], 'Viewer', 'Alternate'],
 ]
+
+/** The formats declared with system types (Default3DUtis and the document types in generate-Info-plist.mjs) */
+export const DefaultTypeExtensions = ['glb', 'gltf', 'fbx', 'obj', 'usdz', 'blend']
+
+/** Every file extension the app declares it opens: for the document types, and the app's file picker (src/main.ts) */
+export const AllExtensions = [...DefaultTypeExtensions, ...SupportedExtensions.flatMap(e => e[2])]

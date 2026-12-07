@@ -81,6 +81,7 @@ import {mountDesign} from './designs.ts'
 import {track} from './analytics.ts'
 import {LoadReport} from './load-report.ts'
 import {cacheLibraryFor, useCachedLibraries} from './library-cache.ts'
+import {AllExtensions} from '../src-tauri/scripts/supported-extensions.mjs'
 
 // the drop screen design of this page load (A/B test). Puts its markup in #canvas-overlay, so it runs before the lookups below
 mountDesign()
@@ -670,19 +671,14 @@ async function init() {
     }
 
     const dropzone = viewer.getPlugin(DropzonePlugin)!
-    // touch screens (iOS, Android): a picker for 3D files only. The dropzone's file input takes every type, so iOS
-    // offers the Photo Library and the camera next to the files; restricting it (allowedExtensions) would also filter
-    // what is dropped, like a glTF with its .bin and textures. So this button has its own input there, one file, loaded
-    // like a file opened in the app. With a mouse, the dropzone's picker (several files at once) as before.
-    const imageExtensions = ['png', 'jpg', 'jpeg', 'webp', 'avif', 'gif', 'bmp', 'svg', 'ico', 'tga', 'tif', 'tiff',
-        'ktx', 'ktx2', 'dds', 'basis', 'hdr', 'exr', 'heic', 'heif']
-    const modelExtensions = ()=> [...new Set(viewer.assetManager.importer.importers
-        .filter(i => i.root)
-        .flatMap(i => typeof i.ext === 'function' ? i.ext() : i.ext)
-        .map(e => e.toLowerCase())
-        .filter(e => !imageExtensions.includes(e)))]
+    // touch screens (iOS, Android): a picker for 3D files only, the formats the app declares (AllExtensions, also its
+    // document types). The dropzone's file input takes every type, so iOS offers the Photo Library and the camera next
+    // to the files; restricting it (allowedExtensions) would also filter what is dropped, like a glTF with its .bin and
+    // textures. So this button has its own input there, one file, loaded like a file opened in the app. With a mouse,
+    // the dropzone's picker (several files at once) as before.
     const touchPicker = document.createElement('input')
     touchPicker.type = 'file'
+    touchPicker.accept = AllExtensions.map(e => '.' + e).join(',')
     touchPicker.onchange = ()=> {
         const file = touchPicker.files?.[0]
         touchPicker.value = '' // the same file can be picked again
@@ -692,7 +688,6 @@ async function init() {
     }
     elements['choose-file-button'].onclick = ()=> {
         if(!matchMedia('(pointer: coarse)').matches) return dropzone.promptForFile()
-        touchPicker.accept = modelExtensions().map(e => '.' + e).join(',')
         touchPicker.click()
     }
     // the dropzone handles both: a drag and drop (native 'drop' event) and the file picker of promptForFile ('change')
