@@ -1053,7 +1053,7 @@
 		</dict>
 	</array>
 	<key>LSSupportsOpeningDocumentsInPlace</key>
-	<false/>
+	<true/>
 	<key>UISupportsDocumentBrowser</key>
 	<false/>
 	<key>NSHumanReadableCopyright</key>
