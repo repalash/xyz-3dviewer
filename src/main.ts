@@ -2,6 +2,8 @@ import {
     AmbientLight,
     AssetExporterPlugin,
     Box3B,
+    MathUtils,
+    Sphere,
     CanvasSnapshotPlugin,
     ChromaticAberrationPlugin,
     ClearcoatTintPlugin,
@@ -10,7 +12,6 @@ import {
     DropzonePlugin,
     FilmicGrainPlugin,
     FragmentClippingExtensionPlugin,
-    getFittingDistance,
     getUrlQueryParam,
     GLTFAnimationPlugin,
     GLTFKHRMaterialVariantsPlugin,
@@ -717,7 +718,7 @@ async function init() {
      * draw nothing and cast no shadows). QuickLook always uses studio lights (consistent, fewer draws and shadow
      * passes); elsewhere a file with lights opens with them, and the lighting button switches.
      */
-    const defaultEnvIntensity = viewer.scene.envMapIntensity
+    const defaultEnvIntensity = viewer.scene.environmentIntensity
     const fileLights = ()=>{
         const lights: any[] = []
         viewer.scene.modelRoot.traverse((o: any)=>{ if(o.isLight && !o.isAmbientLight) lights.push(o) })
@@ -728,7 +729,7 @@ async function init() {
         const scene = mode === 'scene' && lights.length > 0
         for (const l of lights) l.visible = scene
         for (const l of studioLights) l.visible = !scene
-        viewer.scene.envMapIntensity = scene ? defaultEnvIntensity * 0.25 : defaultEnvIntensity
+        viewer.scene.environmentIntensity = scene ? defaultEnvIntensity * 0.25 : defaultEnvIntensity
         states.lighting = mode
         elements['lighting-toggle-button'].setAttribute('aria-pressed', String(scene))
         viewer.renderManager.shadowBudgetNeedsUpdate() // only visible lights count for the shadow budget
@@ -742,15 +743,19 @@ async function init() {
     const toneMappings = {NoToneMapping, LinearToneMapping, AgXToneMapping, NeutralToneMapping}
     // autoScale gives every model the same size, and the camera stays where it is: on a narrow (portrait) screen the
     // horizontal view is small, so a wide model is cut off at the sides. Move the camera back along its view until
-    // the model fits the width too (getFittingDistance fits to the width or the height, whichever needs more room);
-    // where it fits already, the framing stays as it is
+    // the model's bounding sphere fits the narrower of the two view angles: it then stays in view from any side the
+    // camera orbits to (the hand animation turns it at once; a box fit for the current view is cut off as soon as
+    // the camera turns). Where it fits already (most models on a wide screen), the framing stays as it is
     const fitCameraToModel = ()=>{
         const camera = viewer.scene.mainCamera
         const box = new Box3B().expandByObject(viewer.scene.modelRoot, false, true)
-        if(box.isEmpty() || !camera.isPerspectiveCamera) return
+        if(box.isEmpty() || !camera.isPerspectiveCamera || camera.fov === undefined) return
+        const sphere = box.getBoundingSphere(new Sphere())
+        const vFov = MathUtils.degToRad(camera.fov)
+        const hFov = 2 * Math.atan(Math.tan(vFov / 2) * camera.aspect)
         const target = camera.target
+        const fitting = sphere.radius / Math.sin(Math.min(vFov, hFov) / 2) + sphere.center.distanceTo(target)
         const distance = camera.position.distanceTo(target)
-        const fitting = getFittingDistance(camera, box) * 1.15 // a little room around it
         if(!(fitting > distance) || distance <= 0) return
         camera.position.sub(target).multiplyScalar(fitting / distance).add(target)
         camera.setDirty()
