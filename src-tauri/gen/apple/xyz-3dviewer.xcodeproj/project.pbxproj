@@ -7,11 +7,9 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		0A9871D53F0B800D93F54C9B /* dist in Resources */ = {isa = PBXBuildFile; fileRef = 916267340C075AE6C1635EA6 /* dist */; };
-		3427BFCA388C5556DE51C7C4 /* PreviewViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 382CAFF17D4AC679F54E8D1C /* PreviewViewController.swift */; };
+		2B8203BFEE860DFC45396DF6 /* PreviewViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 382CAFF17D4AC679F54E8D1C /* PreviewViewController.swift */; };
 		5A1797041A451D2D0AF3DA48 /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = DAC37F3D935B29A2385A5B41 /* LaunchScreen.storyboard */; };
 		6327FC6C429C8E894F4D365A /* CoreGraphics.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = B24232254351DF2970857141 /* CoreGraphics.framework */; };
-		6F7AC879CE637BB95A16F013 /* xyz-3dviewer_QuickLook.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 207B96E8A2037816C11DE500 /* xyz-3dviewer_QuickLook.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		84F024481E6FDFB5A54FC2DE /* Security.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 67DD4F93517DEBE445D9367C /* Security.framework */; };
 		8C26BC364D9831716058617B /* QuartzCore.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 48C3194A28FEDE6C756E1E9C /* QuartzCore.framework */; };
 		8D93E3FE3F492CD78A362C6A /* WebKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = F51049CB4AA39936EE5D3E24 /* WebKit.framework */; };
@@ -20,17 +18,19 @@
 		C3D7CC6D673C2B23F6103115 /* main.mm in Sources */ = {isa = PBXBuildFile; fileRef = D8A77C39F53D04989B8E0EEC /* main.mm */; };
 		C73EF11EAFDCA0B31C54BC47 /* assets in Resources */ = {isa = PBXBuildFile; fileRef = 262338E1A34E84F25AF414F6 /* assets */; };
 		CDB2A1AE6E02A67D92B7F38C /* libapp.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 2FE73BD9928E65FB25C82E2E /* libapp.a */; };
+		E5A860256BAF9E647120CA2F /* PreviewExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 0ACB73CA6AAF9B36372F4BB3 /* PreviewExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		ED4AD8365B4345E5377B8B10 /* Metal.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 9D6564940A112431DC366436 /* Metal.framework */; };
 		F7399874620CC2363C32D118 /* UIKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = EDFB628079863451BC9C6303 /* UIKit.framework */; };
+		FB4D7FE94BC0E7D051AE9ADA /* dist in Resources */ = {isa = PBXBuildFile; fileRef = 916267340C075AE6C1635EA6 /* dist */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
-		01823277FFD4B95436CA5F36 /* PBXContainerItemProxy */ = {
+		716A4C071B2615B0CB4A350A /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = B0648183D83E396874728002 /* Project object */;
 			proxyType = 1;
-			remoteGlobalIDString = 02AC703C645A9CD3DD01B001;
-			remoteInfo = "xyz-3dviewer_QuickLook";
+			remoteGlobalIDString = B785F1F96AC4A962D292524C;
+			remoteInfo = PreviewExtension;
 		};
 /* End PBXContainerItemProxy section */
 
@@ -41,7 +41,7 @@
 			dstPath = "";
 			dstSubfolderSpec = 13;
 			files = (
-				6F7AC879CE637BB95A16F013 /* xyz-3dviewer_QuickLook.appex in Embed Foundation Extensions */,
+				E5A860256BAF9E647120CA2F /* PreviewExtension.appex in Embed Foundation Extensions */,
 			);
 			name = "Embed Foundation Extensions";
 			runOnlyForDeploymentPostprocessing = 0;
@@ -49,7 +49,7 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
-		207B96E8A2037816C11DE500 /* xyz-3dviewer_QuickLook.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = "xyz-3dviewer_QuickLook.appex"; sourceTree = BUILT_PRODUCTS_DIR; };
+		0ACB73CA6AAF9B36372F4BB3 /* PreviewExtension.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = PreviewExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		262338E1A34E84F25AF414F6 /* assets */ = {isa = PBXFileReference; lastKnownFileType = folder; path = assets; sourceTree = SOURCE_ROOT; };
 		2FE73BD9928E65FB25C82E2E /* libapp.a */ = {isa = PBXFileReference; lastKnownFileType = archive.ar; path = libapp.a; sourceTree = "<group>"; };
 		382CAFF17D4AC679F54E8D1C /* PreviewViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreviewViewController.swift; sourceTree = "<group>"; };
@@ -185,8 +185,8 @@
 		F78D098156DFB47E38E34F9C /* Products */ = {
 			isa = PBXGroup;
 			children = (
+				0ACB73CA6AAF9B36372F4BB3 /* PreviewExtension.appex */,
 				F174253CEDB86517CE9B41F7 /* xyz-3dviewer_iOS.app */,
-				207B96E8A2037816C11DE500 /* xyz-3dviewer_QuickLook.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -194,22 +194,22 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		02AC703C645A9CD3DD01B001 /* xyz-3dviewer_QuickLook */ = {
+		B785F1F96AC4A962D292524C /* PreviewExtension */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = 51B4C299B600CBDEBD36A873 /* Build configuration list for PBXNativeTarget "xyz-3dviewer_QuickLook" */;
+			buildConfigurationList = 81C87FE54B17D2815DE9C65F /* Build configuration list for PBXNativeTarget "PreviewExtension" */;
 			buildPhases = (
-				07964FC5D1D6CDC7EAC29C23 /* Sources */,
-				44150F1FC126FCA736334F3C /* Resources */,
+				F241C8F4CE557D3E7E401F8A /* Sources */,
+				C24CAA6418D5B09C53591AB8 /* Resources */,
 			);
 			buildRules = (
 			);
 			dependencies = (
 			);
-			name = "xyz-3dviewer_QuickLook";
+			name = PreviewExtension;
 			packageProductDependencies = (
 			);
-			productName = "xyz-3dviewer_QuickLook";
-			productReference = 207B96E8A2037816C11DE500 /* xyz-3dviewer_QuickLook.appex */;
+			productName = PreviewExtension;
+			productReference = 0ACB73CA6AAF9B36372F4BB3 /* PreviewExtension.appex */;
 			productType = "com.apple.product-type.app-extension";
 		};
 		EFF9380A35F932484D5A03CF /* xyz-3dviewer_iOS */ = {
@@ -225,7 +225,7 @@
 			buildRules = (
 			);
 			dependencies = (
-				7881F7FD1A35768A3B4ABD91 /* PBXTargetDependency */,
+				F821A71A1E395D0D5967084D /* PBXTargetDependency */,
 			);
 			name = "xyz-3dviewer_iOS";
 			packageProductDependencies = (
@@ -243,7 +243,7 @@
 				BuildIndependentTargetsInParallel = YES;
 				LastUpgradeCheck = 1600;
 				TargetAttributes = {
-					02AC703C645A9CD3DD01B001 = {
+					B785F1F96AC4A962D292524C = {
 						DevelopmentTeam = VJ5A6W2PMS;
 					};
 					EFF9380A35F932484D5A03CF = {
@@ -266,20 +266,12 @@
 			projectRoot = "";
 			targets = (
 				EFF9380A35F932484D5A03CF /* xyz-3dviewer_iOS */,
-				02AC703C645A9CD3DD01B001 /* xyz-3dviewer_QuickLook */,
+				B785F1F96AC4A962D292524C /* PreviewExtension */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
-		44150F1FC126FCA736334F3C /* Resources */ = {
-			isa = PBXResourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-				0A9871D53F0B800D93F54C9B /* dist in Resources */,
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
 		B90C00E9EE195E44980AC76A /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -287,6 +279,14 @@
 				ADA5056DA515F5D9FE052687 /* Assets.xcassets in Resources */,
 				5A1797041A451D2D0AF3DA48 /* LaunchScreen.storyboard in Resources */,
 				C73EF11EAFDCA0B31C54BC47 /* assets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		C24CAA6418D5B09C53591AB8 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				FB4D7FE94BC0E7D051AE9ADA /* dist in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -317,14 +317,6 @@
 /* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
-		07964FC5D1D6CDC7EAC29C23 /* Sources */ = {
-			isa = PBXSourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-				3427BFCA388C5556DE51C7C4 /* PreviewViewController.swift in Sources */,
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
 		1753165600E7DEFA1EE82FA5 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -333,33 +325,25 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		F241C8F4CE557D3E7E401F8A /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				2B8203BFEE860DFC45396DF6 /* PreviewViewController.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
-		7881F7FD1A35768A3B4ABD91 /* PBXTargetDependency */ = {
+		F821A71A1E395D0D5967084D /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
-			target = 02AC703C645A9CD3DD01B001 /* xyz-3dviewer_QuickLook */;
-			targetProxy = 01823277FFD4B95436CA5F36 /* PBXContainerItemProxy */;
+			target = B785F1F96AC4A962D292524C /* PreviewExtension */;
+			targetProxy = 716A4C071B2615B0CB4A350A /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
-		038E14A78E56585865D98408 /* release */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				ARCHS = (
-					arm64,
-				);
-				DEVELOPMENT_TEAM = "VJ5A6W2PMS";
-				INFOPLIST_FILE = QuickLook/Info.plist;
-				PRODUCT_BUNDLE_IDENTIFIER = com.repalash.viewer3d.quicklook;
-				PRODUCT_NAME = PreviewExtension;
-				SKIP_INSTALL = YES;
-				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = "1,2";
-			};
-			name = release;
-		};
 		09820BFE00296760B643D27A /* debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -393,22 +377,6 @@
 			};
 			name = debug;
 		};
-		277284A4BE68F584F3B09E13 /* debug */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				ARCHS = (
-					arm64,
-				);
-				DEVELOPMENT_TEAM = "VJ5A6W2PMS";
-				INFOPLIST_FILE = QuickLook/Info.plist;
-				PRODUCT_BUNDLE_IDENTIFIER = com.repalash.viewer3d.quicklook;
-				PRODUCT_NAME = PreviewExtension;
-				SKIP_INSTALL = YES;
-				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = "1,2";
-			};
-			name = debug;
-		};
 		27964FCEF4C123124477CF6D /* release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -434,6 +402,21 @@
 			};
 			name = release;
 		};
+		6F1A06969AED9CACB865974B /* release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ARCHS = (
+					arm64,
+				);
+				DEVELOPMENT_TEAM = "VJ5A6W2PMS";
+				INFOPLIST_FILE = QuickLook/Info.plist;
+				PRODUCT_BUNDLE_IDENTIFIER = com.repalash.viewer3d.quicklook;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = release;
+		};
 		950E186486C3CDC65FE47FFE /* release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -441,6 +424,21 @@
 				SDKROOT = iphoneos;
 			};
 			name = release;
+		};
+		E41600CF73BEE0EA186B7454 /* debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ARCHS = (
+					arm64,
+				);
+				DEVELOPMENT_TEAM = "VJ5A6W2PMS";
+				INFOPLIST_FILE = QuickLook/Info.plist;
+				PRODUCT_BUNDLE_IDENTIFIER = com.repalash.viewer3d.quicklook;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = debug;
 		};
 /* End XCBuildConfiguration section */
 
@@ -454,11 +452,11 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = debug;
 		};
-		51B4C299B600CBDEBD36A873 /* Build configuration list for PBXNativeTarget "xyz-3dviewer_QuickLook" */ = {
+		81C87FE54B17D2815DE9C65F /* Build configuration list for PBXNativeTarget "PreviewExtension" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				277284A4BE68F584F3B09E13 /* debug */,
-				038E14A78E56585865D98408 /* release */,
+				E41600CF73BEE0EA186B7454 /* debug */,
+				6F1A06969AED9CACB865974B /* release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = debug;
