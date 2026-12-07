@@ -24,6 +24,41 @@ struct OpenedFilesState {
 
 struct OpenedFiles(Mutex<OpenedFilesState>);
 
+/// iOS: a file opened in place (Files, the open button of Quick Look) stays in its own storage, which the app may
+/// read only while it holds security-scoped access to the file. It is copied into the app's cache under that access,
+/// and the page loads the copy (one model at a time; the copies are removed when the app starts). A file iOS copied
+/// into the app already (shared from another app, in Documents/Inbox) needs no access and is used as it is.
+#[cfg(target_os = "ios")]
+fn opened_file_for_page(app: &tauri::AppHandle, url: &url::Url) -> String {
+    use objc2_foundation::{NSString, NSURL};
+    let Ok(path) = url.to_file_path() else { return url.to_string() };
+    let ns_url = NSURL::fileURLWithPath(&NSString::from_str(&path.to_string_lossy()));
+    // false: not a security-scoped URL, the app can read it already
+    if !unsafe { ns_url.startAccessingSecurityScopedResource() } {
+        return url.to_string();
+    }
+    let copied = (|| -> Result<url::Url, String> {
+        let dir = opened_copies_dir(app)?;
+        std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+        let dest = dir.join(path.file_name().ok_or("the opened file has no name")?);
+        std::fs::copy(&path, &dest).map_err(|e| e.to_string())?;
+        url::Url::from_file_path(&dest).map_err(|_| format!("not a file path: {}", dest.display()))
+    })();
+    unsafe { ns_url.stopAccessingSecurityScopedResource() };
+    match copied {
+        Ok(copy) => copy.to_string(),
+        Err(e) => {
+            eprintln!("could not copy the opened file {}: {e}", path.display());
+            url.to_string()
+        }
+    }
+}
+
+#[cfg(target_os = "ios")]
+fn opened_copies_dir(app: &tauri::AppHandle) -> Result<std::path::PathBuf, String> {
+    Ok(app.path().app_cache_dir().map_err(|e| e.to_string())?.join("opened"))
+}
+
 /// The files opened with the app so far (from the command line, the Finder, or another app), for the page to load.
 /// From now on the page gets new ones through window.onFileOpen.
 #[tauri::command]
@@ -128,6 +163,11 @@ pub fn run() {
                 app.state::<OpenedFiles>().0.lock().unwrap().pending.extend(urls);
             }
 
+            #[cfg(target_os = "ios")]
+            if let Ok(dir) = opened_copies_dir(app.handle()) {
+                let _ = std::fs::remove_dir_all(dir); // the copies of files opened last time
+            }
+
             let mut window_builder = tauri::WebviewWindowBuilder::new(app, "main", Default::default());
 
             #[cfg(desktop)]
@@ -149,6 +189,9 @@ pub fn run() {
         .run(|app, event| {
             #[cfg(any(target_os = "macos", target_os = "ios"))]
             if let tauri::RunEvent::Opened { urls } = event {
+                #[cfg(target_os = "ios")]
+                let urls: Vec<String> = urls.iter().map(|u| opened_file_for_page(app, u)).collect();
+                #[cfg(not(target_os = "ios"))]
                 let urls: Vec<String> = urls.iter().map(|u| u.to_string()).collect();
                 let state = app.state::<OpenedFiles>();
                 let mut state = state.0.lock().unwrap();

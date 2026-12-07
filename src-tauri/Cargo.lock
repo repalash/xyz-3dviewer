@@ -5098,6 +5098,7 @@ dependencies = [
 name = "xyz-3dviewer"
 version = "0.3.4"
 dependencies = [
+ "objc2-foundation 0.3.2",
  "serde",
  "serde_json",
  "tauri",

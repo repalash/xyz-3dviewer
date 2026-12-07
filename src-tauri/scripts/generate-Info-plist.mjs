@@ -387,9 +387,10 @@ const _removedFromBase = `
 
 /**
  * iOS (Info.ios.plist, merged by the Tauri CLI into the app of `tauri ios init/build`): the same document types, so
- * 3D files shared from Files, Mail, Gmail or WhatsApp open in the app. Not opened in place: iOS copies a file into
- * the app's Documents/Inbox, where the asset protocol can read it (a file opened in place needs security-scoped
- * access, which the page can't ask for). No document browser and no .icns icons.
+ * 3D files shared from Files, Mail, Gmail or WhatsApp open in the app. Opened in place too: then Files' Quick Look
+ * has an "Open in 3D Viewer" button and "Open With" lists the app (they only offer apps that open in place). The app
+ * copies such a file under security-scoped access before the page loads it (opened_file_for_page in src/lib.rs); a
+ * shared file is copied into the app's Documents/Inbox by iOS. No document browser and no .icns icons.
  */
 const removeMacIcons = (types) => types
     .replace(/\s*<key>CFBundleTypeIconFile<\/key>\s*<string>[^<]*<\/string>/g, '')
@@ -412,7 +413,7 @@ ${SupportedExtensions.map(i=>template2(...i.slice(0, 6), true)).join('\n')}
         </array>
 
         <key>LSSupportsOpeningDocumentsInPlace</key>
-        <false/>
+        <true/>
 
         <!-- The iOS build merges the macOS Info.plist too (tauri-cli 2.13: generated plist, Info.plist, Info.ios.plist,
              then bundle.fileAssociations, the last one winning), so keys of the Mac app that the iOS app must not
