@@ -414,6 +414,13 @@ ${SupportedExtensions.map(i=>template2(...i.slice(0, 6), true)).join('\n')}
         <key>LSSupportsOpeningDocumentsInPlace</key>
         <false/>
 
+        <!-- The iOS build merges the macOS Info.plist too (tauri-cli 2.13: generated plist, Info.plist, Info.ios.plist,
+             then bundle.fileAssociations, the last one winning), so keys of the Mac app that the iOS app must not
+             have are set here. The Mac app's placeholder file association is emptied in tauri.ios.conf.json, or it
+             would replace these document types. -->
+        <key>UISupportsDocumentBrowser</key>
+        <false/>
+
         <!-- The scene life cycle, required for apps built with the iOS 27 SDK (they fail to launch without it).
              tao (0.38+) switches to it when this key is present, and installs its own scene delegate, so no
              configurations are listed here. Files opened from other apps then arrive through scene:openURLContexts:. -->
