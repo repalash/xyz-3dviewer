@@ -79,7 +79,7 @@ targets:
       groups: [app]
     dependencies:
       # the Quick Look preview extension, embedded in the app's PlugIns
-      - target: xyz-3dviewer_QuickLook
+      - target: PreviewExtension
       - framework: libapp.a
         embed: false
       - sdk: CoreGraphics.framework
@@ -99,7 +99,8 @@ targets:
           - $(SRCROOT)/Externals/arm64/${CONFIGURATION}/libapp.a
   # The Quick Look preview of 3D files (QuickLook/PreviewViewController.swift): the app's web page (dist/, built by
   # tauri ios build before Xcode runs) in a WKWebView. Info.plist is written by src-tauri/scripts/generate-Info-plist.mjs.
-  xyz-3dviewer_QuickLook:
+  # named PreviewExtension (as on macOS), not QuickLook: its module would hide the system QuickLook framework
+  PreviewExtension:
     type: app-extension
     platform: iOS
     sources:
@@ -111,8 +112,6 @@ targets:
         type: folder
     settings:
       base:
-        # not QuickLook: the module would hide the system QuickLook framework (QLPreviewingController)
-        PRODUCT_NAME: PreviewExtension
         PRODUCT_BUNDLE_IDENTIFIER: com.repalash.viewer3d.quicklook
         INFOPLIST_FILE: QuickLook/Info.plist
         DEVELOPMENT_TEAM: VJ5A6W2PMS
