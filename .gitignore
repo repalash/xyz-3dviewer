@@ -24,6 +24,8 @@ dist-ssr
 *.sw?
 
 .env
+# App Store Connect API keys (AuthKey_<KEY ID>.p8), next to .env: never committed
+*.p8
 
 dist-tauri
 
