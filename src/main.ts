@@ -1,6 +1,7 @@
 import {
     AmbientLight,
     AssetExporterPlugin,
+    Box3B,
     CanvasSnapshotPlugin,
     ChromaticAberrationPlugin,
     ClearcoatTintPlugin,
@@ -9,6 +10,7 @@ import {
     DropzonePlugin,
     FilmicGrainPlugin,
     FragmentClippingExtensionPlugin,
+    getFittingDistance,
     getUrlQueryParam,
     GLTFAnimationPlugin,
     GLTFKHRMaterialVariantsPlugin,
@@ -145,6 +147,7 @@ Object.entries(tooltips).forEach(([key, value])=>{
     tippy(elements[key as keyof typeof elements], {
         content: value,
         placement: 'bottom',
+        touch: false, // on a touch screen a tap would show the tooltip and leave it there
     })
 })
 
@@ -667,7 +670,31 @@ async function init() {
     }
 
     const dropzone = viewer.getPlugin(DropzonePlugin)!
-    elements['choose-file-button'].onclick = ()=> dropzone.promptForFile()
+    // touch screens (iOS, Android): a picker for 3D files only. The dropzone's file input takes every type, so iOS
+    // offers the Photo Library and the camera next to the files; restricting it (allowedExtensions) would also filter
+    // what is dropped, like a glTF with its .bin and textures. So this button has its own input there, one file, loaded
+    // like a file opened in the app. With a mouse, the dropzone's picker (several files at once) as before.
+    const imageExtensions = ['png', 'jpg', 'jpeg', 'webp', 'avif', 'gif', 'bmp', 'svg', 'ico', 'tga', 'tif', 'tiff',
+        'ktx', 'ktx2', 'dds', 'basis', 'hdr', 'exr', 'heic', 'heif']
+    const modelExtensions = ()=> [...new Set(viewer.assetManager.importer.importers
+        .filter(i => i.root)
+        .flatMap(i => typeof i.ext === 'function' ? i.ext() : i.ext)
+        .map(e => e.toLowerCase())
+        .filter(e => !imageExtensions.includes(e)))]
+    const touchPicker = document.createElement('input')
+    touchPicker.type = 'file'
+    touchPicker.onchange = ()=> {
+        const file = touchPicker.files?.[0]
+        touchPicker.value = '' // the same file can be picked again
+        if(!file) return
+        track('model_open', 'file')
+        loadModel({path: file.name, file})
+    }
+    elements['choose-file-button'].onclick = ()=> {
+        if(!matchMedia('(pointer: coarse)').matches) return dropzone.promptForFile()
+        touchPicker.accept = modelExtensions().map(e => '.' + e).join(',')
+        touchPicker.click()
+    }
     // the dropzone handles both: a drag and drop (native 'drop' event) and the file picker of promptForFile ('change')
     dropzone.addEventListener('drop', (e)=> {
         loadReport.end() // begun by the importer's 'importFiles' event
@@ -737,7 +764,24 @@ async function init() {
     const tonemap = viewer.getPlugin(TonemapPlugin)
     const defaultTonemap = tonemap ? {toneMapping: tonemap.toneMapping, exposure: tonemap.exposure} : undefined
     const toneMappings = {NoToneMapping, LinearToneMapping, AgXToneMapping, NeutralToneMapping}
+    // autoScale gives every model the same size, and the camera stays where it is: on a narrow (portrait) screen the
+    // horizontal view is small, so a wide model is cut off at the sides. Move the camera back along its view until
+    // the model fits the width too (getFittingDistance fits to the width or the height, whichever needs more room);
+    // where it fits already, the framing stays as it is
+    const fitCameraToModel = ()=>{
+        const camera = viewer.scene.mainCamera
+        const box = new Box3B().expandByObject(viewer.scene.modelRoot, false, true)
+        if(box.isEmpty() || !camera.isPerspectiveCamera) return
+        const target = camera.target
+        const distance = camera.position.distanceTo(target)
+        const fitting = getFittingDistance(camera, box) * 1.15 // a little room around it
+        if(!(fitting > distance) || distance <= 0) return
+        camera.position.sub(target).multiplyScalar(fitting / distance).add(target)
+        camera.setDirty()
+    }
+
     viewer.scene.addEventListener('addSceneObject', ()=> {
+        fitCameraToModel()
         const view = takeBlendViewSettings()
         if(tonemap && defaultTonemap){
             tonemap.toneMapping = view ? toneMappings[view.toneMapping] ?? defaultTonemap.toneMapping : defaultTonemap.toneMapping
