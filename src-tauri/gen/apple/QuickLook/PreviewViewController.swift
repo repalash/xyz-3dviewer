@@ -98,13 +98,23 @@ final class PreviewViewController: UIViewController, QLPreviewingController, WKS
         return webkit.messageHandlers.quicklook.postMessage({ action: "finishedLoading" });
       },
       async getPreviewedFile() {
-        const response = await fetch("\(SchemeHandler.scheme)://file/previewed");
+        const response = await fetch("\(SchemeHandler.previewedFilePath)");
         if (!response.ok) throw new Error("could not read the previewed file (" + response.status + ")");
         const path = decodeURIComponent(response.headers.get("X-File-Path") || "");
         const name = path.split("/").pop() || "model";
         return { file: new File([await response.blob()], name), path };
       },
     };
+    // the page's errors and warnings go to the system log (Console.app, xcrun simctl spawn booted log stream)
+    for (const level of ["error", "warn"]) {
+      const original = console[level].bind(console);
+      console[level] = (...args) => {
+        original(...args);
+        try {
+          webkit.messageHandlers.quicklook.postMessage({ action: "error", message: level + ": " + args.map(String).join(" ") });
+        } catch {}
+      };
+    }
     window.addEventListener("error", (event) => {
       webkit.messageHandlers.quicklook.postMessage({ action: "error", message: String(event.message) });
     });
@@ -114,9 +124,11 @@ final class PreviewViewController: UIViewController, QLPreviewingController, WKS
     """
 }
 
-/// ql3d://app/<path>: the page's files, from dist/ in this extension's bundle; ql3d://file/previewed: the previewed file
+/// ql3d://app/<path>: the page's files, from dist/ in this extension's bundle, and the previewed file at
+/// previewedFilePath: on the page's own origin (another host would be another origin, and its fetch blocked)
 private final class SchemeHandler: NSObject, WKURLSchemeHandler {
     static let scheme = "ql3d"
+    static let previewedFilePath = "/.quicklook/previewed-file"
     var previewedFile: URL?
     private let pageRoot = Bundle.main.resourceURL!.appendingPathComponent("dist", isDirectory: true)
         .standardizedFileURL
@@ -125,7 +137,7 @@ private final class SchemeHandler: NSObject, WKURLSchemeHandler {
         guard let url = task.request.url else { return }
         var headers: [String: String] = [:]
         let file: URL?
-        if url.host == "file" {
+        if url.path == Self.previewedFilePath {
             file = previewedFile
             if let path = previewedFile?.path {
                 headers["X-File-Path"] = path.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed)
