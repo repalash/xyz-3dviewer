@@ -112,8 +112,11 @@ targets:
         type: folder
     settings:
       base:
+        # XcodeGen 2.49 sets no product name by default (the product would be ".appex")
+        PRODUCT_NAME: $(TARGET_NAME)
         PRODUCT_BUNDLE_IDENTIFIER: com.repalash.viewer3d.quicklook
         INFOPLIST_FILE: QuickLook/Info.plist
+        LD_RUNPATH_SEARCH_PATHS: $(inherited) @executable_path/Frameworks @executable_path/../../Frameworks
         DEVELOPMENT_TEAM: VJ5A6W2PMS
         SWIFT_VERSION: "5.0"
         ARCHS: [arm64]
