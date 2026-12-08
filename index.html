@@ -207,17 +207,27 @@
             <div id="share-popup-title" class="popup-title">Share this model</div>
             <!-- Step 1: Encryption options -->
             <div id="share-step-1" style="display: block;" class="w-full">
-                <!-- shown where the browser can share files (src/main.ts, prepareShareFile) -->
-                <div id="share-file-section" class="share-file-section" style="display: none;">
-                    <p class="popup-text">Send the file itself, to Messages, Mail, AirDrop or any app.</p>
-                    <button type="button" class="btn btn-secondary share-file-button" id="share-file-button" disabled>Preparing the file…</button>
-                    <div class="share-or"><span>or</span></div>
+                <!-- what to share: the model's own file, or the scene converted to one GLB (src/main.ts, share) -->
+                <div class="share-kinds" role="radiogroup" aria-label="What to share">
+                    <label class="share-kind">
+                        <input type="radio" name="share-kind" value="original" id="share-kind-original"/>
+                        <span><b>Original file</b><small id="share-original-name">The file you opened</small></span>
+                    </label>
+                    <label class="share-kind">
+                        <input type="radio" name="share-kind" value="glb" id="share-kind-glb"/>
+                        <span><b>Converted to GLB</b><small>One file that opens in most 3D apps, and can have a password</small></span>
+                    </label>
                 </div>
-                <p class="popup-text">Makes a link that opens this model on 3dviewer.dev. The model is uploaded and deleted after 2 weeks.</p>
+                <div class="btn-row share-file-actions">
+                    <button type="button" class="btn btn-secondary" id="share-file-button" style="display: none;">Share…</button>
+                    <button type="button" class="btn btn-secondary" id="share-download-button">Download</button>
+                </div>
+                <div class="share-or"><span>or make a link</span></div>
+                <p class="popup-text">Opens the model on 3dviewer.dev. It is uploaded and deleted after 2 weeks.</p>
                 <form class="share-form" onsubmit="return false">
-                    <label class="checkbox-row">
+                    <label class="checkbox-row" id="share-encrypt-row">
                         <input type="checkbox" id="share-encrypt-checkbox"/>
-                        <span>Protect with a password</span>
+                        <span>Protect with a password <small class="share-encrypt-note">(converted GLB only)</small></span>
                     </label>
                     <div class="popup-input">
                         <input type="password" id="share-password-input" style="display: none;" placeholder="Password" autocomplete="new-password"/>

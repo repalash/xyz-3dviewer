@@ -129,8 +129,11 @@ const elements = {
     ['share-password-input']: gid('share-password-input')! as HTMLInputElement,
     ['share-generate-button']: gid('share-generate-button')!,
     ['share-new-link-button']: gid('share-new-link-button')!,
-    ['share-file-section']: gid('share-file-section')!,
+    ['share-kind-original']: gid('share-kind-original')! as HTMLInputElement,
+    ['share-kind-glb']: gid('share-kind-glb')! as HTMLInputElement,
+    ['share-original-name']: gid('share-original-name')!,
     ['share-file-button']: gid('share-file-button')! as HTMLButtonElement,
+    ['share-download-button']: gid('share-download-button')! as HTMLButtonElement,
     ['share-link-native-button']: gid('share-link-native-button')!,
     ['share-step-1']: gid('share-step-1')!,
     ['share-step-2']: gid('share-step-2')!,
@@ -630,31 +633,60 @@ async function init() {
         states.postProcessing = false
     }
 
-    // Share file: the system share sheet with the model's own file when that file is the whole model (exact, and any
-    // app opens it), else the scene exported as one GLB: formats that point to other files (a .gltf with its .bin and
-    // textures, an .obj with its .mtl) and models dropped as several files. Safari only opens the share sheet right
-    // after a tap, so the file is prepared when the popup opens, before the tap.
+    // Share: the model's own file ("original", when that file is the whole model: glb, blend, usdz, stl...) or the
+    // scene converted to one GLB. Formats that point to other files (a .gltf with its .bin and textures, an .obj with
+    // its .mtl) and models dropped as several files can only be shared converted. Either can go to the system share
+    // sheet (where the browser can share files; on iPhone and iPad it also has Save to Files), be downloaded, or be
+    // uploaded as a link. A password is only possible for the converted GLB: threepipe encrypts the GLB it exports.
+    // Safari only opens the share sheet right after a tap, so the chosen file is prepared before the tap.
+    type ShareKind = 'original'|'glb'
     const selfContained = ['glb', 'blend', 'usdz', 'stl', 'ply', '3mf', '3dm', 'fbx', 'splat', 'drc', 'pcd', 'xyz', 'vox',
         'amf', 'gcode', 'vtk', 'b3dm', 'i3dm', 'pnts', 'cmpt']
     const canShareFiles = typeof navigator.canShare === 'function' &&
         navigator.canShare({files: [new File([''], 'model.glb', {type: 'model/gltf-binary'})]})
-    let sharedFile: Promise<File|null> = Promise.resolve(null)
-    const prepareShareFile = async (): Promise<File|null> => {
+    // iPhone and iPad: the share sheet has Save to Files, so no separate download
+    const shareSheetSaves = canShareFiles && (/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1))
+    let shareKind: ShareKind = 'glb'
+    let prepared = new Map<ShareKind, Promise<File|null>>()
+    const originalIsWhole = ()=> !!modelSource && !modelSource.several &&
+        selfContained.includes(modelSource.name.split('.').pop()?.toLowerCase() ?? '')
+    const readOriginal = async (): Promise<File|null> => {
         const source = modelSource
-        const whole = !!source && !source.several && selfContained.includes(source.name.split('.').pop()?.toLowerCase() ?? '')
-        if(whole && source.file) return source.file
-        if(whole && source.url) {
-            try {
-                const res = await fetch(source.url) // loaded a moment ago: from the browser cache
-                if(res.ok) return new File([await res.blob()], source.name)
-            } catch (e) { console.warn('Share: could not read the original file, exporting instead', e) }
+        if(source?.file) return source.file
+        if(source?.url) {
+            const res = await fetch(source.url) // loaded a moment ago: from the browser cache
+            if(res.ok) return new File([await res.blob()], source.name)
         }
+        return null
+    }
+    const convertToGlb = async (): Promise<File|null> => {
         const blob = await viewer.exportScene({format: 'glb'})
         if(!blob) return null
-        return new File([blob], (source?.name ?? 'model').replace(/\.[^.]+$/, '') + '.glb', {type: 'model/gltf-binary'})
+        return new File([blob], (modelSource?.name ?? 'model').replace(/\.[^.]+$/, '') + '.glb', {type: 'model/gltf-binary'})
+    }
+    const prepare = (kind: ShareKind)=> {
+        if(!prepared.has(kind)) prepared.set(kind, (kind === 'original' ? readOriginal() : convertToGlb())
+            .catch(e => { console.error('Share: could not prepare the ' + kind + ' file', e); return null }))
+        return prepared.get(kind)!
+    }
+    const setShareKind = async (kind: ShareKind)=> {
+        shareKind = kind
+        elements['share-kind-original'].checked = kind === 'original'
+        elements['share-kind-glb'].checked = kind === 'glb'
+        const encrypt = elements['share-encrypt-checkbox']
+        encrypt.disabled = kind !== 'glb'
+        if(encrypt.disabled){
+            encrypt.checked = false
+            elements['share-password-input'].style.display = 'none'
+        }
+        const buttons = [elements['share-file-button'], elements['share-download-button']]
+        for (const b of buttons) b.disabled = true
+        const file = await prepare(kind)
+        if(shareKind !== kind) return
+        for (const b of buttons) b.disabled = !file
     }
     const shareFile = async ()=>{
-        const file = await sharedFile
+        const file = await prepare(shareKind)
         if(!file) return
         try {
             await navigator.share({files: [file], title: file.name})
@@ -662,6 +694,17 @@ async function init() {
         } catch (e) {
             if((e as Error)?.name !== 'AbortError') console.error('Share file failed:', e)
         }
+    }
+    const downloadFile = async ()=>{
+        const file = await prepare(shareKind)
+        if(!file) return
+        const a = document.createElement('a')
+        a.href = URL.createObjectURL(file)
+        a.download = file.name
+        document.body.appendChild(a)
+        a.click()
+        a.remove()
+        setTimeout(() => URL.revokeObjectURL(a.href), 60000)
     }
     const shareLinkNative = async ()=>{
         const url = elements['share-popup-input'].value
@@ -674,35 +717,42 @@ async function init() {
     }
 
     const handleShare = async ()=>{
-        elements['share-file-section'].style.display = canShareFiles ? 'block' : 'none'
+        prepared = new Map() // the model may have changed since the popup was last open
+        const whole = originalIsWhole()
+        elements['share-kind-original'].disabled = !whole
+        elements['share-original-name'].textContent = whole ? modelSource!.name
+            : modelSource?.several ? 'Several files: share it converted' : 'Points to other files: share it converted'
+        elements['share-file-button'].style.display = canShareFiles ? 'inline-flex' : 'none'
+        elements['share-download-button'].style.display = shareSheetSaves ? 'none' : 'inline-flex'
         elements['share-link-native-button'].style.display = typeof navigator.share === 'function' ? 'inline-flex' : 'none'
-        if(canShareFiles){
-            const button = elements['share-file-button']
-            button.disabled = true
-            button.textContent = 'Preparing the file…'
-            sharedFile = prepareShareFile().catch(e => { console.error('Share: could not prepare the file', e); return null })
-            sharedFile.then(file => {
-                button.disabled = !file
-                button.textContent = file ? 'Share file…' : 'The file could not be prepared'
-            })
-        }
         // Reset to step 1 and show modal
         elements['share-step-1'].style.display = 'block'
         elements['share-step-2'].style.display = 'none'
         elements['share-encrypt-checkbox'].checked = false
         elements['share-password-input'].style.display = 'none'
         elements['share-password-input'].value = ''
+        void setShareKind(whole ? 'original' : 'glb')
         await showModal('share-popup')
+    }
+
+    // the original file as it is: uploaded under its own name, so the viewer knows its format from the link
+    const uploadOriginal = async (): Promise<string> => {
+        const file = await prepare('original')
+        if(!file) throw new Error('the original file could not be read')
+        const res = await fetch(new URL(sharePlugin.serverUrl).origin + '/' + encodeURIComponent(file.name), {method: 'PUT', body: file})
+        if(res.status !== 200) throw new Error('upload failed: ' + res.status)
+        const url = (await res.text()).trim()
+        new URL(url) // throws when the service did not return a link
+        return url + sharePlugin.rawSuffix
     }
 
     const generateShareLink = async ()=>{
         try {
-            const useEncryption = elements['share-encrypt-checkbox'].checked
+            const useEncryption = shareKind === 'glb' && elements['share-encrypt-checkbox'].checked
             const password = elements['share-password-input'].value
 
             if(useEncryption && !password){
                 elements['share-password-input'].focus()
-                // Could show error message here
                 return
             }
 
@@ -711,15 +761,11 @@ async function init() {
             elements['share-step-2'].style.display = 'block'
             elements['share-popup-input'].value = 'Generating link...'
 
-            if(useEncryption){
-                assetExporterPlugin.exportOptions.encrypt = true
-                assetExporterPlugin.exportOptions.encryptKey = password
-            } else {
-                assetExporterPlugin.exportOptions.encrypt = false
-                assetExporterPlugin.exportOptions.encryptKey = ''
-            }
+            assetExporterPlugin.exportOptions.encrypt = useEncryption
+            assetExporterPlugin.exportOptions.encryptKey = useEncryption ? password : ''
 
-            const link = `${sharePlugin.pageUrl}?${sharePlugin.queryParam}=${await sharePlugin.getLink()}`
+            const fileUrl = shareKind === 'original' ? await uploadOriginal() : await sharePlugin.getLink()
+            const link = `${sharePlugin.pageUrl}?${sharePlugin.queryParam}=${fileUrl}`
 
             elements['share-popup-input'].value = link
             track('share')
@@ -750,6 +796,9 @@ async function init() {
     elements['share-generate-button'].onclick = generateShareLink
     elements['share-new-link-button'].onclick = handleShare
     elements['share-file-button'].onclick = shareFile
+    elements['share-download-button'].onclick = downloadFile
+    elements['share-kind-original'].onchange = ()=> setShareKind('original')
+    elements['share-kind-glb'].onchange = ()=> setShareKind('glb')
     elements['share-link-native-button'].onclick = shareLinkNative
     elements['enter-url-load-button'].onclick = ()=>loadEnteredUrl()
     elements['enter-url-input'].onkeydown = (ev)=>{

@@ -476,7 +476,17 @@ img {
 .quicklook .lr-actions, .quicklook .lr-close, .quicklook .lr-details { display: none; }
 .blend-preview-loading { opacity: 0.85; }
 
-/* share: the file itself (system share sheet), then the link */
-.share-file-button { width: 100%; justify-content: center; margin-top: 4px; }
+/* share: the original file or the converted GLB, shared, downloaded, or as a link */
+.share-kinds { display: grid; gap: 8px; margin-bottom: 12px; }
+.share-kind { display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; cursor: pointer; }
+.share-kind:has(input:checked) { border-color: var(--ink); }
+.share-kind:has(input:disabled) { opacity: .5; cursor: default; }
+.share-kind input { margin-top: 3px; accent-color: var(--ink); }
+.share-kind span { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.share-kind small { color: var(--ink-3); font-size: 12px; overflow-wrap: anywhere; }
+.share-file-actions { margin-bottom: 4px; }
 .share-or { display: flex; align-items: center; gap: 10px; margin: 16px 0 6px; color: var(--ink-3); font-size: 12px; }
 .share-or::before, .share-or::after { content: ''; flex: 1; height: 1px; background: var(--line); }
+#share-encrypt-row:has(input:disabled) { opacity: .5; }
+.share-encrypt-note { display: none; color: var(--ink-3); font-size: 12px; }
+#share-encrypt-row:has(input:disabled) .share-encrypt-note { display: inline; }
