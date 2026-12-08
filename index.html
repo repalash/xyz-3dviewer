@@ -398,5 +398,64 @@
         </div>
     </div>
 </template>
+<!--
+  iOS: the iOS app's start screen, in Apple's style (src/ios-layout.ts, src/ios.css). Large title, a hero card with
+  the two ways to open a file, sample cards ([data-ios-featured]) and an All Formats page with every sample chip.
+-->
+<template id="design-ios">
+    <div class="ios-start">
+        <div class="ios-navbar">
+            <button type="button" class="ios-glass ios-round" id="ios-more-button" aria-label="More" aria-haspopup="menu">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><g fill="currentColor"><circle cx="5.5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="18.5" cy="12" r="1.9"/></g></svg>
+            </button>
+        </div>
+        <h1 class="ios-large-title">3D Viewer</h1>
+        <section class="ios-hero">
+            <div class="ios-hero-art" aria-hidden="true">
+                <span class="ios-blob" style="width:120px;height:120px;left:-20px;top:-30px"></span>
+                <span class="ios-blob" style="width:90px;height:90px;right:30px;bottom:-30px"></span>
+                <img src="ios/car.webp" alt="" style="width:128px;left:6%;top:40px;transform:rotate(-8deg)">
+                <img src="ios/helmet.webp" alt="" style="width:120px;left:36%;top:14px;transform:rotate(4deg)">
+                <img src="ios/elf.webp" alt="" style="width:132px;right:2%;top:24px;transform:rotate(6deg)">
+            </div>
+            <div class="ios-hero-body">
+                <h2>Open any 3D file</h2>
+                <p>glTF, Blender, USDZ, STL and 24 more formats.</p>
+                <div class="ios-btn-row">
+                    <button type="button" class="ios-btn ios-btn-fill" id="choose-file-button">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 7.5A2.5 2.5 0 0 1 5.5 5h3.6l2 2H18.5A2.5 2.5 0 0 1 21 9.5v8A2.5 2.5 0 0 1 18.5 20h-13A2.5 2.5 0 0 1 3 17.5z"/></svg>Open File
+                    </button>
+                    <button type="button" class="ios-btn ios-btn-gray" id="enter-url-button">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l2.8-2.8a4.5 4.5 0 0 0-6.4-6.4l-1.2 1.2"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-2.8 2.8a4.5 4.5 0 0 0 6.4 6.4l1.2-1.2"/></g></svg>Open Link
+                    </button>
+                </div>
+            </div>
+        </section>
+        <div class="ios-section-head">
+            <h2>Try a Sample</h2>
+            <button type="button" class="ios-text-button" id="ios-see-all">See All</button>
+        </div>
+        <div class="ios-carousel" data-ios-featured></div>
+        <div class="ios-privacy">
+            <span class="ios-tile" style="background:#34c759"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="currentColor"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" fill="none" stroke="currentColor" stroke-width="2"/></svg></span>
+            <span class="ios-privacy-text">Private by design<small>Files open on this iPhone and never leave it.</small></span>
+        </div>
+        <!-- the website's download buttons, which every design has; not shown in the app -->
+        <div hidden><button type="button" id="download-button-mac"></button><button type="button" id="download-button-win"></button></div>
+    </div>
+    <!-- See All: every sample, as a pushed page -->
+    <div class="ios-page" id="ios-all-formats" aria-hidden="true">
+        <div class="ios-page-bar">
+            <button type="button" class="ios-glass ios-round" id="ios-all-back" aria-label="Back">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <span class="ios-page-title">All Formats</span>
+        </div>
+        <div class="ios-page-body">
+            <div class="ios-list ios-format-list" data-sample-chips="ios-format-row"></div>
+            <p class="ios-footnote">Each opens an example file from the web.</p>
+        </div>
+    </div>
+</template>
 </body>
 </html>

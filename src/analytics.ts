@@ -7,7 +7,8 @@
  */
 
 export const designs = ['a', 'b', 'c'] as const
-export type Design = typeof designs[number]
+/** 'ios': the iOS app's native layout (src/ios-layout.ts); not part of the test */
+export type Design = typeof designs[number] | 'ios'
 export type TrackEvent = 'view' | 'model_open' | 'download' | 'share' | 'leave'
 export type OpenSource = 'drop' | 'file' | 'sample' | 'url' | 'link'
 
@@ -18,10 +19,14 @@ let activeMs = 0
 let visibleSince = document.visibilityState === 'visible' ? performance.now() : -1
 const sentOnce = new Set<TrackEvent>()
 
-/** Picks this page load's design: 'a' in the app and QuickLook; on the website `?design=b` forces one, otherwise random. */
-export function pickDesign(): Design {
+/**
+ * Picks this page load's design: 'ios' in the iOS app, 'a' in the Mac app and QuickLook; on the website `?design=b`
+ * forces one (`?design=ios` too, to try the iOS layout in a browser), otherwise random among the tested ones.
+ */
+export function pickDesign(iosApp = false): Design {
     const forced = new URLSearchParams(location.search).get('design') as Design | null
-    design = !isWeb ? 'a' : forced && designs.includes(forced) ? forced : designs[Math.floor(Math.random() * designs.length)]
+    design = iosApp ? 'ios' : !isWeb ? 'a' : forced === 'ios' || (forced && (designs as readonly string[]).includes(forced)) ? forced
+        : designs[Math.floor(Math.random() * designs.length)]
     return design
 }
 

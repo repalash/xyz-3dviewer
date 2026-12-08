@@ -1,0 +1,279 @@
+/*
+ * The iOS app's layout (src/ios-layout.ts, <template id="design-ios">): Apple's system font, colors and controls.
+ * Sizes are Apple's own, measured from SwiftUI's components on iOS 27 (tmp/3dviewer-ios-native-mock/apple-reference):
+ * inset grouped lists with 16 pt margins, 26 pt corners and 52 pt rows; large buttons 50 pt capsules with a 17 pt
+ * regular label; secondary buttons gray with a blue label; switches 63 x 28 pt; segmented controls 32 pt.
+ * Liquid Glass is drawn by the system for native views only; here it is a blur with a light edge.
+ * Every rule is scoped to html.ios, so the website and the Mac app are unchanged.
+ */
+
+html.ios {
+  --ios-blue: #007aff;
+  --ios-bg: #f2f2f7;            /* systemGroupedBackground */
+  --ios-cell: #ffffff;          /* secondarySystemGroupedBackground */
+  --ios-label: #000000;
+  --ios-secondary: rgba(60, 60, 67, .6);
+  --ios-separator: rgba(60, 60, 67, .29);
+  --ios-fill: rgba(120, 120, 128, .16);   /* gray button and track fill */
+  --ios-glass: rgba(255, 255, 255, .72);
+  --ios-glass-edge: 0 0 0 .5px rgba(0, 0, 0, .06), 0 4px 16px rgba(0, 0, 0, .08), inset 0 1px 0 rgba(255, 255, 255, .9);
+  --ios-sheet: rgba(242, 242, 247, .96);
+  --ios-tint-0: #ffe1e7; --ios-tint-1: #e2f6e9; --ios-tint-2: #dcecff; --ios-tint-3: #fff3cc; --ios-tint-4: #ece4ff; --ios-tint-5: #ffe8d6;
+  --ios-hero: linear-gradient(135deg, #ffd6e4 0%, #ffeec9 48%, #cfe6ff 100%);
+  --bg: var(--ios-bg);
+}
+html.ios.dark {
+  --ios-blue: #0a84ff;
+  --ios-bg: #000000;
+  --ios-cell: #1c1c1e;
+  --ios-label: #ffffff;
+  --ios-secondary: rgba(235, 235, 245, .6);
+  --ios-separator: rgba(84, 84, 88, .6);
+  --ios-fill: rgba(120, 120, 128, .32);
+  --ios-glass: rgba(60, 60, 67, .55);
+  --ios-glass-edge: 0 0 0 .5px rgba(255, 255, 255, .12), 0 4px 16px rgba(0, 0, 0, .4), inset 0 1px 0 rgba(255, 255, 255, .12);
+  --ios-sheet: rgba(28, 28, 30, .96);
+  --ios-tint-0: #4a2630; --ios-tint-1: #1f3b2b; --ios-tint-2: #1d3350; --ios-tint-3: #4a3f1c; --ios-tint-4: #352a52; --ios-tint-5: #4a3020;
+  --ios-hero: linear-gradient(135deg, #5a2a3d 0%, #5b4a24 48%, #213e63 100%);
+}
+html.ios body {
+  font-family: -apple-system, system-ui, sans-serif;
+  font-size: 17px;
+  letter-spacing: -.41px;
+  color: var(--ios-label);
+  background: var(--ios-bg);
+}
+html.ios svg { display: block; }
+
+/* glass: round buttons, the title, the toolbar */
+html.ios .ios-glass {
+  background: var(--ios-glass);
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
+  backdrop-filter: blur(18px) saturate(180%);
+  box-shadow: var(--ios-glass-edge);
+  color: var(--ios-label);
+}
+html.ios .ios-round {
+  width: 44px; height: 44px; padding: 0;
+  border-radius: 22px;
+  display: grid; place-items: center;
+}
+html.ios .ios-round svg { width: 21px; height: 21px; }
+
+/* ---------- start screen ---------- */
+
+html[data-design="ios"] #canvas-overlay { background: var(--ios-bg); }
+html.ios .top-bar { display: none; }
+.ios-start { position: relative; padding: 0 16px 40px; max-width: 560px; margin: 0 auto; }
+.ios-navbar { height: 52px; display: flex; align-items: center; justify-content: flex-end; }
+.ios-large-title { font: 700 34px/41px -apple-system, system-ui, sans-serif; letter-spacing: .37px; padding: 2px 4px 10px; }
+
+.ios-hero { border-radius: 28px; overflow: hidden; background: var(--ios-cell); margin-bottom: 22px; }
+.ios-hero-art { height: 176px; position: relative; overflow: hidden; background: var(--ios-hero); }
+.ios-hero-art img { position: absolute; filter: drop-shadow(0 10px 14px rgba(0, 0, 0, .18)); }
+.ios-blob { position: absolute; border-radius: 50%; background: #fff; opacity: .55; filter: blur(2px); }
+html.dark .ios-blob { opacity: .07; }
+.ios-hero-body { padding: 16px 18px 18px; }
+.ios-hero-body h2 { font: 700 22px/28px -apple-system, system-ui, sans-serif; letter-spacing: .35px; }
+.ios-hero-body p { font-size: 15px; line-height: 20px; letter-spacing: -.24px; color: var(--ios-secondary); margin: 2px 0 14px; }
+.ios-btn-row { display: flex; gap: 10px; }
+html.ios .ios-btn {
+  flex: 1; height: 50px; border-radius: 25px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  font-size: 17px; font-weight: 400; letter-spacing: -.43px;
+}
+html.ios .ios-btn svg { width: 19px; height: 19px; }
+html.ios .ios-btn-fill { background: var(--ios-blue); color: #fff; }
+html.ios .ios-btn-gray { background: var(--ios-fill); color: var(--ios-blue); }
+html.ios .ios-btn:active, html.ios .ios-card:active { opacity: .7; }
+
+.ios-section-head { display: flex; align-items: baseline; justify-content: space-between; padding: 0 4px 10px; }
+.ios-section-head h2 { font: 700 22px/28px -apple-system, system-ui, sans-serif; letter-spacing: .35px; }
+html.ios .ios-text-button { color: var(--ios-blue); font-size: 17px; }
+
+.ios-carousel {
+  display: flex; gap: 12px;
+  margin: 0 -16px; padding: 0 16px 18px;
+  overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: 0 16px;
+  scrollbar-width: none;
+}
+.ios-carousel::-webkit-scrollbar { display: none; }
+.ios-card { flex: none; width: 138px; text-align: left; scroll-snap-align: start; }
+.ios-card-art { height: 156px; border-radius: 24px; display: grid; place-items: center; position: relative; }
+.ios-card-art img { width: 118px; height: 118px; object-fit: contain; filter: drop-shadow(0 8px 10px rgba(0, 0, 0, .16)); }
+.ios-tint-0 { background: var(--ios-tint-0); } .ios-tint-1 { background: var(--ios-tint-1); } .ios-tint-2 { background: var(--ios-tint-2); }
+.ios-tint-3 { background: var(--ios-tint-3); } .ios-tint-4 { background: var(--ios-tint-4); } .ios-tint-5 { background: var(--ios-tint-5); }
+.ios-badge {
+  position: absolute; top: 10px; left: 10px;
+  font: 700 11px/20px -apple-system, system-ui, sans-serif; letter-spacing: .3px;
+  padding: 0 8px; border-radius: 10px; background: rgba(255, 255, 255, .75); color: #1c1c1e;
+}
+html.dark .ios-badge { background: rgba(0, 0, 0, .45); color: #fff; }
+.ios-card-name { display: block; font-size: 15px; font-weight: 600; line-height: 20px; letter-spacing: -.24px; margin: 8px 4px 0; }
+.ios-card-format { display: block; font-size: 13px; line-height: 18px; letter-spacing: -.08px; color: var(--ios-secondary); margin: 0 4px; }
+
+.ios-privacy { display: flex; gap: 12px; align-items: center; background: var(--ios-cell); border-radius: 22px; padding: 12px 16px; }
+.ios-tile { width: 32px; height: 32px; border-radius: 8px; flex: none; display: grid; place-items: center; color: #fff; }
+.ios-tile svg { width: 17px; height: 17px; }
+.ios-privacy-text { font-size: 17px; line-height: 22px; }
+.ios-privacy-text small { display: block; font-size: 13px; line-height: 18px; letter-spacing: -.08px; color: var(--ios-secondary); }
+
+/* the ••• menu */
+.ios-menu {
+  position: absolute; top: 52px; right: 16px; z-index: 5;
+  min-width: 230px; padding: 6px;
+  border-radius: 22px;
+  background: var(--ios-sheet);
+  -webkit-backdrop-filter: blur(30px); backdrop-filter: blur(30px);
+  box-shadow: 0 10px 40px rgba(0, 0, 0, .18), 0 0 0 .5px rgba(0, 0, 0, .06);
+}
+.ios-menu button {
+  width: 100%; height: 44px; padding: 0 12px;
+  display: flex; align-items: center; justify-content: space-between;
+  border-radius: 14px; font-size: 17px; color: var(--ios-label);
+}
+.ios-menu button:active { background: var(--ios-fill); }
+.ios-menu svg { width: 20px; height: 20px; }
+
+/* See All: a pushed page */
+.ios-page {
+  position: fixed; inset: 0; z-index: 60;
+  background: var(--ios-bg);
+  padding: env(safe-area-inset-top, 0px) 16px env(safe-area-inset-bottom, 0px);
+  overflow-y: auto;
+  transform: translateX(100%);
+  transition: transform .35s cubic-bezier(.2, .8, .2, 1);
+  visibility: hidden;
+}
+.ios-page.open { transform: none; visibility: visible; }
+.ios-page-bar { height: 52px; display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; margin-bottom: 8px; }
+.ios-page-title { text-align: center; font-size: 17px; font-weight: 600; }
+.ios-list { background: var(--ios-cell); border-radius: 26px; overflow: hidden; }
+.ios-format-row {
+  width: 100%; min-height: 52px; padding: 0 16px;
+  display: flex; align-items: center; justify-content: space-between;
+  font-size: 17px; text-transform: uppercase; letter-spacing: 0; color: var(--ios-label);
+  position: relative;
+}
+.ios-format-row + .ios-format-row::before { content: ''; position: absolute; top: 0; left: 16px; right: 0; height: .5px; background: var(--ios-separator); }
+.ios-format-row::after {
+  content: ''; width: 8px; height: 8px;
+  border-top: 2px solid #c4c4c7; border-right: 2px solid #c4c4c7; transform: rotate(45deg);
+}
+html.dark .ios-format-row::after { border-color: #5a5a5e; }
+.ios-format-row:active { background: var(--ios-fill); }
+.ios-footnote { font-size: 13px; line-height: 18px; color: var(--ios-secondary); padding: 8px 16px 24px; }
+
+/* ---------- model screen ---------- */
+
+#ios-model-top, #ios-toolbar { display: none; }
+html.ios #ios-model-top {
+  position: absolute; z-index: 50;
+  top: calc(env(safe-area-inset-top, 0px) + 6px); left: 16px; right: 16px;
+  display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; gap: 10px;
+  pointer-events: none;
+}
+html.ios #ios-model-top > * { pointer-events: auto; }
+html.ios #ios-model-top #share-button { grid-column: 3; }
+#ios-model-title {
+  justify-self: center; max-width: 100%;
+  padding: 6px 18px; border-radius: 22px; text-align: center;
+  overflow: hidden;
+}
+#ios-model-title b { display: block; font-size: 15px; font-weight: 600; line-height: 19px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#ios-model-title span { display: block; font-size: 12px; line-height: 15px; color: var(--ios-secondary); }
+html.ios:not(.has-model) #ios-model-title, html.ios:not(.has-model) #ios-toolbar { display: none; }
+html.ios.has-model #ios-toolbar {
+  position: absolute; z-index: 50;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 12px); left: 50%; transform: translateX(-50%);
+  display: flex; gap: 4px; padding: 6px; border-radius: 32px;
+}
+html.ios #ios-toolbar .corner-button {
+  width: 52px; height: 48px; padding: 0; border-radius: 24px;
+  display: grid; place-items: center; color: var(--ios-label); background: none;
+}
+html.ios #ios-toolbar .corner-button svg { width: 23px; height: 23px; }
+html.ios #ios-toolbar .corner-button[aria-pressed="true"] { background: color-mix(in srgb, var(--ios-blue) 14%, transparent); color: var(--ios-blue); }
+html.ios #ios-model-top .corner-button { color: var(--ios-label); }
+
+/* ---------- popups as bottom sheets ---------- */
+
+html.ios #modal-overlay { align-items: flex-end; padding: 8px; background: rgba(0, 0, 0, .2); }
+html.ios .modal-box {
+  max-width: 560px; margin: 0 auto;
+  padding: 8px 16px calc(env(safe-area-inset-bottom, 0px) + 18px);
+  border-radius: 38px;
+  background: var(--ios-sheet);
+  -webkit-backdrop-filter: blur(30px); backdrop-filter: blur(30px);
+  box-shadow: 0 -2px 30px rgba(0, 0, 0, .12);
+  color: var(--ios-label);
+  gap: 10px;
+}
+html.ios .modal-box::before { content: ''; width: 36px; height: 5px; border-radius: 3px; background: rgba(120, 120, 128, .4); margin: 0 auto 6px; }
+html.ios .popup-title { text-align: center; font-size: 17px; font-weight: 600; letter-spacing: -.41px; margin-bottom: 4px; }
+html.ios .popup-text { font-size: 13px; line-height: 18px; letter-spacing: -.08px; color: var(--ios-secondary); padding: 0 16px; }
+html.ios .popup-actions { margin-top: 6px; gap: 10px; }
+html.ios .modal-box .btn {
+  flex: 1; height: 50px; border-radius: 25px; padding: 0 20px;
+  font-size: 17px; font-weight: 400; letter-spacing: -.43px; box-shadow: none;
+}
+html.ios .modal-box .btn-primary { background: var(--ios-blue); color: #fff; }
+html.ios .modal-box .btn-secondary { background: var(--ios-fill); color: var(--ios-blue); }
+html.ios .popup-input > input {
+  height: 44px; border-radius: 12px; padding: 0 14px;
+  background: var(--ios-cell); color: var(--ios-label); font-size: 17px; box-shadow: none;
+}
+
+/* share: Original File | Optimized GLB as a segmented control */
+html.ios .share-kinds { display: flex; padding: 2px; gap: 0; background: var(--ios-fill); border-radius: 100px; margin: 0; }
+html.ios .share-kind { flex: 1; height: 28px; padding: 0 8px; border: 0; border-radius: 100px; justify-content: center; align-items: center; }
+html.ios .share-kind input { position: absolute; opacity: 0; pointer-events: none; }
+html.ios .share-kind span { align-items: center; }
+html.ios .share-kind b { font-size: 14px; font-weight: 500; letter-spacing: -.15px; white-space: nowrap; text-transform: capitalize; }
+html.ios .share-kind small { display: none; }
+html.ios .share-kind:has(input:checked) { background: #fff; box-shadow: 0 3px 8px rgba(0, 0, 0, .12), 0 0 0 .5px rgba(0, 0, 0, .04); }
+html.ios.dark .share-kind:has(input:checked) { background: #636366; }
+html.ios .share-kind:has(input:checked) b { font-weight: 600; }
+/* Share File… as an action row */
+html.ios .share-file-actions { display: block; margin: 4px 0 0; }
+html.ios #share-file-button, html.ios #share-download-button {
+  width: 100%; height: 52px; justify-content: flex-start; gap: 12px; padding: 0 16px;
+  border-radius: 26px; background: var(--ios-cell); color: var(--ios-blue); box-shadow: none;
+  font-size: 17px; font-weight: 400;
+}
+html.ios #share-file-button + #share-download-button { margin-top: 8px; }
+html.ios #share-download-button::before {
+  content: ''; width: 22px; height: 22px; flex: none; background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 4v11M8 11.3l4 3.7 4-3.7M5 19.5h14'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 4v11M8 11.3l4 3.7 4-3.7M5 19.5h14'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat;
+}
+html.ios .share-kind:has(input:disabled) { opacity: .4; }
+html.ios #share-file-button::before {
+  content: ''; width: 22px; height: 22px; flex: none; background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3.5v11M8 7.2l4-3.7 4 3.7'/%3E%3Cpath d='M8.5 10.5H7A2 2 0 0 0 5 12.5v6A2 2 0 0 0 7 20.5h10a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2h-1.5'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3.5v11M8 7.2l4-3.7 4 3.7'/%3E%3Cpath d='M8.5 10.5H7A2 2 0 0 0 5 12.5v6A2 2 0 0 0 7 20.5h10a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2h-1.5'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat;
+}
+/* the link section: a gray header, the password as a switch row */
+html.ios .share-or { justify-content: flex-start; margin: 14px 0 0; padding: 0 16px; font-size: 17px; color: var(--ios-secondary); }
+html.ios .share-or::before, html.ios .share-or::after { display: none; }
+html.ios .share-form .checkbox-row {
+  min-height: 52px; padding: 0 16px; border-radius: 26px; background: var(--ios-cell);
+  display: flex; align-items: center; justify-content: space-between; font-size: 17px;
+}
+html.ios .share-form .checkbox-row span { order: -1; }
+html.ios input[type="checkbox"] {
+  -webkit-appearance: none; appearance: none;
+  width: 63px; height: 28px; flex: none; border-radius: 14px; margin: 0;
+  background: rgba(120, 120, 128, .36); position: relative; transition: background-color .2s;
+}
+html.ios input[type="checkbox"]::after {
+  content: ''; position: absolute; top: 2px; left: 2px; width: 37px; height: 24px; border-radius: 12px;
+  background: #fff; box-shadow: 0 2px 6px rgba(0, 0, 0, .12); transition: transform .2s;
+}
+html.ios input[type="checkbox"]:checked { background: #34c759; }
+html.ios input[type="checkbox"]:checked::after { transform: translateX(22px); }
+html.ios input[type="checkbox"]:disabled { opacity: .45; }
+html.ios .share-step-2 .popup-input-row, html.ios #share-step-2 .popup-input-row { gap: 8px; }
+html.ios #share-encrypt-row .share-encrypt-note { display: none; }
+html.ios #share-encrypt-row:has(input:disabled) .share-encrypt-note { display: block; font-size: 13px; line-height: 18px; color: var(--ios-secondary); }
+html.ios #share-encrypt-row span { padding: 8px 0; }

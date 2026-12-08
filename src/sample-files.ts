@@ -43,6 +43,19 @@ export const sampleChips: [keyof typeof sampleFiles, string][] = [
     ['i3dm', 'i3dm'], ['pnts', 'pnts'], ['cmpt', 'cmpt'], ['dzi', 'dzi'],
 ]
 
+/**
+ * The samples the iOS start screen shows as cards (src/ios-layout.ts): [key in sampleFiles, name, format, badge, image].
+ * The images are renders of these files, in public/ios.
+ */
+export const featuredSamples: [keyof typeof sampleFiles, string, string, string, string][] = [
+    ['ldraw', 'Car', 'LDraw', 'MPD', 'ios/car.webp'],
+    ['dae', 'Elf', 'Collada', 'DAE', 'ios/elf.webp'],
+    ['gltf', 'Helmet', 'glTF', 'GLTF', 'ios/helmet.webp'],
+    ['usdz', 'Snack Bag', 'USDZ', 'USDZ', 'ios/usdz.webp'],
+    ['vox', 'Monument', 'MagicaVoxel', 'VOX', 'ios/vox.webp'],
+    ['rhino3dm', 'Pistons', 'Rhino', '3DM', 'ios/pistons.webp'],
+]
+
 /** Fills each `[data-sample-chips]` element with one button per sample (class from the attribute value). */
 export function renderSampleChips(root: ParentNode = document){
     root.querySelectorAll<HTMLElement>('[data-sample-chips]').forEach(container => {
@@ -64,5 +77,10 @@ export function initSamples(dispatch:(m: string)=>void){
         document.getElementById('btn-' + key)?.addEventListener('click', ()=>{
             dispatch(sampleFiles[key])
         })
+    })
+    // more buttons for a sample than its chip (the iOS cards): data-sample="<key>"
+    document.querySelectorAll<HTMLElement>('[data-sample]').forEach(el => {
+        const url = sampleFiles[el.dataset.sample as keyof typeof sampleFiles]
+        if (url) el.addEventListener('click', () => dispatch(url))
     })
 }

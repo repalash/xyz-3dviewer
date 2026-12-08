@@ -81,12 +81,14 @@ import {
 import {TransfrSharePlugin} from "@threepipe/plugin-network";
 import {GaussianSplattingPlugin} from "@threepipe/plugin-gaussian-splatting";
 import {mountDesign} from './designs.ts'
+import {setIosModelTitle} from './ios-layout.ts'
 import {track} from './analytics.ts'
 import {LoadReport} from './load-report.ts'
 import {cacheLibraryFor, useCachedLibraries} from './library-cache.ts'
 
 // the drop screen design of this page load (A/B test). Puts its markup in #canvas-overlay, so it runs before the lookups below
-mountDesign()
+// the iOS app has its own layout (src/ios-layout.ts); not its Quick Look preview, which shows only the model
+mountDesign(nativeWrapper.check() && !nativeWrapper.checkQL() && nativeWrapper.platform() === 'ios')
 
 function gid(elementId: string){
     return document.getElementById(elementId)
@@ -162,6 +164,7 @@ Object.entries(tooltips).forEach(([key, value])=>{
 
 /** where the model on screen came from, for Share file: one file, a URL, or several files (a dropped glTF with its parts) */
 let modelSource: {file?: File, url?: string, name: string, several?: boolean} | null = null
+const formatBytes = (n: number)=> n < 1e6 ? Math.max(1, Math.round(n / 1e3)) + ' KB' : (n / 1e6).toFixed(n < 1e7 ? 1 : 0) + ' MB'
 const fileName = (path: string)=> decodeURIComponent(path.split(/[?#]/)[0].split('/').pop() || 'model')
 
 const states = {
@@ -608,6 +611,8 @@ async function init() {
         elements['share-button'].style.display = 'none'
         elements['post-process-toggle-button'].style.display = 'none'
         elements['lighting-toggle-button'].style.display = 'none'
+        document.documentElement.classList.remove('has-model')
+        setIosModelTitle('', '')
         fadeOverlay(true)
     }
 
@@ -646,7 +651,7 @@ async function init() {
     // Safari only opens the share sheet right after a tap, so the chosen file is prepared before the tap.
     type ShareKind = 'original'|'glb'
     const selfContained = ['glb', 'blend', 'usdz', 'stl', 'ply', '3mf', '3dm', 'fbx', 'splat', 'drc', 'pcd', 'xyz', 'vox',
-        'amf', 'gcode', 'vtk', 'b3dm', 'i3dm', 'pnts', 'cmpt']
+        'amf', 'gcode', 'vtk', 'b3dm', 'i3dm', 'pnts', 'cmpt', 'mpd']
     const canShareFiles = typeof navigator.canShare === 'function' &&
         navigator.canShare({files: [new File([''], 'model.glb', {type: 'model/gltf-binary'})]})
     // iPhone and iPad: the share sheet has Save to Files, so no separate download
@@ -940,6 +945,12 @@ async function init() {
         if(interactionPrompt && !checkQL) interactionPrompt.enable('viewer') // no hand animation in quicklook
         elements['share-button'].style.display = 'block'
         elements['post-process-toggle-button'].style.display = 'block'
+        document.documentElement.classList.add('has-model')
+        if(modelSource){
+            const ext = modelSource.name.split('.').pop()?.toUpperCase() ?? ''
+            const size = modelSource.file?.size
+            setIosModelTitle(modelSource.name, [ext, size ? formatBytes(size) : ''].filter(Boolean).join(' · '))
+        }
         const hasLights = fileLights().length > 0
         elements['lighting-toggle-button'].style.display = hasLights && !checkQL ? 'block' : 'none'
         setLighting(checkQL ? 'studio' : states.lighting)

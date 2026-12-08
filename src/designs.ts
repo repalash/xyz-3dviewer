@@ -1,5 +1,6 @@
 import {Design, pickDesign} from './analytics.ts'
 import {renderSampleChips} from './sample-files.ts'
+import {mountIosLayout} from './ios-layout.ts'
 
 /**
  * The drop screen has three designs (index.html, <template id="design-a|b|c">) for an anonymous A/B test.
@@ -7,8 +8,8 @@ import {renderSampleChips} from './sample-files.ts'
  * scopes the design's css (src/designs.css). Call it before looking up any drop-screen element: every design has
  * the same element ids (choose-file-button, enter-url-button, download-button-mac/win, btn-<sample>).
  */
-export function mountDesign(): Design {
-    const design = pickDesign()
+export function mountDesign(iosApp = false): Design {
+    const design = pickDesign(iosApp)
     const overlay = document.getElementById('canvas-overlay')!
     const template = document.getElementById('design-' + design) as HTMLTemplateElement
     overlay.replaceChildren(template.content.cloneNode(true))
@@ -16,6 +17,7 @@ export function mountDesign(): Design {
     renderSampleChips(overlay)
     if (design === 'a') drawWires(overlay)
     if (design === 'b') drawViewport(overlay)
+    if (design === 'ios') mountIosLayout(overlay)
     trackDragging(document.getElementById('webgi-canvas-container')!)
     return design
 }

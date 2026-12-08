@@ -1,5 +1,6 @@
 @import "satoshi.css";
 @import "designs.css";
+@import "ios.css";
 
 @tailwind base;
 @tailwind components;
