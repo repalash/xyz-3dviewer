@@ -423,6 +423,10 @@ ${SupportedExtensions.map(i=>template2(...i.slice(0, 6), true)).join('\n')}
         <key>UISupportsDocumentBrowser</key>
         <false/>
 
+        <!-- only standard HTTPS: no export compliance question on each App Store Connect upload -->
+        <key>ITSAppUsesNonExemptEncryption</key>
+        <false/>
+
         <!-- The scene life cycle, required for apps built with the iOS 27 SDK (they fail to launch without it).
              tao (0.38+) switches to it when this key is present, and installs its own scene delegate, so no
              configurations are listed here. Files opened from other apps then arrive through scene:openURLContexts:. -->
