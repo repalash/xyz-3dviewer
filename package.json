@@ -21,6 +21,7 @@
     "tauri:ios:dev": "node src-tauri/scripts/generate-Info-plist.mjs && tauri ios dev --host",
     "tauri:ios:xcode": "node src-tauri/scripts/generate-Info-plist.mjs && tauri ios dev --open --host",
     "tauri:ios:icons": "node src-tauri/scripts/ios-icons.mjs",
+    "tauri:ios:release": "node -r dotenv/config src-tauri/scripts/ios-release.mjs",
     "tauri:build:macos": "node -r dotenv/config src-tauri/scripts/build-mac-bundle.mjs",
     "tauri:release:macos": "node -r dotenv/config src-tauri/scripts/build-mac-bundle.mjs --release",
     "tauri:release:macos:upload": "node -r dotenv/config src-tauri/scripts/build-mac-bundle.mjs --release --upload-only",

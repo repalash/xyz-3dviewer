@@ -105,6 +105,8 @@ const defaultDocumentTypes = `
     <string>glTF Binary File</string>
     <key>CFBundleTypeRole</key>
     <string>None</string>
+    <key>LSHandlerRank</key>
+    <string>None</string>
     <key>LSItemContentTypes</key>
     <array>
         <string>org.khronos.bin</string>
@@ -128,6 +130,8 @@ const defaultDocumentTypes = `
     <key>CFBundleTypeName</key>
     <string>Wavefront Material File</string>
     <key>CFBundleTypeRole</key>
+    <string>None</string>
+    <key>LSHandlerRank</key>
     <string>None</string>
     <key>LSItemContentTypes</key>
     <array>
