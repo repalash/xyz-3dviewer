@@ -28,6 +28,31 @@ struct OpenedFiles(Mutex<OpenedFilesState>);
 /// read only while it holds security-scoped access to the file. It is copied into the app's cache under that access,
 /// and the page loads the copy (one model at a time; the copies are removed when the app starts). A file iOS copied
 /// into the app already (shared from another app, in Documents/Inbox) needs no access and is used as it is.
+/// The web view covers the whole window, under the status bar and the home indicator: the page keeps clear of them
+/// itself (viewport-fit=cover and env(safe-area-inset-*), src/style.css). Since tao 0.38 (UIScene) the view wry puts
+/// the web view in starts below the status bar, which left a black band above the page.
+#[cfg(target_os = "ios")]
+fn webview_covers_window(window: &tauri::WebviewWindow) {
+    use objc2::{msg_send, runtime::AnyObject};
+    use objc2_foundation::NSRect;
+    let _ = window.with_webview(|webview| unsafe {
+        let Some(wk) = (webview.inner() as *mut AnyObject).as_ref() else { return };
+        let ui_window: *mut AnyObject = msg_send![wk, window];
+        let superview: *mut AnyObject = msg_send![wk, superview];
+        let (Some(ui_window), Some(superview)) = (ui_window.as_ref(), superview.as_ref()) else { return };
+        let before: NSRect = msg_send![wk, frame];
+        let bounds: NSRect = msg_send![ui_window, bounds];
+        let frame: NSRect = msg_send![superview, convertRect: bounds, fromView: ui_window];
+        let _: () = msg_send![wk, setFrame: frame];
+        // the page lays itself out under the bars; no inset from the scroll view on top of that
+        let scroll: *mut AnyObject = msg_send![wk, scrollView];
+        if let Some(scroll) = scroll.as_ref() {
+            let _: () = msg_send![scroll, setContentInsetAdjustmentBehavior: 2isize]; // UIScrollViewContentInsetAdjustmentNever
+        }
+        tauri_plugin_log::log::info!("web view frame {:?} -> {:?}", before, frame);
+    });
+}
+
 #[cfg(target_os = "ios")]
 fn opened_file_for_page(app: &tauri::AppHandle, url: &url::Url) -> String {
     use objc2_foundation::{NSString, NSURL};
@@ -180,7 +205,11 @@ pub fn run() {
                     .disable_drag_drop_handler()
             }
 
-            window_builder.build().unwrap();
+            let window = window_builder.build().unwrap();
+            #[cfg(target_os = "ios")]
+            webview_covers_window(&window);
+            #[cfg(not(target_os = "ios"))]
+            let _ = window;
 
             Ok(())
         })

@@ -22,8 +22,10 @@ url = "2.5.8"
 tauri-plugin-os = "2.4.0"
 tauri-plugin-log = "2.10.2"
 [target."cfg(target_os = \"ios\")".dependencies]
-# security-scoped access to files opened in place (src/lib.rs, opened_file_for_page); the version tao uses
-objc2-foundation = { version = "0.3.2", default-features = false, features = ["std", "NSURL", "NSString"] }
+# security-scoped access to files opened in place (src/lib.rs, opened_file_for_page), and the web view's frame
+# (webview_covers_window); the versions tao and wry use
+objc2 = "0.6"
+objc2-foundation = { version = "0.3.2", default-features = false, features = ["std", "NSURL", "NSString", "NSGeometry", "objc2-core-foundation"] }
 
 [target."cfg(not(any(target_os = \"android\", target_os = \"ios\")))".dependencies]
 tauri-plugin-updater = "2"

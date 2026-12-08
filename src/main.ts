@@ -183,7 +183,8 @@ const states = {
     lighting: 'scene' as 'scene'|'studio', // the user's choice for files that bring their own lights
 }
 
-function setDarkMode(dark = false){
+/** `save`: the user chose it (the toggle); without a saved choice the page follows the system's appearance */
+function setDarkMode(dark = false, save = false){
     if(dark){
         document.documentElement.classList.add('dark')
         elements['dark-mode-svg'].style.display = 'none'
@@ -194,11 +195,12 @@ function setDarkMode(dark = false){
         elements['light-mode-svg'].style.display = 'none'
     }
     states.darkMode = dark
-    localStorage.theme = dark ? 'dark' : 'light'
-
-    // todo Whenever the user explicitly chooses to respect the OS preference
-    // localStorage.removeItem('theme')
+    if(save) localStorage.theme = dark ? 'dark' : 'light'
 }
+// no choice saved: follow the system's appearance when it changes (an iPhone's automatic dark mode at sunset)
+window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e)=>{
+    if(localStorage.theme === undefined && !checkQL) setDarkMode(e.matches)
+})
 
 async function showAlert(title: string, description: string){
     elements['alert-popup-title'].innerText = title
@@ -427,6 +429,7 @@ async function startWithout3D(reason: string) {
     notice.querySelector('span')!.textContent = no3dText
     notice.hidden = false
     const explain = ()=> { showAlert(no3dTitle, no3dText) }
+    elements['dark-toggle-button'].onclick = ()=> setDarkMode(!states.darkMode, true)
     elements['choose-file-button'].onclick = explain
     elements['enter-url-button'].onclick = explain
     document.querySelectorAll<HTMLElement>('[data-sample], [data-sample-chips] button').forEach(b => b.onclick = explain)
@@ -881,7 +884,7 @@ async function init() {
     }
     elements['dark-toggle-button'].onclick = ()=> {
         // viewer.scene.setBackgroundColor(states.darkMode ? lightColor : darkColor)
-        setDarkMode(!states.darkMode)
+        setDarkMode(!states.darkMode, true)
     }
     elements['post-process-toggle-button'].onclick = ()=> {
         // viewer.scene.setBackgroundColor(states.darkMode ? lightColor : darkColor)
