@@ -1,5 +1,5 @@
 import type {Object3D} from 'threepipe'
-import {BLEND_THUMBNAIL_BYTES, blendThumbnailImageData, type BlendViewSettings, blendViewSettings, readBlendThumbnail} from '@threepipe/plugin-blend-importer'
+import {BLEND_THUMBNAIL_BYTES, blendThumbnailImageData, type BlendViewport, blendViewport, type BlendViewSettings, blendViewSettings, readBlendThumbnail} from '@threepipe/plugin-blend-importer'
 
 /**
  * The preview image Blender stores in a .blend file (TEST block, read by the blend importer's onBlendLoad).
@@ -107,6 +107,7 @@ function clearEarlyPreview() {
 
 /** Pass as the `onBlendLoad` load option. */
 let pendingView: BlendViewSettings | undefined
+let pendingViewport: BlendViewport | undefined
 
 /**
  * Blender's color management for the .blend just loaded (view transform, exposure, as the nearest three.js tone
@@ -119,9 +120,17 @@ export function takeBlendViewSettings() {
     return v
 }
 
+/** The 3D viewport the .blend just loaded was saved with (the view Blender opens it with), once: main.ts moves its camera there. */
+export function takeBlendViewport() {
+    const v = pendingViewport
+    pendingViewport = undefined
+    return v
+}
+
 export function onBlendLoad(blend: {thumbnail?: BlendThumbnail, objects?: Record<string, any[]>}) {
     pending = blend.thumbnail && blend.thumbnail.width > 0 ? thumbnailToCanvas(blend.thumbnail) : null
     pendingView = blend.objects ? blendViewSettings(blend as any) : undefined
+    pendingViewport = blend.objects ? blendViewport(blend as any) : undefined
     // every mesh object made by Geometry Nodes: the import shows only their base meshes, so the saved image is closer
     const meshes = (blend.objects?.Object ?? []).filter(o => o?.type === 1 && o.data) // OB_MESH
     onlyNodesMeshes = meshes.length > 0 && meshes.every(hasNodesModifier)

@@ -2,8 +2,10 @@ import {
     AmbientLight,
     AssetExporterPlugin,
     Box3B,
+    IObject3D,
     MathUtils,
     Sphere,
+    Vector3,
     CanvasSnapshotPlugin,
     ChromaticAberrationPlugin,
     ClearcoatTintPlugin,
@@ -52,9 +54,9 @@ import tippy from 'tippy.js';
 import 'tippy.js/dist/tippy.css';
 import {isHighPerformanceCheck, isMobileCheck} from './device-checks.ts'
 import {nativeWrapper} from './tauri-helpers.ts'
-import {clearBlendPreview, onBlendLoad, showBlendPreview, showBlendPreviewsFirst, showEarlyBlendPreview, takeBlendViewSettings} from './blend-preview.ts'
+import {clearBlendPreview, onBlendLoad, showBlendPreview, showBlendPreviewsFirst, showEarlyBlendPreview, takeBlendViewport, takeBlendViewSettings} from './blend-preview.ts'
 import {MaterialConfiguratorPlugin, SwitchNodePlugin} from "@threepipe/plugin-configurator";
-import {BlendLoadPlugin} from "@threepipe/plugin-blend-importer";
+import {BlendLoadPlugin, type BlendViewport} from "@threepipe/plugin-blend-importer";
 import {
     AnisotropyPlugin,
     BloomPlugin,
@@ -880,8 +882,51 @@ async function init() {
         camera.setDirty()
     }
 
-    viewer.scene.addEventListener('addSceneObject', ()=> {
-        fitCameraToModel()
+    // A .blend opens with the view Blender opens it with: its saved 3D viewport, or the scene's camera when that
+    // viewport looked through it. The view is in the file's space: autoCenter and autoScale moved and scaled the
+    // model, so it goes through the model's world matrix. Blender fits the view's angle to the window's larger side.
+    // The orbit controls keep the camera upright, so a rolled view comes out level.
+    const defaultFov = viewer.scene.mainCamera.fov
+    const applyBlendViewport = (object: IObject3D, view: BlendViewport)=>{
+        const camera = viewer.scene.mainCamera
+        if(!camera.isPerspectiveCamera || camera.fov === undefined) return false
+        object.updateMatrixWorld(true)
+        const sceneCamera = view.type === 'camera' && view.camera ? object.getObjectByName(view.camera) as IObject3D|undefined : undefined
+        const position = new Vector3(), target = new Vector3()
+        let fov: number
+        if(sceneCamera?.isCamera){
+            // through the scene's camera: its place and angle; it orbits around the model's centre, at its depth
+            sceneCamera.getWorldPosition(position)
+            const forward = sceneCamera.getWorldDirection(new Vector3())
+            const center = new Box3B().expandByObject(object, false, true).getCenter(new Vector3())
+            const depth = Math.max(center.clone().sub(position).dot(forward), 1e-3)
+            target.copy(position).addScaledVector(forward, depth)
+            fov = (sceneCamera as any).fov ?? camera.fov
+        } else {
+            position.fromArray(view.position).applyMatrix4(object.matrixWorld)
+            target.fromArray(view.target).applyMatrix4(object.matrixWorld)
+            const aspect = camera.aspect || 1
+            const larger = MathUtils.degToRad(view.fov)
+            fov = MathUtils.radToDeg(aspect >= 1 ? 2 * Math.atan(Math.tan(larger / 2) / aspect) : larger)
+        }
+        if(!(position.distanceTo(target) > 0)) return false
+        camera.position.copy(position)
+        camera.target.copy(target)
+        camera.fov = fov
+        camera.setDirty()
+        return true
+    }
+
+    viewer.scene.addEventListener('addSceneObject', (e)=> {
+        const viewport = takeBlendViewport()
+        if(!(viewport && e.object && applyBlendViewport(e.object, viewport))){
+            const camera = viewer.scene.mainCamera
+            if(defaultFov !== undefined && camera.fov !== defaultFov){ // back from a .blend's view angle
+                camera.fov = defaultFov
+                camera.setDirty()
+            }
+            fitCameraToModel()
+        }
         const view = takeBlendViewSettings()
         if(tonemap && defaultTonemap){
             tonemap.toneMapping = view ? toneMappings[view.toneMapping] ?? defaultTonemap.toneMapping : defaultTonemap.toneMapping
