@@ -391,7 +391,66 @@ elements['share-copy-button'].onclick = async ()=>{
     }
 }
 
+/**
+ * Why 3D graphics can't start here, or undefined when they can: WebGL off (a setting, a blocklisted GPU, a remote
+ * desktop, a GPU-less virtual machine) or a context that is lost from the start. The check is the call three.js
+ * makes first and that fails on such devices (getShaderPrecisionFormat).
+ */
+function webglUnavailable(): string | undefined {
+    try {
+        const canvas = document.createElement('canvas')
+        const gl = (canvas.getContext('webgl2') || canvas.getContext('webgl')) as WebGLRenderingContext | null
+        if(!gl) return 'WebGL is not available'
+        if(gl.isContextLost()) return 'the WebGL context was lost'
+        if(!gl.getShaderPrecisionFormat(gl.VERTEX_SHADER, gl.HIGH_FLOAT)) return 'WebGL did not answer (no GPU)'
+        gl.getExtension('WEBGL_lose_context')?.loseContext()
+        return undefined
+    } catch (e) {
+        return 'WebGL failed: ' + (e as Error)?.message
+    }
+}
+
+const no3dTitle = "3D graphics aren't available"
+const no3dText = "This device couldn't start 3D graphics (WebGL), so models can't be shown here. Turning on hardware acceleration in the browser's settings, or another browser or device, can help."
+
+/**
+ * The page without the 3D viewer, when WebGL can't start: the start screen with a notice, and the ways to open a file
+ * say why instead of doing nothing. `?no3d` forces it, and with it `?ui=model` or `?ui=share` shows the model screen's
+ * controls or the share sheet over an empty view, to check the layout where WebGL is missing (the iOS simulator in a
+ * virtual machine).
+ */
+async function startWithout3D(reason: string) {
+    console.error('3D viewer not started:', reason)
+    document.documentElement.classList.add('no-3d')
+    const notice = document.getElementById('no-3d-notice')!
+    notice.querySelector('b')!.textContent = no3dTitle
+    notice.querySelector('span')!.textContent = no3dText
+    notice.hidden = false
+    const explain = ()=> { showAlert(no3dTitle, no3dText) }
+    elements['choose-file-button'].onclick = explain
+    elements['enter-url-button'].onclick = explain
+    document.querySelectorAll<HTMLElement>('[data-sample], [data-sample-chips] button').forEach(b => b.onclick = explain)
+    nativeWrapper.init(async ()=> explain()) // files opened from other apps
+    if(checkQL) nativeWrapper.finish()
+    else await fadeOverlay(true, 0)
+
+    const ui = getUrlQueryParam('ui')
+    if(ui === 'model' || ui === 'share'){
+        await fadeOverlay(false, 0)
+        document.documentElement.classList.add('has-model')
+        setIosModelTitle('DamagedHelmet.glb', 'GLB · 3.8 MB')
+        for (const id of ['share-button', 'post-process-toggle-button', 'lighting-toggle-button'] as const) elements[id].style.display = 'block'
+        notice.hidden = true
+        if(ui === 'share'){
+            elements['share-kind-original'].checked = true
+            await showModal('share-popup')
+        }
+    }
+}
+
 async function init() {
+    const no3d = getUrlQueryParam('no3d') !== null ? 'turned off with ?no3d' : webglUnavailable()
+    if(no3d) return startWithout3D(no3d)
 
     const isMobile = isMobileCheck()
     const isHighPerformance = isHighPerformanceCheck()
@@ -410,7 +469,9 @@ async function init() {
 
     // fadeOverlay(false, 1)
 
-    const viewer = new ThreeViewer({
+    let viewer: ThreeViewer
+    try {
+    viewer = new ThreeViewer({
         canvas: document.getElementById('webgi-canvas') as HTMLCanvasElement,
         msaa: !isMobile && isHighPerformance,
         rgbm: false,
@@ -429,6 +490,10 @@ async function init() {
         debug: getUrlQueryParam('debug') !== null,
         renderScale: Math.min(window.devicePixelRatio, isHighPerformance ? 2 : 1.5)
     })
+    } catch (e) {
+        // WebGL passed the check above but the renderer still couldn't start
+        return startWithout3D('the 3D viewer failed to start: ' + ((e as Error)?.message ?? e))
+    }
     viewer.scene.backgroundColor = null;
     // viewer.scene.setBackgroundColor(states.darkMode ? darkColor : lightColor)
 

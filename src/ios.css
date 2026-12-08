@@ -56,9 +56,9 @@ html.ios .ios-glass {
 html.ios .ios-round {
   width: 44px; height: 44px; padding: 0;
   border-radius: 22px;
-  display: grid; place-items: center;
+  display: flex; align-items: center; justify-content: center;
 }
-html.ios .ios-round svg { width: 21px; height: 21px; }
+html.ios .ios-round svg { width: 21px; height: 21px; margin: 0 auto; }
 
 /* ---------- start screen ---------- */
 
@@ -188,10 +188,13 @@ html.ios.has-model #ios-toolbar {
   bottom: calc(env(safe-area-inset-bottom, 0px) + 12px); left: 50%; transform: translateX(-50%);
   display: flex; gap: 4px; padding: 6px; border-radius: 32px;
 }
+/* main.ts shows these buttons with an inline display: block, which overrides any display set here: the icon centers
+   itself (Chromium centers a block button's content, WebKit doesn't) */
 html.ios #ios-toolbar .corner-button {
   width: 52px; height: 48px; padding: 0; border-radius: 24px;
-  display: grid; place-items: center; color: var(--ios-label); background: none;
+  color: var(--ios-label); background: none;
 }
+html.ios #ios-toolbar .corner-button svg { margin: 0 auto; }
 html.ios #ios-toolbar .corner-button svg { width: 23px; height: 23px; }
 html.ios #ios-toolbar .corner-button[aria-pressed="true"] { background: color-mix(in srgb, var(--ios-blue) 14%, transparent); color: var(--ios-blue); }
 html.ios #ios-model-top .corner-button { color: var(--ios-label); }
@@ -277,3 +280,10 @@ html.ios .share-step-2 .popup-input-row, html.ios #share-step-2 .popup-input-row
 html.ios #share-encrypt-row .share-encrypt-note { display: none; }
 html.ios #share-encrypt-row:has(input:disabled) .share-encrypt-note { display: block; font-size: 13px; line-height: 18px; color: var(--ios-secondary); }
 html.ios #share-encrypt-row span { padding: 8px 0; }
+
+/* WebGL can't start: the notice as an iOS card above the home indicator */
+html.ios .no-3d-notice { border-radius: 22px; background: var(--ios-cell); box-shadow: 0 8px 30px rgba(0, 0, 0, .12); padding: 14px 16px; }
+html.ios .no-3d-notice p { font-size: 15px; line-height: 20px; letter-spacing: -.24px; color: var(--ios-secondary); }
+html.ios .no-3d-notice b { font-size: 17px; line-height: 22px; letter-spacing: -.41px; color: var(--ios-label); }
+html.ios .no-3d-notice svg { width: 22px; height: 22px; color: #ff3b30; }
+

@@ -138,6 +138,11 @@
     </div>
     <!-- the drop screen: one of the <template id="design-*"> below is put here (src/designs.ts) -->
     <div id="canvas-overlay" style="display: none; opacity: 0;"></div>
+    <!-- shown when WebGL can't start (src/main.ts, startWithout3D) -->
+    <div id="no-3d-notice" class="no-3d-notice" role="alert" hidden>
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="10" cy="10" r="7.25"/><path stroke-linecap="round" d="M10 6.5v4.25M10 13.5v.01"/></svg>
+        <p><b></b><span></span></p>
+    </div>
     <!-- what went wrong when a file didn't open, opened empty, or opened with parts missing (src/load-report.ts) -->
     <div id="load-report" class="load-report" role="alert" hidden>
         <span class="lr-icon" aria-hidden="true">

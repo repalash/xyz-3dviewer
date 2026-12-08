@@ -491,3 +491,19 @@ img {
 #share-encrypt-row:has(input:disabled) { opacity: .5; }
 .share-encrypt-note { display: none; color: var(--ink-3); font-size: 12px; }
 #share-encrypt-row:has(input:disabled) .share-encrypt-note { display: inline; }
+
+/* WebGL can't start: a notice at the bottom of the drop screen (src/main.ts, startWithout3D) */
+.no-3d-notice {
+  position: absolute; z-index: 40;
+  left: 50%; transform: translateX(-50%);
+  bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+  width: min(560px, calc(100% - 32px));
+  display: flex; gap: 12px; align-items: flex-start;
+  padding: 14px 16px; border-radius: 14px;
+  background: var(--surface); color: var(--ink); box-shadow: var(--shadow-pop);
+}
+.no-3d-notice[hidden] { display: none; }
+.no-3d-notice svg { width: 20px; height: 20px; flex: none; margin-top: 1px; color: #e5484d; }
+.no-3d-notice p { font-size: 14px; line-height: 1.45; color: var(--ink-2); }
+.no-3d-notice b { display: block; color: var(--ink); font-weight: 600; }
+
