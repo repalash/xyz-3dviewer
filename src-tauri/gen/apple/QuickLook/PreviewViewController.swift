@@ -14,8 +14,10 @@ final class PreviewViewController: UIViewController, QLPreviewingController, WKS
 {
     private var webView: WKWebView?
     private let schemeHandler = SchemeHandler()
-    private var completion: ((Error?) -> Void)?
-    private var timeout: DispatchWorkItem?
+    /// what is happening, over the page until it has drawn: loading, or why the preview failed (so a failure on a
+    /// device shows its reason in the preview, instead of Quick Look's generic one)
+    private let status = UILabel()
+    private var pageReady = false
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -38,6 +40,29 @@ final class PreviewViewController: UIViewController, QLPreviewingController, WKS
         webView.navigationDelegate = self
         view.addSubview(webView)
         self.webView = webView
+
+        status.translatesAutoresizingMaskIntoConstraints = false
+        status.numberOfLines = 0
+        status.textAlignment = .center
+        status.font = .preferredFont(forTextStyle: .footnote)
+        status.textColor = .secondaryLabel
+        status.text = "Loading the 3D preview…"
+        view.addSubview(status)
+        NSLayoutConstraint.activate([
+            status.centerXAnchor.constraint(equalTo: view.centerXAnchor),
+            status.centerYAnchor.constraint(equalTo: view.centerYAnchor),
+            status.leadingAnchor.constraint(greaterThanOrEqualTo: view.layoutMarginsGuide.leadingAnchor),
+            status.trailingAnchor.constraint(lessThanOrEqualTo: view.layoutMarginsGuide.trailingAnchor),
+        ])
+    }
+
+    private func show(_ message: String) {
+        NSLog("3D Viewer preview: %@", message)
+        DispatchQueue.main.async {
+            self.status.text = message
+            self.status.isHidden = false
+            self.view.bringSubviewToFront(self.status)
+        }
     }
 
     override func viewDidDisappear(_ animated: Bool) {
@@ -48,21 +73,15 @@ final class PreviewViewController: UIViewController, QLPreviewingController, WKS
 
     func preparePreviewOfFile(at url: URL, completionHandler handler: @escaping (Error?) -> Void) {
         schemeHandler.previewedFile = url
-        completion = handler
-        // Quick Look shows the preview once the page is ready (finishedLoading: the model, or after a second its
-        // spinner, see src/main.ts); if the page never says so, it is shown as it is after 10 s
-        let timeout = DispatchWorkItem { [weak self] in self?.finish(nil) }
-        self.timeout = timeout
-        DispatchQueue.main.asyncAfter(deadline: .now() + 10, execute: timeout)
         webView?.load(URLRequest(url: URL(string: "\(SchemeHandler.scheme)://app/index.html")!))
-    }
-
-    private func finish(_ error: Error?) {
-        timeout?.cancel()
-        timeout = nil
-        let completion = self.completion
-        self.completion = nil
-        completion?(error)
+        // the preview is this view from now on: it shows "Loading", then the page, or why the page failed. Waiting for
+        // the page instead (finishedLoading) risks Quick Look giving up first and showing its generic preview
+        handler(nil)
+        // still nothing from the page after a while: say so (the page reports its own errors in the status too)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 12) { [weak self] in
+            guard let self, !self.pageReady else { return }
+            self.show("The 3D preview is taking long to load.")
+        }
     }
 
     func userContentController(_: WKUserContentController, didReceive message: WKScriptMessage,
@@ -71,10 +90,14 @@ final class PreviewViewController: UIViewController, QLPreviewingController, WKS
         let body = message.body as? [String: Any]
         switch body?["action"] as? String {
         case "finishedLoading":
-            finish(nil)
+            pageReady = true
+            status.isHidden = true
             replyHandler(nil, nil)
         case "error":
-            NSLog("3D Viewer preview: page error: %@", String(describing: body?["message"] ?? ""))
+            let message = String(describing: body?["message"] ?? "")
+            NSLog("3D Viewer preview: page error: %@", message)
+            // a page that never got ready shows its first errors; once it has drawn, warnings stay in the log
+            if !pageReady && !message.hasPrefix("warn") { show("The 3D preview failed:\n" + message) }
             replyHandler(nil, nil)
         default:
             replyHandler(nil, "unknown message")
@@ -82,13 +105,17 @@ final class PreviewViewController: UIViewController, QLPreviewingController, WKS
     }
 
     func webView(_: WKWebView, didFailProvisionalNavigation _: WKNavigation!, withError error: Error) {
-        NSLog("3D Viewer preview: the page did not load: %@", error.localizedDescription)
-        finish(CocoaError(.fileReadUnknown))
+        show("The 3D preview page did not load: " + error.localizedDescription)
     }
 
     func webView(_: WKWebView, didFail _: WKNavigation!, withError error: Error) {
-        NSLog("3D Viewer preview: the page failed: %@", error.localizedDescription)
-        finish(CocoaError(.fileReadUnknown))
+        show("The 3D preview page failed: " + error.localizedDescription)
+    }
+
+    // the web content process can be ended by the system (memory, GPU): the page is then gone
+    func webViewWebContentProcessDidTerminate(_: WKWebView) {
+        pageReady = false
+        show("The 3D preview stopped: its web process was ended by the system (likely the memory limit of previews).")
     }
 
     /// window.quicklook, as quicklookjs defines it on macOS; getPreviewedFile fetches the file from the scheme

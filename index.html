@@ -207,6 +207,12 @@
             <div id="share-popup-title" class="popup-title">Share this model</div>
             <!-- Step 1: Encryption options -->
             <div id="share-step-1" style="display: block;" class="w-full">
+                <!-- shown where the browser can share files (src/main.ts, prepareShareFile) -->
+                <div id="share-file-section" class="share-file-section" style="display: none;">
+                    <p class="popup-text">Send the file itself, to Messages, Mail, AirDrop or any app.</p>
+                    <button type="button" class="btn btn-secondary share-file-button" id="share-file-button" disabled>Preparing the file…</button>
+                    <div class="share-or"><span>or</span></div>
+                </div>
                 <p class="popup-text">Makes a link that opens this model on 3dviewer.dev. The model is uploaded and deleted after 2 weeks.</p>
                 <form class="share-form" onsubmit="return false">
                     <label class="checkbox-row">
@@ -233,6 +239,7 @@
                 </div>
                 <div class="popup-actions">
                     <button type="button" class="btn btn-secondary" id="share-new-link-button">New link</button>
+                    <button type="button" class="btn btn-secondary" id="share-link-native-button" style="display: none;">Share…</button>
                     <button type="button" class="btn btn-primary" id="share-popup-close-button-2">Done</button>
                 </div>
             </div>

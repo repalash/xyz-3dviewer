@@ -475,3 +475,8 @@ img {
 .quicklook .load-report[data-kind] .lr-icon { color: var(--ink-3); }
 .quicklook .lr-actions, .quicklook .lr-close, .quicklook .lr-details { display: none; }
 .blend-preview-loading { opacity: 0.85; }
+
+/* share: the file itself (system share sheet), then the link */
+.share-file-button { width: 100%; justify-content: center; margin-top: 4px; }
+.share-or { display: flex; align-items: center; gap: 10px; margin: 16px 0 6px; color: var(--ink-3); font-size: 12px; }
+.share-or::before, .share-or::after { content: ''; flex: 1; height: 1px; background: var(--line); }

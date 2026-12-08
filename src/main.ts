@@ -129,6 +129,9 @@ const elements = {
     ['share-password-input']: gid('share-password-input')! as HTMLInputElement,
     ['share-generate-button']: gid('share-generate-button')!,
     ['share-new-link-button']: gid('share-new-link-button')!,
+    ['share-file-section']: gid('share-file-section')!,
+    ['share-file-button']: gid('share-file-button')! as HTMLButtonElement,
+    ['share-link-native-button']: gid('share-link-native-button')!,
     ['share-step-1']: gid('share-step-1')!,
     ['share-step-2']: gid('share-step-2')!,
 }
@@ -151,6 +154,10 @@ Object.entries(tooltips).forEach(([key, value])=>{
         touch: false, // on a touch screen a tap would show the tooltip and leave it there
     })
 })
+
+/** where the model on screen came from, for Share file: one file, a URL, or several files (a dropped glTF with its parts) */
+let modelSource: {file?: File, url?: string, name: string, several?: boolean} | null = null
+const fileName = (path: string)=> decodeURIComponent(path.split(/[?#]/)[0].split('/').pop() || 'model')
 
 const states = {
     popupModalOpen: null as null|string,
@@ -551,6 +558,9 @@ async function init() {
 
     const loadModel = async (url: string|IAsset, ops?: ImportAddOptions)=> {
         const path = typeof url === 'string' ? url : url.path
+        const blob = typeof url !== 'string' && url.file instanceof Blob ? url.file : undefined
+        modelSource = blob ? {file: blob instanceof File ? blob : new File([blob], fileName(path)), name: (blob as File).name || fileName(path)}
+            : {url: path, name: fileName(path)}
         // a local file (QuickLook, opened in the app): its preview is painted before the import blocks the page;
         // a URL: shown while it downloads
         if(typeof url === 'string') showEarlyBlendPreview(canvasContainer, url, path)
@@ -580,6 +590,7 @@ async function init() {
 
     const removeModel = ()=>{
         if(states.isLoadingFile) return
+        modelSource = null
         viewer.canvas.blur()
         viewer.scene.disposeSceneModels(true)
         clearBlendPreview()
@@ -619,7 +630,62 @@ async function init() {
         states.postProcessing = false
     }
 
+    // Share file: the system share sheet with the model's own file when that file is the whole model (exact, and any
+    // app opens it), else the scene exported as one GLB: formats that point to other files (a .gltf with its .bin and
+    // textures, an .obj with its .mtl) and models dropped as several files. Safari only opens the share sheet right
+    // after a tap, so the file is prepared when the popup opens, before the tap.
+    const selfContained = ['glb', 'blend', 'usdz', 'stl', 'ply', '3mf', '3dm', 'fbx', 'splat', 'drc', 'pcd', 'xyz', 'vox',
+        'amf', 'gcode', 'vtk', 'b3dm', 'i3dm', 'pnts', 'cmpt']
+    const canShareFiles = typeof navigator.canShare === 'function' &&
+        navigator.canShare({files: [new File([''], 'model.glb', {type: 'model/gltf-binary'})]})
+    let sharedFile: Promise<File|null> = Promise.resolve(null)
+    const prepareShareFile = async (): Promise<File|null> => {
+        const source = modelSource
+        const whole = !!source && !source.several && selfContained.includes(source.name.split('.').pop()?.toLowerCase() ?? '')
+        if(whole && source.file) return source.file
+        if(whole && source.url) {
+            try {
+                const res = await fetch(source.url) // loaded a moment ago: from the browser cache
+                if(res.ok) return new File([await res.blob()], source.name)
+            } catch (e) { console.warn('Share: could not read the original file, exporting instead', e) }
+        }
+        const blob = await viewer.exportScene({format: 'glb'})
+        if(!blob) return null
+        return new File([blob], (source?.name ?? 'model').replace(/\.[^.]+$/, '') + '.glb', {type: 'model/gltf-binary'})
+    }
+    const shareFile = async ()=>{
+        const file = await sharedFile
+        if(!file) return
+        try {
+            await navigator.share({files: [file], title: file.name})
+            track('share')
+        } catch (e) {
+            if((e as Error)?.name !== 'AbortError') console.error('Share file failed:', e)
+        }
+    }
+    const shareLinkNative = async ()=>{
+        const url = elements['share-popup-input'].value
+        if(!url.startsWith('http')) return
+        try {
+            await navigator.share({url, title: '3D model'})
+        } catch (e) {
+            if((e as Error)?.name !== 'AbortError') console.error('Share link failed:', e)
+        }
+    }
+
     const handleShare = async ()=>{
+        elements['share-file-section'].style.display = canShareFiles ? 'block' : 'none'
+        elements['share-link-native-button'].style.display = typeof navigator.share === 'function' ? 'inline-flex' : 'none'
+        if(canShareFiles){
+            const button = elements['share-file-button']
+            button.disabled = true
+            button.textContent = 'Preparing the file…'
+            sharedFile = prepareShareFile().catch(e => { console.error('Share: could not prepare the file', e); return null })
+            sharedFile.then(file => {
+                button.disabled = !file
+                button.textContent = file ? 'Share file…' : 'The file could not be prepared'
+            })
+        }
         // Reset to step 1 and show modal
         elements['share-step-1'].style.display = 'block'
         elements['share-step-2'].style.display = 'none'
@@ -675,12 +741,16 @@ async function init() {
     // the dropzone handles both: a drag and drop (native 'drop' event) and the file picker of promptForFile ('change')
     dropzone.addEventListener('drop', (e)=> {
         loadReport.end() // begun by the importer's 'importFiles' event
+        const files = [...e.files.values()]
+        modelSource = files.length === 1 ? {file: files[0], name: files[0].name} : {name: files[0]?.name ?? 'model', several: true}
         track('model_open', e.nativeEvent?.type === 'drop' ? 'drop' : 'file')
     })
     elements['close-button'].onclick = removeModel
     elements['share-button'].onclick = handleShare
     elements['share-generate-button'].onclick = generateShareLink
     elements['share-new-link-button'].onclick = handleShare
+    elements['share-file-button'].onclick = shareFile
+    elements['share-link-native-button'].onclick = shareLinkNative
     elements['enter-url-load-button'].onclick = ()=>loadEnteredUrl()
     elements['enter-url-input'].onkeydown = (ev)=>{
         if(ev.key === 'Enter') loadEnteredUrl()
