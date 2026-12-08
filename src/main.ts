@@ -195,11 +195,11 @@ function setDarkMode(dark = false, save = false){
         elements['light-mode-svg'].style.display = 'none'
     }
     states.darkMode = dark
-    if(save) localStorage.theme = dark ? 'dark' : 'light'
+    if(save) localStorage.appearance = dark ? 'dark' : 'light'
 }
 // no choice saved: follow the system's appearance when it changes (an iPhone's automatic dark mode at sunset)
 window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e)=>{
-    if(localStorage.theme === undefined && !checkQL) setDarkMode(e.matches)
+    if(localStorage.appearance === undefined && !checkQL) setDarkMode(e.matches)
 })
 
 async function showAlert(title: string, description: string){

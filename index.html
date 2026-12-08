@@ -36,8 +36,10 @@
     <meta name="theme-color" content="#131416" media="(prefers-color-scheme: dark)">
 
     <script>
-        let hasTheme = localStorage.theme !== undefined;
-        let theme = (hasTheme && !window.quicklook) ? localStorage.theme : (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        // the user's choice (the dark mode toggle); without one, the system's appearance. 'appearance', not the old
+        // 'theme', which was saved on every load, so it never meant a choice
+        let hasTheme = localStorage.appearance !== undefined;
+        let theme = (hasTheme && !window.quicklook) ? localStorage.appearance : (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
         // On page load or when changing themes, best to add inline in `head` to avoid FOUC
         if (theme === 'dark') {
             document.documentElement.classList.add('dark')
