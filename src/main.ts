@@ -726,7 +726,7 @@ async function init() {
         const whole = originalIsWhole()
         elements['share-kind-original'].disabled = !whole
         elements['share-original-name'].textContent = whole ? modelSource!.name
-            : modelSource?.several ? 'Several files: share it converted' : 'Points to other files: share it converted'
+            : modelSource?.several ? 'Several files: share the optimized GLB' : 'Points to other files: share the optimized GLB'
         elements['share-file-button'].style.display = canShareFiles ? 'inline-flex' : 'none'
         elements['share-download-button'].style.display = shareSheetSaves ? 'none' : 'inline-flex'
         elements['share-link-native-button'].style.display = typeof navigator.share === 'function' ? 'inline-flex' : 'none'

@@ -207,7 +207,7 @@
             <div id="share-popup-title" class="popup-title">Share this model</div>
             <!-- Step 1: Encryption options -->
             <div id="share-step-1" style="display: block;" class="w-full">
-                <!-- what to share: the model's own file, or the scene converted to one GLB (src/main.ts, share) -->
+                <!-- what to share: the model's own file, or the scene as one optimized GLB (src/main.ts, share) -->
                 <div class="share-kinds" role="radiogroup" aria-label="What to share">
                     <label class="share-kind">
                         <input type="radio" name="share-kind" value="original" id="share-kind-original"/>
@@ -215,7 +215,7 @@
                     </label>
                     <label class="share-kind">
                         <input type="radio" name="share-kind" value="glb" id="share-kind-glb"/>
-                        <span><b>Converted to GLB</b><small>One file that opens in most 3D apps, and can have a password</small></span>
+                        <span><b>Optimized GLB</b><small>One file that opens in most 3D apps, and can have a password</small></span>
                     </label>
                 </div>
                 <div class="btn-row share-file-actions">
@@ -227,7 +227,7 @@
                 <form class="share-form" onsubmit="return false">
                     <label class="checkbox-row" id="share-encrypt-row">
                         <input type="checkbox" id="share-encrypt-checkbox"/>
-                        <span>Protect with a password <small class="share-encrypt-note">(converted GLB only)</small></span>
+                        <span>Protect with a password <small class="share-encrypt-note">(optimized GLB only)</small></span>
                     </label>
                     <div class="popup-input">
                         <input type="password" id="share-password-input" style="display: none;" placeholder="Password" autocomplete="new-password"/>
