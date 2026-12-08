@@ -228,8 +228,11 @@ const checkTauri = nativeWrapper.check()
 const checkQL = nativeWrapper.checkQL()
 
 // The Draco decoder and the Basis transcoder ship with the page (libs/, vite.config.ts), so Draco and KTX2 files open
-// offline. Not in QuickLook: its page can read only its own file (quicklookjs loadFileURL), so it keeps the CDN.
-if(!checkQL){
+// offline. Not in the Mac's QuickLook: its page can read only its own file (quicklookjs loadFileURL), so it keeps the
+// CDN. The iOS preview serves the page with all its files (ql3d://app/, PreviewViewController.swift), and its sandbox
+// has no network, so it uses them like the app.
+const pageHasItsFiles = !checkQL || location.protocol === 'ql3d:'
+if(pageHasItsFiles){
     DRACOLoader2.DRACO_LIBRARY_PATH = new URL('./libs/draco/', location.href).href
     KTX2LoadPlugin.TRANSCODER_LIBRARY_PATH = new URL('./libs/basis/', location.href).href
 }
@@ -343,8 +346,8 @@ elements['download-button-win'].onclick = ()=> downloadApp('win')
 // const darkColor = '#0e0e10'
 // const lightColor = '#e5e5e7'
 const handleEscapeKey = !checkQL
-// shipped with the page (public/env, CC0 from Poly Haven), so the lighting works offline; QuickLook keeps the CDN (above)
-const envMap = getUrlQueryParam('env') ?? (checkQL ? 'https://threejs.org/examples/textures/equirectangular/venice_sunset_1k.hdr'
+// shipped with the page (public/env, CC0 from Poly Haven), so the lighting works offline; the Mac's QuickLook keeps the CDN (above)
+const envMap = getUrlQueryParam('env') ?? (!pageHasItsFiles ? 'https://threejs.org/examples/textures/equirectangular/venice_sunset_1k.hdr'
     : new URL('./env/venice_sunset_1k.hdr', location.href).href)
 
 elements['enter-url-button'].onclick = ()=> showModal('enter-url-popup')

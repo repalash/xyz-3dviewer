@@ -18,6 +18,8 @@ final class PreviewViewController: UIViewController, QLPreviewingController, WKS
     /// device shows its reason in the preview, instead of Quick Look's generic one)
     private let status = UILabel()
     private var pageReady = false
+    /// the page's last error, shown if it never gets ready
+    private var lastPageError: String?
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -56,13 +58,12 @@ final class PreviewViewController: UIViewController, QLPreviewingController, WKS
         ])
     }
 
+    // on the main thread (WebKit's delegate and message callbacks are), so it can't race the page's ready message
     private func show(_ message: String) {
         NSLog("3D Viewer preview: %@", message)
-        DispatchQueue.main.async {
-            self.status.text = message
-            self.status.isHidden = false
-            self.view.bringSubviewToFront(self.status)
-        }
+        status.text = message
+        status.isHidden = false
+        view.bringSubviewToFront(status)
     }
 
     override func viewDidDisappear(_ animated: Bool) {
@@ -80,7 +81,7 @@ final class PreviewViewController: UIViewController, QLPreviewingController, WKS
         // still nothing from the page after a while: say so (the page reports its own errors in the status too)
         DispatchQueue.main.asyncAfter(deadline: .now() + 12) { [weak self] in
             guard let self, !self.pageReady else { return }
-            self.show("The 3D preview is taking long to load.")
+            self.show("The 3D preview is taking long to load." + (self.lastPageError.map { "\n" + $0 } ?? ""))
         }
     }
 
@@ -96,8 +97,8 @@ final class PreviewViewController: UIViewController, QLPreviewingController, WKS
         case "error":
             let message = String(describing: body?["message"] ?? "")
             NSLog("3D Viewer preview: page error: %@", message)
-            // a page that never got ready shows its first errors; once it has drawn, warnings stay in the log
-            if !pageReady && !message.hasPrefix("warn") { show("The 3D preview failed:\n" + message) }
+            // kept for the slow-load message: the page shows its own error cards, and many errors are harmless
+            if !message.hasPrefix("warn") { lastPageError = message }
             replyHandler(nil, nil)
         default:
             replyHandler(nil, "unknown message")
@@ -133,20 +134,26 @@ final class PreviewViewController: UIViewController, QLPreviewingController, WKS
       },
     };
     // the page's errors and warnings go to the system log (Console.app, xcrun simctl spawn booted log stream)
+    // an Error by its message and stack, an object as JSON: String() gives "undefined" or "[object Object]"
+    const text = (a) => {
+      if (a instanceof Error) return a.message + (a.stack ? "\n" + a.stack.split("\n").slice(0, 4).join("\n") : "");
+      if (a && typeof a === "object") { try { return JSON.stringify(a).slice(0, 500); } catch { return String(a); } }
+      return String(a);
+    };
     for (const level of ["error", "warn"]) {
       const original = console[level].bind(console);
       console[level] = (...args) => {
         original(...args);
         try {
-          webkit.messageHandlers.quicklook.postMessage({ action: "error", message: level + ": " + args.map(String).join(" ") });
+          webkit.messageHandlers.quicklook.postMessage({ action: "error", message: level + ": " + args.map(text).join(" ") });
         } catch {}
       };
     }
     window.addEventListener("error", (event) => {
-      webkit.messageHandlers.quicklook.postMessage({ action: "error", message: String(event.message) });
+      webkit.messageHandlers.quicklook.postMessage({ action: "error", message: String(event.message) + " (" + event.filename + ":" + event.lineno + ")" });
     });
     window.addEventListener("unhandledrejection", (event) => {
-      webkit.messageHandlers.quicklook.postMessage({ action: "error", message: String(event.reason) });
+      webkit.messageHandlers.quicklook.postMessage({ action: "error", message: "unhandled rejection: " + text(event.reason) });
     });
     """
 }
