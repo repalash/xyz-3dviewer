@@ -136,7 +136,7 @@ final class PreviewViewController: UIViewController, QLPreviewingController, WKS
     // the page's errors and warnings go to the system log (Console.app, xcrun simctl spawn booted log stream)
     // an Error by its message and stack, an object as JSON: String() gives "undefined" or "[object Object]"
     const text = (a) => {
-      if (a instanceof Error) return a.message + (a.stack ? "\n" + a.stack.split("\n").slice(0, 4).join("\n") : "");
+      if (a instanceof Error) return a.message + (a.stack ? "\\n" + a.stack.split("\\n").slice(0, 4).join("\\n") : "");
       if (a && typeof a === "object") { try { return JSON.stringify(a).slice(0, 500); } catch { return String(a); } }
       return String(a);
     };

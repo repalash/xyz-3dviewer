@@ -22,6 +22,7 @@ if (!team) throw new Error('APPLE_TEAM_ID is not set (.env)')
 const buildNumber = process.env.IOS_BUILD_NUMBER || execSync('git rev-list --count HEAD').toString().trim()
 
 sh('node src-tauri/scripts/generate-Info-plist.mjs')
+sh('node src-tauri/scripts/check-ios-preview-bridge.mjs')
 sh(`npx tauri ios build --export-method app-store-connect --build-number ${buildNumber}`, {APPLE_DEVELOPMENT_TEAM: team, CI: 'true'})
 
 const ipaDir = 'src-tauri/gen/apple/build/arm64'
