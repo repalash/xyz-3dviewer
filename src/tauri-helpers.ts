@@ -4,6 +4,21 @@ import {ask, /*message*/} from '@tauri-apps/plugin-dialog'
 import {open as openShell} from '@tauri-apps/plugin-shell'
 import {convertFileSrc, invoke} from '@tauri-apps/api/core'
 import {platform} from '@tauri-apps/plugin-os'
+import {error as logError, warn as logWarn} from '@tauri-apps/plugin-log'
+
+// In the app, the page's uncaught errors and its console errors and warnings also go to the app's log file
+// (<app data>/logs/3d-viewer.log): the web inspector isn't at hand on a phone, a simulator or a user's Mac.
+if((window as any).__TAURI__ && !(window as any).quicklook){
+    const text = (a: unknown) => a instanceof Error ? a.message + (a.stack ? '\n' + a.stack.split('\n').slice(0, 5).join('\n') : '')
+        : typeof a === 'object' && a ? (()=>{ try { return JSON.stringify(a).slice(0, 500) } catch { return String(a) } })() : String(a)
+    const forward = (log: (m: string)=>Promise<void>, m: string) => { log(m).catch(()=>{}) }
+    window.addEventListener('error', e => forward(logError, `[page] ${e.message} (${e.filename}:${e.lineno})`))
+    window.addEventListener('unhandledrejection', e => forward(logError, '[page] unhandled rejection: ' + text(e.reason)))
+    for (const [level, log] of [['error', logError], ['warn', logWarn]] as const) {
+        const original = console[level].bind(console)
+        console[level] = (...args: unknown[]) => { original(...args); forward(log, '[page] ' + args.map(text).join(' ')) }
+    }
+}
 // import {relaunch} from "@tauri-apps/plugin-process";
 
 /**

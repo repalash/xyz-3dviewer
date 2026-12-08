@@ -47,7 +47,8 @@
             "core:path:default",
             "core:resources:default",
             "core:window:default",
-            "os:allow-platform"
+            "os:allow-platform",
+            "log:default"
           ]
         },
         {
