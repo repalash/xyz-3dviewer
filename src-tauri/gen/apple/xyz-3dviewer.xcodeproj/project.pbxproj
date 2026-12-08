@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		2B8203BFEE860DFC45396DF6 /* PreviewViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 382CAFF17D4AC679F54E8D1C /* PreviewViewController.swift */; };
+		400DEF58C95DE926F4BD1C36 /* QuickLook.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 7F19C280FAD72E48D2636DED /* QuickLook.framework */; };
 		5A1797041A451D2D0AF3DA48 /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = DAC37F3D935B29A2385A5B41 /* LaunchScreen.storyboard */; };
 		6327FC6C429C8E894F4D365A /* CoreGraphics.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = B24232254351DF2970857141 /* CoreGraphics.framework */; };
 		84F024481E6FDFB5A54FC2DE /* Security.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 67DD4F93517DEBE445D9367C /* Security.framework */; };
@@ -18,6 +19,8 @@
 		C3D7CC6D673C2B23F6103115 /* main.mm in Sources */ = {isa = PBXBuildFile; fileRef = D8A77C39F53D04989B8E0EEC /* main.mm */; };
 		C73EF11EAFDCA0B31C54BC47 /* assets in Resources */ = {isa = PBXBuildFile; fileRef = 262338E1A34E84F25AF414F6 /* assets */; };
 		CDB2A1AE6E02A67D92B7F38C /* libapp.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 2FE73BD9928E65FB25C82E2E /* libapp.a */; };
+		CF83ED48B5A7BC1961681F7B /* WebKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = F51049CB4AA39936EE5D3E24 /* WebKit.framework */; };
+		E112ED37BAF1E67B37103041 /* UIKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = EDFB628079863451BC9C6303 /* UIKit.framework */; };
 		E5A860256BAF9E647120CA2F /* PreviewExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 0ACB73CA6AAF9B36372F4BB3 /* PreviewExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		ED4AD8365B4345E5377B8B10 /* Metal.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 9D6564940A112431DC366436 /* Metal.framework */; };
 		F7399874620CC2363C32D118 /* UIKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = EDFB628079863451BC9C6303 /* UIKit.framework */; };
@@ -57,6 +60,7 @@
 		4D66515790B9053EFA23BB3A /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		67DD4F93517DEBE445D9367C /* Security.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Security.framework; path = System/Library/Frameworks/Security.framework; sourceTree = SDKROOT; };
 		797798830D070BD5FEEBD342 /* xyz-3dviewer_iOS.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = "xyz-3dviewer_iOS.entitlements"; sourceTree = "<group>"; };
+		7F19C280FAD72E48D2636DED /* QuickLook.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = QuickLook.framework; path = System/Library/Frameworks/QuickLook.framework; sourceTree = SDKROOT; };
 		901407508993960C3ECC4F7F /* bindings.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = bindings.h; sourceTree = "<group>"; };
 		916267340C075AE6C1635EA6 /* dist */ = {isa = PBXFileReference; lastKnownFileType = folder; name = dist; path = ../../../dist; sourceTree = SOURCE_ROOT; };
 		921CB101731FAFC0BA65E265 /* lib.rs */ = {isa = PBXFileReference; path = lib.rs; sourceTree = "<group>"; };
@@ -85,6 +89,16 @@
 				84F024481E6FDFB5A54FC2DE /* Security.framework in Frameworks */,
 				F7399874620CC2363C32D118 /* UIKit.framework in Frameworks */,
 				8D93E3FE3F492CD78A362C6A /* WebKit.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		918323BEC2E0D1E0B2D2D9E0 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				400DEF58C95DE926F4BD1C36 /* QuickLook.framework in Frameworks */,
+				E112ED37BAF1E67B37103041 /* UIKit.framework in Frameworks */,
+				CF83ED48B5A7BC1961681F7B /* WebKit.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -142,6 +156,7 @@
 				9D6564940A112431DC366436 /* Metal.framework */,
 				A31E38BB17FBF6BE80D8884C /* MetalKit.framework */,
 				48C3194A28FEDE6C756E1E9C /* QuartzCore.framework */,
+				7F19C280FAD72E48D2636DED /* QuickLook.framework */,
 				67DD4F93517DEBE445D9367C /* Security.framework */,
 				EDFB628079863451BC9C6303 /* UIKit.framework */,
 				F51049CB4AA39936EE5D3E24 /* WebKit.framework */,
@@ -200,6 +215,7 @@
 			buildPhases = (
 				F241C8F4CE557D3E7E401F8A /* Sources */,
 				C24CAA6418D5B09C53591AB8 /* Resources */,
+				918323BEC2E0D1E0B2D2D9E0 /* Frameworks */,
 			);
 			buildRules = (
 			);
