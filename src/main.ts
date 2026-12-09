@@ -700,6 +700,7 @@ async function init() {
         }
         if(enable) for (const plugin of heavyEffects) viewer.getPlugin(plugin.PluginType)?.enable('performance')
         states.postProcessing = enable
+        elements['post-process-toggle-button'].setAttribute('aria-pressed', String(enable))
     }
 
     // heavy screen-space effects start off in quicklook (tight time and memory limits) and on phones and tablets.
@@ -710,6 +711,8 @@ async function init() {
         for (const plugin of heavyEffects) viewer.getPlugin(plugin.PluginType)?.disable('performance')
         states.postProcessing = false
     }
+    // the button shows whether the effects are on (the iOS toolbar tints it)
+    elements['post-process-toggle-button'].setAttribute('aria-pressed', String(states.postProcessing))
 
     // Share: the model's own file ("original", when that file is the whole model: glb, blend, usdz, stl...) or the
     // scene converted to one GLB. Formats that point to other files (a .gltf with its .bin and textures, an .obj with

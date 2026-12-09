@@ -287,3 +287,11 @@ html.ios .no-3d-notice p { font-size: 15px; line-height: 20px; letter-spacing: -
 html.ios .no-3d-notice b { font-size: 17px; line-height: 22px; letter-spacing: -.41px; color: var(--ios-label); }
 html.ios .no-3d-notice svg { width: 22px; height: 22px; color: #ff3b30; }
 
+/* tap feedback: the highlight iOS gives a button while it is pressed */
+html.ios .ios-round, html.ios #ios-toolbar .corner-button, html.ios .ios-btn, html.ios .ios-card, html.ios .ios-text-button {
+  -webkit-tap-highlight-color: transparent;
+  transition: transform .12s ease, background-color .15s ease, opacity .15s ease;
+}
+html.ios .ios-round:active, html.ios #ios-toolbar .corner-button:active { transform: scale(.92); background-color: var(--ios-fill); }
+html.ios .ios-text-button:active { opacity: .5; }
+
