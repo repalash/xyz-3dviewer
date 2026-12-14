@@ -1,0 +1,8 @@
+3D Viewer opens 3D model files. No account or sign-in is needed, and there are no in-app purchases.
+
+To try it:
+1. On the start screen, tap a model under Try a Sample (it downloads an example file).
+2. In the Files app, tap a .glb, .stl or .usdz file: the app's Quick Look extension shows the model in the preview. "Open in 3D Viewer" or Share > 3D Viewer opens it in the app.
+3. With a model open, the share button offers the original file, an optimized GLB, or a link.
+
+What the app adds beyond a website: a Quick Look preview extension for 3D files in Files, Mail and other apps; it registers as an opener for 28 3D file types and opens them in place; models open offline (decoders and lighting are bundled); sharing uses the iOS share sheet.

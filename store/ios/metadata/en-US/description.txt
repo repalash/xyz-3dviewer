@@ -1,0 +1,22 @@
+Someone sends you a 3D file: a .glb from a designer, a Blender scene, a scan from an app you've never heard of. Tap it, and there it is. Spin it, zoom in, look around. No account, no setup.
+
+28 FORMATS
+GLB and glTF, Blender (.blend), USDZ, STL, OBJ, FBX, Collada, PLY, 3MF, Rhino (.3dm), point clouds, Gaussian splats, MagicaVoxel, LDraw brick models, G-code, 3D Tiles and more.
+
+PREVIEWS WHERE YOUR FILES ARE
+Tap a 3D file in Files, Mail or WhatsApp and the model shows right in the preview. Open it in 3D Viewer from there, or from any app's share sheet.
+
+BLENDER FILES, NO BLENDER NEEDED
+.blend files open with their modifiers, materials and lights, from the same view Blender shows when you open them.
+
+LOOKS GOOD FROM THE START
+Studio lighting and soft reflections, or the file's own lights when it brings them. In light and dark mode.
+
+PRIVATE BY DESIGN
+Files open on your iPhone or iPad and never leave it. No ads, no tracking, no sign-in. Most files open offline.
+
+SHARE IT YOUR WAY
+Send the original file, an optimized GLB that opens in most 3D apps, or a link that opens the model in any browser.
+
+FREE AND OPEN SOURCE
+Made with threepipe, the open-source 3D framework. The app's code is on GitHub: github.com/repalash/xyz-3dviewer

@@ -580,6 +580,10 @@ async function init() {
 
     const interactionPrompt = viewer.getPlugin(InteractionPromptPlugin)!
     interactionPrompt.disable('viewer') // Start disabled
+    // store screenshots (scripts/store-screenshots): ?screenshot on the website gives the script the viewer, to place
+    // the camera, and leaves out the hand animation, which turns it
+    const screenshotMode = !native && getUrlQueryParam('screenshot') !== null
+    if(screenshotMode) (window as any).viewer = viewer
 
     const gltfAnim = viewer.getPlugin(GLTFAnimationPlugin)!
     gltfAnim.autoplayOnLoad = true
@@ -1013,7 +1017,7 @@ async function init() {
         }
         toggleSpinner(false)
         loadReport.previewReplaced(showBlendPreview(document.getElementById('webgi-canvas-container')!, viewer.scene.modelRoot, checkQL))
-        if(interactionPrompt && !checkQL) interactionPrompt.enable('viewer') // no hand animation in quicklook
+        if(interactionPrompt && !checkQL && !screenshotMode) interactionPrompt.enable('viewer') // no hand animation in quicklook
         elements['share-button'].style.display = 'block'
         elements['post-process-toggle-button'].style.display = 'block'
         document.documentElement.classList.add('has-model')
