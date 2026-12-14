@@ -100,7 +100,8 @@ def main():
             # Cloudflare turns away Python's default user agent
             urllib.request.urlopen(urllib.request.Request(privacy, method='HEAD', headers={'User-Agent': 'Mozilla/5.0 (compatible; 3dviewer-store-push)'}), timeout=20)
         except Exception as e:
-            sys.exit(f'{privacy} is not online ({e}): deploy the website first')
+            print(f'privacy policy URL not changed: {privacy} is not online ({e}); deploy the website, then run this again')
+            privacy = None
     info_attrs = {'name': text(md + 'name.txt'), 'subtitle': text(md + 'subtitle.txt'), **({'privacyPolicyUrl': privacy} if privacy else {})}
     changes = [
         ('appInfoLocalizations', info_loc['id'], info_attrs),
