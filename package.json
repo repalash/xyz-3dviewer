@@ -73,6 +73,7 @@
     "url": "git://github.com/repalash/xyz-3dviewer.git"
   },
   "dependencies": {
-    "@tauri-apps/plugin-log": "^2.10.2"
+    "@tauri-apps/plugin-log": "^2.10.2",
+    "@tauri-apps/plugin-opener": "^2.7.3"
   }
 }

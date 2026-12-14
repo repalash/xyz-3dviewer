@@ -4,6 +4,7 @@ import {ask, /*message*/} from '@tauri-apps/plugin-dialog'
 import {open as openShell} from '@tauri-apps/plugin-shell'
 import {convertFileSrc, invoke} from '@tauri-apps/api/core'
 import {platform} from '@tauri-apps/plugin-os'
+import {openUrl} from '@tauri-apps/plugin-opener'
 import {error as logError, warn as logWarn} from '@tauri-apps/plugin-log'
 
 // In the app, the page's uncaught errors and its console errors and warnings also go to the app's log file
@@ -33,6 +34,11 @@ function openedFileUrl(path: string) {
 
 export const nativeWrapper = {
     check: ()=> !!window.__TAURI__,
+    /** opens a web page or a mail link outside the page: in the app with the system (Safari, Mail), on the website in a new tab */
+    openExternal: (url: string)=> {
+        if(window.__TAURI__) openUrl(url).catch(e => console.error('could not open', url, e))
+        else window.open(url, '_blank', 'noopener')
+    },
     checkQL: ()=> !!window.quicklook,
     /** the app's platform ('macos', 'ios', ...), undefined outside the app */
     platform: ()=> {

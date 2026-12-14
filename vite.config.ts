@@ -1,3 +1,4 @@
+import {fileURLToPath} from 'node:url'
 import { defineConfig, type Plugin } from "vite";
 import { viteSingleFile } from 'vite-plugin-singlefile'
 import { readFileSync } from 'node:fs'
@@ -73,6 +74,12 @@ export default defineConfig(async () => ({
     cssCodeSplit: false,
     assetsInlineLimit: 100000000,
     rollupOptions: {
+      // the website also has the privacy policy and terms pages (/privacy, /terms); the app is one page
+      input: isTauri ? undefined : {
+        main: fileURLToPath(new URL('./index.html', import.meta.url)),
+        privacy: fileURLToPath(new URL('./privacy.html', import.meta.url)),
+        terms: fileURLToPath(new URL('./terms.html', import.meta.url)),
+      },
       output: {
         // manualChunks: () => "everything.js",
       },

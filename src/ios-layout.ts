@@ -1,4 +1,5 @@
 import {featuredSamples} from './sample-files.ts'
+import {nativeWrapper} from './tauri-helpers.ts'
 
 /**
  * The iOS app's layout, in Apple's style (iOS 26 and later; sizes measured from Apple's own components on iOS 27):
@@ -68,10 +69,19 @@ function setupMoreMenu(root: HTMLElement) {
     }
     const moon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg>'
     const globe = '<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8.8"/><path d="M3.2 12h17.6M12 3.2c2.4 2.5 3.6 5.4 3.6 8.8s-1.2 6.3-3.6 8.8c-2.4-2.5-3.6-5.4-3.6-8.8s1.2-6.3 3.6-8.8z"/></g></svg>'
+    const hand = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 13V6.5a1.5 1.5 0 0 1 3 0V12m0-6.5V5a1.5 1.5 0 0 1 3 0v7m0-5.5a1.5 1.5 0 0 1 3 0V14a7 7 0 0 1-7 7h-.6a6 6 0 0 1-4.6-2.2L3 16.2a1.5 1.5 0 0 1 2.2-2L8 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+    const doc = '<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M7 3h7l5 5v11a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M14 3v5h5M9 13h6M9 17h6" stroke-linecap="round"/></g></svg>'
+    const separator = document.createElement('div')
+    separator.className = 'ios-menu-separator'
     menu.append(
         item('Dark Appearance', moon, () => document.getElementById('dark-toggle-button')?.click()),
-        item('3dviewer.dev', globe, () => window.open('https://3dviewer.dev/', '_blank')),
+        separator,
+        item('Privacy Policy', hand, () => nativeWrapper.openExternal('https://3dviewer.dev/privacy')),
+        item('Terms of Use', doc, () => nativeWrapper.openExternal('https://3dviewer.dev/terms')),
+        item('3dviewer.dev', globe, () => nativeWrapper.openExternal('https://3dviewer.dev/')),
     )
+    // the privacy row of the start screen opens the policy
+    root.querySelector('.ios-privacy')?.addEventListener('click', () => nativeWrapper.openExternal('https://3dviewer.dev/privacy'))
     root.querySelector('.ios-start')?.append(menu)
     const close = () => { menu.hidden = true; button.setAttribute('aria-expanded', 'false') }
     button.addEventListener('click', (e) => {

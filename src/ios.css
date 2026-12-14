@@ -310,3 +310,7 @@ html.ios .ios-text-button:active { opacity: .5; }
   .ios-card-art img { width: 164px; height: 164px; }
   .ios-menu { right: 32px; }
 }
+.ios-menu-separator { height: 8px; margin: 4px -6px; background: var(--ios-fill); opacity: .5; }
+.ios-privacy { cursor: pointer; }
+.ios-privacy:active { opacity: .7; }
+

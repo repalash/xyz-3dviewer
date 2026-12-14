@@ -140,6 +140,8 @@
     </div>
     <!-- the drop screen: one of the <template id="design-*"> below is put here (src/designs.ts) -->
     <div id="canvas-overlay" style="display: none; opacity: 0;"></div>
+    <!-- the website's legal pages, under the drop screen (not in the apps, which link them from their menu) -->
+    <nav class="legal-links web-only" aria-label="Legal"><a href="/privacy">Privacy</a><a href="/terms">Terms</a></nav>
     <!-- shown when WebGL can't start (src/main.ts, startWithout3D) -->
     <div id="no-3d-notice" class="no-3d-notice" role="alert" hidden>
         <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="10" cy="10" r="7.25"/><path stroke-linecap="round" d="M10 6.5v4.25M10 13.5v.01"/></svg>
