@@ -13,7 +13,7 @@ LOOKS GOOD FROM THE START
 Studio lighting and soft reflections, or the file's own lights when it brings them. In light and dark mode.
 
 PRIVATE BY DESIGN
-Files open on your iPhone or iPad and never leave it. No ads, no tracking, no sign-in. Most files open offline.
+Files open on your iPhone or iPad and stay there, unless you share them. No ads, no tracking, no sign-in. Most files open offline.
 
 SHARE IT YOUR WAY
 Send the original file, an optimized GLB that opens in most 3D apps, or a link that opens the model in any browser.

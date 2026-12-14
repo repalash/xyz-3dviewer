@@ -232,7 +232,7 @@
                     <button type="button" class="btn btn-secondary" id="share-download-button">Download</button>
                 </div>
                 <div class="share-or"><span>or make a link</span></div>
-                <p class="popup-text">Opens the model on 3dviewer.dev. It is uploaded and deleted after 2 weeks.</p>
+                <p class="popup-text">Opens the model on 3dviewer.dev. It is uploaded and deleted after 7 days.</p>
                 <form class="share-form" onsubmit="return false">
                     <label class="checkbox-row" id="share-encrypt-row">
                         <input type="checkbox" id="share-encrypt-checkbox"/>
@@ -249,7 +249,7 @@
             </div>
             <!-- Step 2: Show generated link -->
             <div id="share-step-2" style="display: none;" class="w-full">
-                <p class="popup-text">Anyone with this link can open the model. It stops working after 2 weeks.</p>
+                <p class="popup-text">Anyone with this link can open the model. It stops working after 7 days.</p>
                 <div class="popup-input popup-input-row">
                     <input type="text" readonly id="share-popup-input" placeholder="Creating link..."/>
                     <button type="button" class="btn btn-secondary btn-icon" id="share-copy-button" aria-label="Copy link">
@@ -447,7 +447,7 @@
         <div class="ios-carousel" data-ios-featured></div>
         <div class="ios-privacy">
             <span class="ios-tile" style="background:#34c759"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="currentColor"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" fill="none" stroke="currentColor" stroke-width="2"/></svg></span>
-            <span class="ios-privacy-text">Private by design<small>Files open on this iPhone and never leave it.</small></span>
+            <span class="ios-privacy-text">Private by design<small>Your files stay on your device unless you share them.</small></span>
         </div>
         <!-- the website's download buttons, which every design has; not shown in the app -->
         <div hidden><button type="button" id="download-button-mac"></button><button type="button" id="download-button-win"></button></div>
