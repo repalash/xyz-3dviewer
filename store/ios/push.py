@@ -3,7 +3,7 @@
 Puts the App Store listing in store/ios into App Store Connect, without submitting anything for review:
   npm run store:push -- [--screenshots <dir>] [--what-to-test <build number>] [--dry-run]
 
-- metadata/en-US: name.txt, subtitle.txt (app info), description.txt, keywords.txt, promotional_text.txt (the
+- metadata/en-US: name.txt, subtitle.txt, privacy_url.txt (app info; the policy must be online), description.txt, keywords.txt, promotional_text.txt (the
   version being prepared), fastlane's layout
 - review/notes.txt: the App Review notes; the contact is copied from TestFlight's review contact (set in App Store
   Connect), so no phone number or email is kept here
@@ -94,13 +94,21 @@ def main():
     md = 'metadata/en-US/'
     info_loc = check(*api('GET', f"/v1/appInfos/{info['id']}/appInfoLocalizations"), 'app info localizations')['data'][0]
     ver_loc = check(*api('GET', f"/v1/appStoreVersions/{version['id']}/appStoreVersionLocalizations"), 'version localizations')['data'][0]
+    privacy = text(md + 'privacy_url.txt') if os.path.exists(os.path.join(HERE, md + 'privacy_url.txt')) else None
+    if privacy:  # a policy that isn't online is a rejection: check it answers before sending it
+        try:
+            # Cloudflare turns away Python's default user agent
+            urllib.request.urlopen(urllib.request.Request(privacy, method='HEAD', headers={'User-Agent': 'Mozilla/5.0 (compatible; 3dviewer-store-push)'}), timeout=20)
+        except Exception as e:
+            sys.exit(f'{privacy} is not online ({e}): deploy the website first')
+    info_attrs = {'name': text(md + 'name.txt'), 'subtitle': text(md + 'subtitle.txt'), **({'privacyPolicyUrl': privacy} if privacy else {})}
     changes = [
-        ('appInfoLocalizations', info_loc['id'], {'name': text(md + 'name.txt'), 'subtitle': text(md + 'subtitle.txt')}),
+        ('appInfoLocalizations', info_loc['id'], info_attrs),
         ('appStoreVersionLocalizations', ver_loc['id'], {'description': text(md + 'description.txt'), 'keywords': text(md + 'keywords.txt'),
                                                          'promotionalText': text(md + 'promotional_text.txt')}),
     ]
     beta_loc = check(*api('GET', f'/v1/apps/{app}/betaAppLocalizations'), 'TestFlight localizations')['data'][0]
-    changes.append(('betaAppLocalizations', beta_loc['id'], {'description': text('testflight/description.txt')}))
+    changes.append(('betaAppLocalizations', beta_loc['id'], {'description': text('testflight/description.txt'), **({'privacyPolicyUrl': privacy} if privacy else {})}))
     for kind, id_, attrs in changes:
         print(f'{kind}: ' + ', '.join(attrs))
         if not a.dry_run:
