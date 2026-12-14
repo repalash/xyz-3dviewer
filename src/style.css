@@ -473,3 +473,12 @@ img {
 .quicklook .load-report[data-kind] .lr-icon { color: var(--ink-3); }
 .quicklook .lr-actions, .quicklook .lr-close, .quicklook .lr-details { display: none; }
 .blend-preview-loading { opacity: 0.85; }
+
+/* the website's Privacy and Terms links, bottom right of the drop screen; hidden once a model is open */
+.legal-links {
+  position: absolute; z-index: 45; right: 16px; bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  display: flex; gap: 14px; font-size: 12px; padding: 3px 10px; border-radius: 8px; background: var(--bg);
+}
+.legal-links a { color: var(--ink-3); text-decoration: none; }
+.legal-links a:hover { color: var(--ink); text-decoration: underline; }
+

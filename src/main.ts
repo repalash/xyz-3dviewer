@@ -253,6 +253,8 @@ const _fadeOverlay = async (show: boolean, _timeout = 300)=>{
     if(show) track('view') // sent once per page load, the first time the drop screen shows
     elements['close-button'].style.display = show ? 'none' : 'block'
     elements['github-button'].style.display = !show ? 'none' : 'block'
+    const legalLinks = document.querySelector<HTMLElement>('.legal-links') // the website's Privacy and Terms links
+    if(legalLinks && !native) legalLinks.style.display = show ? '' : 'none'
     let a = elements['canvas-overlay']
     if(show) a.style.display = 'block'
     else a.style.opacity = '0'
