@@ -295,3 +295,18 @@ html.ios .ios-round, html.ios #ios-toolbar .corner-button, html.ios .ios-btn, ht
 html.ios .ios-round:active, html.ios #ios-toolbar .corner-button:active { transform: scale(.92); background-color: var(--ios-fill); }
 html.ios .ios-text-button:active { opacity: .5; }
 
+
+/* iPad (and a wide window): the start screen uses the width: a wider column, a taller hero, bigger sample cards */
+@media (min-width: 700px) {
+  .ios-start { max-width: 880px; padding: 0 32px 48px; }
+  .ios-large-title { padding-top: 8px; }
+  .ios-hero-art { height: 260px; }
+  .ios-hero-art img { transform-origin: center; scale: 1.45; }
+  .ios-hero-body { padding: 20px 24px 24px; }
+  .ios-btn-row { max-width: 520px; }
+  .ios-carousel { margin: 0 -32px; padding: 0 32px 22px; scroll-padding: 0 32px; gap: 16px; }
+  .ios-card { width: 190px; }
+  .ios-card-art { height: 214px; border-radius: 28px; }
+  .ios-card-art img { width: 164px; height: 164px; }
+  .ios-menu { right: 32px; }
+}
