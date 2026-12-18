@@ -4,7 +4,7 @@
 // 1. previews of the models shown on the start screen (transparent, cropped), 2. the app's screens at device size with
 // the safe areas and a status bar, the camera placed by the script (?screenshot), 3. the store frames: each screen in
 // a device frame under a headline, at Apple's sizes. Edit SHOTS below to change what is shown.
-import {mkdirSync, writeFileSync, readFileSync} from 'node:fs'
+import {mkdirSync, writeFileSync, readFileSync, existsSync} from 'node:fs'
 import {createRequire} from 'node:module'
 const require = createRequire(import.meta.url)
 const {chromium} = require(process.env.PW_CORE || 'playwright-core')
@@ -28,8 +28,9 @@ const SHOTS = [
         model: KHRONOS + 'FlightHelmet/glTF/FlightHelmet.gltf', camera: {az: 28, el: 12, fill: 0.9, lift: 0.04}},
     {id: '3-blender', title: 'No Blender needed', sub: '.blend files open at their saved view', appearance: 'light',
         model: 'ToyCar.blend'},
-    // a screen the page can't make: Quick Look in the Files app, taken in the iOS simulator (idb screenshot) and put
-    // in <out>/<device>/raw-4-quicklook.png before running; framed only where it exists
+    // a screen the page can't make: Quick Look in the Files app, taken in the iOS simulator (idb screenshot). The
+    // iPhone one is kept next to this script (raw-4-quicklook-iphone.png); a newer one in <out>/<device>/raw-4-quicklook.png
+    // wins. Framed only where one exists
     {id: '4-quicklook', title: 'Previews right in Files', sub: 'See a 3D file before you open it', appearance: 'light', taken: true},
 ]
 const DEVICES = {
@@ -147,7 +148,10 @@ for (const [device, d] of Object.entries(DEVICES)) {
     const p = await (await browser.newContext({viewport: {width: W, height: H}, deviceScaleFactor: 1})).newPage()
     for (const shot of SHOTS) {
         let raw
-        try { raw = 'data:image/png;base64,' + readFileSync(`${out}/${device}/raw-${shot.id}.png`).toString('base64') } catch { continue }
+        const kept = new URL(`./raw-${shot.id}-${device}.png`, import.meta.url) // a taken screen kept in the repo
+        const file = existsSync(`${out}/${device}/raw-${shot.id}.png`) ? `${out}/${device}/raw-${shot.id}.png` : shot.taken && existsSync(kept) ? kept : null
+        if (!file) continue
+        raw = 'data:image/png;base64,' + readFileSync(file).toString('base64')
         const ipad = device === 'ipad'
         const screenW = ipad ? W * 0.80 : W * 0.78
         await p.setContent(`<html><body style="margin:0;width:${W}px;height:${H}px;overflow:hidden;
