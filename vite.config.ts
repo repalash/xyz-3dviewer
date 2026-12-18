@@ -40,7 +40,8 @@ export default defineConfig(async () => ({
     // minifyHtml()
   ],
   build: {
-    cssCodeSplit: false,
+    // one css file for the single-file app; the website's pages each get their own (the viewer's css locks scrolling)
+    cssCodeSplit: !isTauri,
     assetsInlineLimit: 100000000,
     rollupOptions: {
       // the website also has the privacy policy and terms pages (/privacy, /terms); the app is one page
