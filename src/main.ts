@@ -43,7 +43,8 @@ import {
     NeutralToneMapping,
     UnsignedByteType,
     USDZLoadPlugin,
-    VignettePlugin
+    VignettePlugin,
+    Rhino3dmLoader2,
 } from 'threepipe'
 import {extraImportPlugins} from '@threepipe/plugins-extra-importers'
 // EXT_meshopt_compression: the decoder is bundled (works offline). threepipe's glTF loader uses window.MeshoptDecoder when
@@ -84,7 +85,6 @@ import {mountDesign} from './designs.ts'
 import {setIosModelTitle} from './ios-layout.ts'
 import {track} from './analytics.ts'
 import {LoadReport} from './load-report.ts'
-import {cacheLibraryFor, useCachedLibraries} from './library-cache.ts'
 
 // the drop screen design of this page load (A/B test). Puts its markup in #canvas-overlay, so it runs before the lookups below
 // the iOS app has its own layout (src/ios-layout.ts); not its Quick Look preview, which shows only the model
@@ -232,14 +232,15 @@ elements['spinner-overlay'].style.opacity = '0'
 const checkTauri = nativeWrapper.check()
 const checkQL = nativeWrapper.checkQL()
 
-// The Draco decoder and the Basis transcoder ship with the page (libs/, vite.config.ts), so Draco and KTX2 files open
-// offline. Not in the Mac's QuickLook: its page can read only its own file (quicklookjs loadFileURL), so it keeps the
+// The Draco decoder, the Basis transcoder and the Rhino library ship with the page (libs/, vite.config.ts), so Draco,
+// KTX2 and .3dm files open offline and the app downloads no code. Not in the Mac's QuickLook: its page can read only its own file (quicklookjs loadFileURL), so it keeps the
 // CDN. The iOS preview serves the page with all its files (ql3d://app/, PreviewViewController.swift), and its sandbox
 // has no network, so it uses them like the app.
 const pageHasItsFiles = !checkQL || location.protocol === 'ql3d:'
 if(pageHasItsFiles){
     DRACOLoader2.DRACO_LIBRARY_PATH = new URL('./libs/draco/', location.href).href
     KTX2LoadPlugin.TRANSCODER_LIBRARY_PATH = new URL('./libs/basis/', location.href).href
+    Rhino3dmLoader2.LIBRARY_PATH = new URL('./libs/rhino3dm/', location.href).href
 }
 const native = checkTauri || checkQL
 elements['canvas-overlay'].style.opacity = native ? '0' : '1'
@@ -1058,13 +1059,6 @@ async function init() {
     })
     const envPromise = viewer.setEnvironmentMap(envMap)
     const promises: Promise<any>[] = [envPromise]
-
-    // a .3dm opened: its library (downloaded the first time) is kept for offline use (library-cache.ts)
-    viewer.assetManager.importer.addEventListener('importFile', (e)=>{
-        if(e.state === 'done' && /\.3dm([?#]|$)/i.test(e.path)) cacheLibraryFor('3dm')
-    })
-    // the big decoders saved earlier load from the cache, before any file is opened
-    await useCachedLibraries()
 
     const loadFile = async (op?: { file?: File, path: string, url?: string })=>{
         if(checkQL) setTimeout(revealQuickLook, 1000)

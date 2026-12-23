@@ -30,7 +30,7 @@ export interface ShaderErrorInfo {
     tooManyTextures: boolean
 }
 
-// formats whose decoder is downloaded the first time it is used (library-cache.ts saves it for offline use in the app)
+// formats whose decoder is downloaded when used, in the Mac's QuickLook only (it can't read the page's libs/, main.ts)
 const DOWNLOADED_DECODERS: Record<string, string> = {'3dm': 'Rhino'}
 
 interface Load {
@@ -331,15 +331,13 @@ export class LoadReport {
         const ext = load.ext ? `.${load.ext}` : 'This kind of'
         if (/Unable to find loader/i.test(msgs) || !OPENS.includes(load.ext))
             return `${ext} files can't be opened here. 3D Viewer opens gltf, glb, fbx, obj, stl, blend, usdz and 21 more formats.`
-        // the decoder of the format is downloaded the first time it is used (rhino3dm): it didn't download (offline, or
-        // the CDN failed), though the file itself may have. Before the link reasons: the link isn't the problem
+        // the decoder of the format is downloaded when used (rhino3dm, in the Mac's QuickLook): it didn't download
+        // (offline, or the CDN failed), though the file itself may have. Before the link reasons: the link isn't the problem
         const decoder = DOWNLOADED_DECODERS[load.ext]
         const decoderFailed = /rhino3dm/i.test(msgs) || [...load.partErrors.keys()].some(p => /rhino3dm/i.test(p)) ||
             !load.isUrl && !navigator.onLine
         if (decoder && decoderFailed)
-            return navigator.onLine
-                ? `${decoder} support is downloaded the first time a ${ext} file is opened, and the download failed. Try again in a moment.`
-                : `${decoder} support is downloaded the first time a ${ext} file is opened. Connect to the internet once; after that ${ext} files open offline too.`
+            return `${decoder} support is downloaded for this preview, and ${navigator.onLine ? 'the download failed' : 'there is no internet connection'}. Open the file in 3D Viewer, which has it built in.`
         const status = msgs.match(/responded with (\d{3})/)?.[1]
         if (load.isUrl && status === '404') return 'The link says the file doesn\'t exist (404). Check the address, and that the file is public.'
         if (load.isUrl && (status === '401' || status === '403')) return `The server didn't allow the download (${status}). The file may be private.`
