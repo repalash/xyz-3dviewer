@@ -4,15 +4,21 @@ import { viteSingleFile } from 'vite-plugin-singlefile'
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
 
-// The Draco decoder and the Basis (KTX2) transcoder, served with the page so those files open offline (threepipe
-// loads them from jsDelivr by default; main.ts points DRACOLoader2 and KTX2LoadPlugin at libs/). They come from the
-// installed three.js, so they match its loaders: served by the dev server, emitted into dist/ by builds.
+// The Draco decoder, the Basis (KTX2) transcoder and the Rhino (.3dm) library, served with the page so those files
+// open offline, and so the app never downloads code to run (App Review guideline 2.5.2). threepipe loads them from
+// jsDelivr by default; main.ts points DRACOLoader2, KTX2LoadPlugin and Rhino3dmLoader2 at libs/. Draco and Basis come
+// from the installed three.js, so they match its loaders; rhino3dm is the npm package at the version threepipe's
+// Rhino3dmLoader2 loads (8.0.1, pinned in package.json; three.js's own copy has another wasm). Served by the dev
+// server, emitted into dist/ by builds.
 const threeLibs = path.resolve(import.meta.dirname, 'node_modules/three/examples/jsm/libs')
+const rhinoLib = path.resolve(import.meta.dirname, 'node_modules/rhino3dm')
 const decoderFiles: Record<string, string> = {
-  'libs/draco/draco_wasm_wrapper.js': 'draco/draco_wasm_wrapper.js',
-  'libs/draco/draco_decoder.wasm': 'draco/draco_decoder.wasm',
-  'libs/basis/basis_transcoder.js': 'basis/basis_transcoder.js',
-  'libs/basis/basis_transcoder.wasm': 'basis/basis_transcoder.wasm',
+  'libs/draco/draco_wasm_wrapper.js': path.join(threeLibs, 'draco/draco_wasm_wrapper.js'),
+  'libs/draco/draco_decoder.wasm': path.join(threeLibs, 'draco/draco_decoder.wasm'),
+  'libs/basis/basis_transcoder.js': path.join(threeLibs, 'basis/basis_transcoder.js'),
+  'libs/basis/basis_transcoder.wasm': path.join(threeLibs, 'basis/basis_transcoder.wasm'),
+  'libs/rhino3dm/rhino3dm.js': path.join(rhinoLib, 'rhino3dm.js'),
+  'libs/rhino3dm/rhino3dm.wasm': path.join(rhinoLib, 'rhino3dm.wasm'),
 }
 function localDecoders(): Plugin {
   return {
@@ -22,12 +28,12 @@ function localDecoders(): Plugin {
         const file = decoderFiles[(req.url ?? '').split('?')[0].replace(/^\/+/, '')]
         if (!file) return next()
         res.setHeader('Content-Type', file.endsWith('.wasm') ? 'application/wasm' : 'text/javascript')
-        res.end(readFileSync(path.join(threeLibs, file)))
+        res.end(readFileSync(file))
       })
     },
     generateBundle() {
       for (const [fileName, file] of Object.entries(decoderFiles))
-        this.emitFile({type: 'asset', fileName, source: readFileSync(path.join(threeLibs, file))})
+        this.emitFile({type: 'asset', fileName, source: readFileSync(file)})
     },
   }
 }

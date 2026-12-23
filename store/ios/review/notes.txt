@@ -11,7 +11,6 @@
 4. External services: none for accounts, payments, analytics, ads or AI. The app contacts a server only when the person asks for it:
 - transfr.one, a file-transfer service: only for Share > Create Link; the model is uploaded and deleted after 7 days.
 - The sample models are downloaded from their public sources: threejs.org (three.js examples), raw.githubusercontent.com (Khronos glTF Sample Assets), samples.threepipe.org, openseadragon.github.io.
-- jsDelivr (a public code CDN): the Rhino library, downloaded the first time a .3dm file is opened.
 - Open Link downloads from the site the person enters.
 
 5. Regions: the app works the same in all regions where it is offered. It is not offered in China mainland.

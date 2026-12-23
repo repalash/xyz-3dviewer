@@ -58,6 +58,7 @@
     "postcss": "^8.4.29",
     "quicklookjs": "^1.0.1",
     "rclone.js": "^0.6.6",
+    "rhino3dm": "8.0.1",
     "sharp": "^0.35.6",
     "tailwindcss": "^3.3.3",
     "three": "npm:three-modded@^0.168.10008",

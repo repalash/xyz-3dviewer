@@ -1,1 +1,1 @@
-3D Viewer: GLB, STL, Blender
+3D Viewer: GLB, STL, OBJ
