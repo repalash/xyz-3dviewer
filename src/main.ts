@@ -53,7 +53,8 @@ import {initSamples} from './sample-files.ts'
 import tippy from 'tippy.js';
 import 'tippy.js/dist/tippy.css';
 import {isHighPerformanceCheck, isMobileCheck} from './device-checks.ts'
-import {nativeWrapper} from './tauri-helpers.ts'
+import {filesUrlPath, nativeFolders, nativeWrapper} from './tauri-helpers.ts'
+import {allowFolderFor, openFolders, setupFolders} from './folders.ts'
 import {clearBlendPreview, onBlendLoad, showBlendPreview, showBlendPreviewsFirst, showEarlyBlendPreview, takeBlendViewport, takeBlendViewSettings} from './blend-preview.ts'
 import {MaterialConfiguratorPlugin, SwitchNodePlugin} from "@threepipe/plugin-configurator";
 import {BlendLoadPlugin, type BlendViewport} from "@threepipe/plugin-blend-importer";
@@ -219,6 +220,7 @@ const modalPopups = {
     ['alert-popup']: gid('alert-popup')!,
     ['download-popup']: gid('download-popup')!,
     ['share-popup']: gid('share-popup')!,
+    ['folders-popup']: gid('folders-popup')!,
 }
 elements['close-button'].style.display = 'none'
 elements['share-button'].style.display = 'none'
@@ -617,7 +619,17 @@ async function init() {
             if(!checkQL) clearBlendPreview() // quicklook keeps the .blend's own preview image when the file didn't open
             if(!checkQL && !states.canvasOverlayVisible) fadeOverlay(true)
         },
+        // the app may not read some files the model links to: ask for their folder, then open the model again
+        allowFolder: nativeFolders.available() ? async (main, blocked)=> {
+            if(!await allowFolderFor(filesUrlPath(main), blocked)) return false
+            loadModel(main)
+            return true
+        } : undefined,
     })
+    if(nativeFolders.available()){
+        setupFolders({show: showModal, close: closeModal, alert: showAlert})
+        ;(window as any).openFolders = openFolders // the Mac app's menu: 3D Viewer > Folders… (src-tauri/src/lib.rs)
+    }
 
     // a material whose shader fails isn't drawn (three.js only logs it): say so, once for each model
     viewer.renderManager.addEventListener('shaderError', (e)=> loadReport.renderError(e))
@@ -648,6 +660,9 @@ async function init() {
         // a URL: shown while it downloads
         if(typeof url === 'string') showEarlyBlendPreview(canvasContainer, url, path)
         else if(url.file && await showBlendPreviewsFirst(canvasContainer, [[path, url.file]]) && checkQL) revealQuickLook()
+        // a file in the app (files:// protocol): the reads it refuses are counted from here (src-tauri/src/files.rs)
+        const onDisk = nativeFolders.available() && typeof url === 'string' && filesUrlPath(url) !== undefined
+        if(onDisk) await nativeFolders.takeBlockedReads()
         loadReport.begin([path], ops?.fileExtension)
         if(typeof url !== 'string') loadReport.setSize(url.file?.size)
         try {
@@ -658,6 +673,7 @@ async function init() {
             console.error('Error loading model:', e)
             loadReport.error(e)
         } finally {
+            if(onDisk) loadReport.setBlocked(await nativeFolders.takeBlockedReads())
             loadReport.end()
         }
     }
@@ -1051,8 +1067,12 @@ async function init() {
         if(!e.path) return
         if(e.path === envMap) return
         // console.log('importFile', e.path, e)
-        if(states.canvasOverlayVisible) fadeOverlay(false)
-        if(!states.isLoadingFile && !viewer.scene.modelRoot.children.length) toggleSpinner(true)
+        // a download starting shows the spinner; the error of a part that comes after a failed load (a .gltf's textures,
+        // once its .bin failed) leaves the drop screen as it is
+        if(e.state === 'downloading'){
+            if(states.canvasOverlayVisible) fadeOverlay(false)
+            if(!states.isLoadingFile && !viewer.scene.modelRoot.children.length) toggleSpinner(true)
+        }
         fileStates[e.path] = e.state
         checkStates()
     })

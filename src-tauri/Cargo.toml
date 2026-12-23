@@ -23,9 +23,21 @@ tauri-plugin-os = "2.4.0"
 tauri-plugin-log = "2.10.2"
 # links to web pages and mail from the app (Privacy Policy, Terms of Use...): window.open does nothing on iOS
 tauri-plugin-opener = "2.7.3"
+# the files:// protocol (src/files.rs)
+percent-encoding = "2"
+log = "0.4"
+
+# src/files.rs: security-scoped access to opened files and granted folders, bookmarks, coordinated reads (iCloud).
+# The versions tao and wry use.
+[target."cfg(any(target_os = \"ios\", target_os = \"macos\"))".dependencies]
+objc2 = "0.6"
+block2 = "0.6"
+objc2-foundation = { version = "0.3.2", default-features = false, features = ["std", "block2", "NSURL", "NSString", "NSData", "NSError", "NSArray", "NSObject", "NSFileCoordinator", "NSFilePresenter"] }
+
+# src/files.rs: the Files folder picker
 [target."cfg(target_os = \"ios\")".dependencies]
-# security-scoped access to files opened in place (src/lib.rs, opened_file_for_page); the version tao uses
-objc2-foundation = { version = "0.3.2", default-features = false, features = ["std", "NSURL", "NSString"] }
+objc2-ui-kit = { version = "0.3.2", default-features = false, features = ["std", "objc2-uniform-type-identifiers", "UIDocumentPickerViewController", "UIViewController", "UIResponder"] }
+objc2-uniform-type-identifiers = { version = "0.3.2", default-features = false, features = ["std", "UTType", "UTCoreTypes"] }
 
 [target."cfg(not(any(target_os = \"android\", target_os = \"ios\")))".dependencies]
 tauri-plugin-updater = "2"

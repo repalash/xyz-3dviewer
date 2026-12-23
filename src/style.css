@@ -457,6 +457,32 @@ img {
   transition: background-color .15s var(--ease), color .15s var(--ease);
 }
 .ln-close:hover { background: var(--raised); color: var(--ink); }
+/* the app may not read some linked files: Allow Access in the note and the card (src/load-report.ts) */
+.load-note { max-width: calc(100% - 24px); }
+.ln-open { min-width: 0; }
+.ln-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.ln-allow {
+  flex: none;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 16px;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  background: var(--ink);
+  color: var(--on-ink);
+}
+.ln-allow:active { transform: scale(.96); }
+.ln-allow[hidden], .lr-allow[hidden] { display: none; }
+.lr-actions { align-items: center; }
+.lr-allow.btn { height: 32px; padding: 0 12px; font-size: 13px; }
+
+/* the folders the app may read (src/folders.ts) */
+.folders-list { display: flex; flex-direction: column; gap: 6px; max-height: 50vh; overflow: auto; }
+.folders-list[hidden], .folders-empty[hidden] { display: none; }
+.folders-list li { display: flex; align-items: center; gap: 12px; padding: 6px 6px 6px 12px; border-radius: 10px; background: var(--bg); }
+.folders-name { flex: 1; min-width: 0; font-size: 14px; overflow-wrap: anywhere; }
+.folders-remove.btn { height: 32px; padding: 0 12px; font-size: 13px; }
 
 /* QuickLook: only a quiet centred text, no card and no buttons */
 .quicklook .load-report {

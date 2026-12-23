@@ -157,6 +157,7 @@
             <p class="lr-title"></p>
             <p class="lr-reason"></p>
             <div class="lr-actions">
+                <button type="button" class="lr-allow btn btn-primary" hidden>Allow Access…</button>
                 <button type="button" class="lr-link lr-toggle" aria-expanded="false" aria-controls="load-report-details">Details</button>
                 <button type="button" class="lr-link lr-copy">Copy details</button>
             </div>
@@ -168,6 +169,7 @@
     </div>
     <div id="load-note" class="load-note" role="status" hidden>
         <button type="button" class="ln-open"><span class="ln-dot" aria-hidden="true"></span><span class="ln-text"></span></button>
+        <button type="button" class="ln-allow" hidden>Allow Access…</button>
         <button type="button" class="ln-close" aria-label="Close">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
         </button>
@@ -182,6 +184,17 @@
             </div>
             <div class="popup-actions">
                 <button type="button" class="btn btn-primary" id="enter-url-load-button">Open</button>
+            </div>
+        </div>
+        <!-- the folders the app may read (iOS and Mac app, src/folders.ts) -->
+        <div class="modal-box" id="folders-popup" role="dialog" aria-labelledby="folders-popup-title">
+            <div id="folders-popup-title" class="popup-title">Folders</div>
+            <p class="popup-text">Models in these folders open with their textures and other files. 3D Viewer only reads them.</p>
+            <ul class="folders-list" id="folders-list" hidden></ul>
+            <p class="popup-text folders-empty" id="folders-empty">No folders yet. When a model's textures are in a folder 3D Viewer can't open, it asks for access.</p>
+            <div class="popup-actions">
+                <button type="button" class="btn btn-secondary" id="folders-add-button">Add Folder…</button>
+                <button type="button" class="btn btn-primary" id="folders-done-button">Done</button>
             </div>
         </div>
         <div class="modal-box" id="alert-popup">

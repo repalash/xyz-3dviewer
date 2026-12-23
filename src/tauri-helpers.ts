@@ -23,13 +23,51 @@ if((window as any).__TAURI__ && !(window as any).quicklook){
 // import {relaunch} from "@tauri-apps/plugin-process";
 
 /**
- * A file opened in the app (Finder, Open With, drag onto the Dock icon) is loaded straight from the Tauri asset
- * protocol (asset://), so the importer fetches it once. Reading it through the read_file command made two more
- * copies of the whole file in the page: the bytes from the IPC call, and the File built from them.
+ * The URL of a file on disk in the app's files:// protocol (src-tauri/src/files.rs): `files://localhost/<path>`
+ * (`http://files.localhost/<path>` on Windows and Android), each segment of the path percent-encoded and the slashes
+ * kept, so the paths a model links to (`textures/wood.png`, `../shared/wood.png`) resolve against its URL.
+ * (convertFileSrc's asset:// URLs encode the slashes too, so those can't.)
  */
-function openedFileUrl(path: string) {
-    const decodedPath = decodeURI(path).replace(/^file:\/\//, '')
-    return {url: convertFileSrc(decodedPath), path: decodedPath}
+export function filesUrl(path: string) {
+    const base = convertFileSrc('', 'files') // files://localhost/ or http://files.localhost/
+    return base + path.replace(/\\/g, '/').replace(/^\/+/, '').split('/').map(encodeURIComponent).join('/')
+}
+
+/** The path on disk of a files:// URL, or undefined for other URLs */
+export function filesUrlPath(url: string) {
+    const base = window.__TAURI__ ? convertFileSrc('', 'files') : ''
+    if (!base || !url.startsWith(base)) return undefined
+    const path = url.slice(base.length).replace(/[?#].*$/, '').split('/').map(decodeURIComponent).join('/')
+    return /^[a-z]:\//i.test(path) ? path : '/' + path
+}
+
+/**
+ * A file opened in the app (Finder, Files, Open With, drag onto the Dock icon) is loaded straight from the files://
+ * protocol, so the importer fetches it once and the files it links to load next to it. Reading it through a command
+ * made two more copies of the whole file in the page: the bytes from the IPC call, and the File built from them.
+ */
+function openedFileUrl(opened: string) {
+    let path = opened
+    if (/^file:/i.test(opened)) {
+        try { path = decodeURIComponent(new URL(opened).pathname) } catch { path = decodeURI(opened).replace(/^file:\/\//, '') }
+    }
+    return {url: filesUrl(path), path}
+}
+
+/**
+ * Folders the app may read (src-tauri/src/files.rs). iOS, and the sandboxed Mac app, let the app read only the file it
+ * was opened with; the files a model links to in other files (textures, a .gltf's .bin) can be read once the person
+ * gives the app access to their folder. The access is kept across launches.
+ */
+export const nativeFolders = {
+    /** folder access is needed (and possible) in the iOS and Mac apps */
+    available: () => !!window.__TAURI__ && !window.quicklook && ['ios', 'macos'].includes(nativeWrapper.platform() ?? ''),
+    list: () => invoke<string[]>('list_folders'),
+    /** asks for a folder, starting in `start`; the folder's path, or null when cancelled */
+    pick: (start?: string) => invoke<string | null>('pick_folder', {start: start ?? null}),
+    forget: (path: string) => invoke<void>('forget_folder', {path}),
+    /** the files the page asked for since the last call that are outside what the app may read */
+    takeBlockedReads: () => invoke<string[]>('take_blocked_reads').catch(() => [] as string[]),
 }
 
 export const nativeWrapper = {

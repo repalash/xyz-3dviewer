@@ -8,7 +8,7 @@
 use std::env;
 use std::sync::Mutex;
 use tauri::Manager;
-// Opened files are loaded by the page through the asset protocol (asset://), see src/tauri-helpers.ts.
+// Opened files are loaded by the page through the files:// protocol (src/files.rs, src/tauri-helpers.ts).
 //
 // A file can arrive before the page is ready for it: on iOS, a file shared to the app that starts it comes in a
 // RunEvent::Opened after the window was made, while the page is still loading. So files wait here until the page
@@ -24,36 +24,10 @@ struct OpenedFilesState {
 
 struct OpenedFiles(Mutex<OpenedFilesState>);
 
-/// iOS: a file opened in place (Files, the open button of Quick Look) stays in its own storage, which the app may
-/// read only while it holds security-scoped access to the file. It is copied into the app's cache under that access,
-/// and the page loads the copy (one model at a time; the copies are removed when the app starts). A file iOS copied
-/// into the app already (shared from another app, in Documents/Inbox) needs no access and is used as it is.
-#[cfg(target_os = "ios")]
-fn opened_file_for_page(app: &tauri::AppHandle, url: &url::Url) -> String {
-    use objc2_foundation::{NSString, NSURL};
-    let Ok(path) = url.to_file_path() else { return url.to_string() };
-    let ns_url = NSURL::fileURLWithPath(&NSString::from_str(&path.to_string_lossy()));
-    // false: not a security-scoped URL, the app can read it already
-    if !unsafe { ns_url.startAccessingSecurityScopedResource() } {
-        return url.to_string();
-    }
-    let copied = (|| -> Result<url::Url, String> {
-        let dir = opened_copies_dir(app)?;
-        std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
-        let dest = dir.join(path.file_name().ok_or("the opened file has no name")?);
-        std::fs::copy(&path, &dest).map_err(|e| e.to_string())?;
-        url::Url::from_file_path(&dest).map_err(|_| format!("not a file path: {}", dest.display()))
-    })();
-    unsafe { ns_url.stopAccessingSecurityScopedResource() };
-    match copied {
-        Ok(copy) => copy.to_string(),
-        Err(e) => {
-            eprintln!("could not copy the opened file {}: {e}", path.display());
-            url.to_string()
-        }
-    }
-}
+mod files;
 
+/// iOS: the copies of opened files that 0.3.4 and earlier made in the cache (removed at launch). Files are now read
+/// in place, through the files:// protocol (src/files.rs).
 #[cfg(target_os = "ios")]
 fn opened_copies_dir(app: &tauri::AppHandle) -> Result<std::path::PathBuf, String> {
     Ok(app.path().app_cache_dir().map_err(|e| e.to_string())?.join("opened"))
@@ -150,8 +124,16 @@ pub fn run() {
 
     builder
         .manage(OpenedFiles(Default::default()))
-        .invoke_handler(tauri::generate_handler![cached_library, save_library_file, take_opened_files])
+        .manage(files::Files::default())
+        .register_asynchronous_uri_scheme_protocol("files", |ctx, request, responder| {
+            files::handle(ctx.app_handle(), request, responder)
+        })
+        .invoke_handler(tauri::generate_handler![
+            cached_library, save_library_file, take_opened_files,
+            files::list_folders, files::pick_folder, files::forget_folder, files::take_blocked_reads
+        ])
         .setup(|app| {
+            files::load(app.handle()); // the folders the app was given access to
 
             // https://github.com/tauri-apps/tauri/blob/753900dd6e549aaf56f419144382669e3b246404/examples/file-associations/src-tauri/src/main.rs
             #[cfg(any(windows, target_os = "linux"))]
@@ -166,7 +148,7 @@ pub fn run() {
 
             #[cfg(target_os = "ios")]
             if let Ok(dir) = opened_copies_dir(app.handle()) {
-                let _ = std::fs::remove_dir_all(dir); // the copies of files opened last time
+                let _ = std::fs::remove_dir_all(dir);
             }
 
             let mut window_builder = tauri::WebviewWindowBuilder::new(app, "main", Default::default());
@@ -183,6 +165,27 @@ pub fn run() {
 
             window_builder.build().unwrap();
 
+            // the Mac app: 3D Viewer > Folders… in the menu bar, the list of folders the app may read (src/folders.ts)
+            #[cfg(target_os = "macos")]
+            {
+                use tauri::menu::{Menu, MenuItem, PredefinedMenuItem};
+                let menu = Menu::default(app.handle())?;
+                if let Some(app_menu) = menu.items()?.first().and_then(|m| m.as_submenu().cloned()) {
+                    let folders = MenuItem::with_id(app, "folders", "Folders…", true, None::<&str>)?;
+                    // after About and its separator
+                    app_menu.insert(&folders, 2)?;
+                    app_menu.insert(&PredefinedMenuItem::separator(app)?, 3)?;
+                }
+                app.set_menu(menu)?;
+                app.on_menu_event(|app, event| {
+                    if event.id() == "folders" {
+                        if let Some(w) = app.get_webview_window("main") {
+                            let _ = w.eval("window.openFolders && window.openFolders()");
+                        }
+                    }
+                });
+            }
+
             Ok(())
         })
         .build(tauri::generate_context!())
@@ -190,10 +193,7 @@ pub fn run() {
         .run(|app, event| {
             #[cfg(any(target_os = "macos", target_os = "ios"))]
             if let tauri::RunEvent::Opened { urls } = event {
-                #[cfg(target_os = "ios")]
-                let urls: Vec<String> = urls.iter().map(|u| opened_file_for_page(app, u)).collect();
-                #[cfg(not(target_os = "ios"))]
-                let urls: Vec<String> = urls.iter().map(|u| u.to_string()).collect();
+                let urls: Vec<String> = urls.iter().map(|u| files::opened(app, u)).collect();
                 let state = app.state::<OpenedFiles>();
                 let mut state = state.0.lock().unwrap();
                 let window = app.get_webview_window("main");
