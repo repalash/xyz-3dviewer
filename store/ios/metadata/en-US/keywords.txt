@@ -1,1 +1,1 @@
-gltf,ply,3mf,3dm,rhino,dae,collada,cad,mesh,scan,point cloud,gaussian splat,quick look,print,model
+gltf,ply,3mf,3dm,dae,collada,cad,mesh,scan,lidar,point cloud,gaussian splat,quick look,print,model

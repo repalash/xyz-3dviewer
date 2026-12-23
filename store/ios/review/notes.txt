@@ -1,4 +1,4 @@
-1. Screen recording: attached to the reply in App Review (recorded on an iPhone with the latest iOS, from launch through the main flow below).
+1. Screen recording: attached to the reply in App Review (recorded on an iPhone with the latest iOS, from launch through the main flow below). The app has no accounts or login, no purchases, and no user-generated content shown to other people in the app: a shared link (Share > Create Link) is unlisted, opens only for the people it is sent to, and is deleted after 7 days.
 
 2. Purpose and audience: 3D Viewer opens 3D model files on iPhone and iPad. The iPhone's own Quick Look shows 3D only for USDZ and Reality files; files from Blender, CAD, 3D scanning and 3D printing (GLB, glTF, STL, OBJ, FBX, PLY, .blend and 22 more formats) can't be looked at on the phone. It is for designers, 3D artists, engineers, makers and students, and anyone sent a 3D file without a computer at hand. Files open on the device, offline, with no account. The app adds a Quick Look preview for these formats in Files, Mail and other apps, and can share a model as its original file, as one optimized GLB (which opens in most 3D apps), or as a link.
 
@@ -16,6 +16,6 @@
 
 5. Regions: the app works the same in all regions where it is offered. It is not offered in China mainland.
 
-6. Regulated industry or protected material: neither. The app sells or includes no third-party content; the sample models are published by their authors under open licences and are loaded from those public sources. People open their own files.
+6. Regulated industry or protected material: neither. The app sells or includes no third-party content. The samples are public example files published for trying 3D viewers (the three.js examples, the Khronos glTF Sample Assets and other public sample repositories), loaded from those sources when tapped. People open their own files.
 
 7. In-App Purchase: none. The app is free, with no ads.

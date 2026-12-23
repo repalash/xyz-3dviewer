@@ -4,7 +4,7 @@ Someone sends you a 3D file: a .glb from a designer, a Blender scene, a scan fro
 GLB and glTF, Blender (.blend), USDZ, STL, OBJ, FBX, Collada, PLY, 3MF, Rhino (.3dm), point clouds, Gaussian splats, MagicaVoxel, LDraw brick models, G-code, 3D Tiles and more.
 
 PREVIEWS WHERE YOUR FILES ARE
-Tap a 3D file in Files, Mail or WhatsApp and the model shows right in the preview. Open it in 3D Viewer from there, or from any app's share sheet.
+Tap a 3D file in Files, Mail or a chat app and the model shows right in the preview. Open it in 3D Viewer from there, or from any app's share sheet.
 
 BLENDER FILES, NO BLENDER NEEDED
 .blend files open with their modifiers, materials and lights, from the same view Blender shows when you open them.

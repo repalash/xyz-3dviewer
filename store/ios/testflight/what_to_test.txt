@@ -1,5 +1,5 @@
 Thanks for testing! Please try:
-- Your own 3D files: tap one in Files, Mail or WhatsApp to see the preview, then open it in 3D Viewer (or use Share > 3D Viewer).
+- Your own 3D files: tap one in Files, Mail or a chat app to see the preview, then open it in 3D Viewer (or use Share > 3D Viewer).
 - The samples on the start screen, and dark mode.
 - Sharing a model: the original file, an optimized GLB, or a link.
 
