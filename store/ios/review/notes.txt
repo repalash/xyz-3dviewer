@@ -4,7 +4,7 @@
 
 3. How to use it (no login, no setup):
 - Start screen: tap a model under Try a Sample (it downloads an example file). Drag to rotate, pinch to zoom; the sparkle button turns effects on and off; X closes the model.
-- Open from Files: in Safari open https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/main/Models/Duck/glTF-Binary/Duck.glb and save it to Files (Share > Save to Files). In Files, tap Duck.glb: the app's Quick Look extension shows the 3D model. Tap the 3D Viewer button at the bottom to open it in the app.
+- Open from Files: in Safari open https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/main/Models/ToyCar/glTF-Binary/ToyCar.glb and save it to Files (Share > Save to Files). In Files, tap ToyCar.glb: the app's Quick Look extension shows the 3D model. Tap the 3D Viewer button at the bottom to open it in the app.
 - Open File on the start screen picks a file; Open Link opens a public URL of a 3D file.
 - Share (top right, with a model open): Original File or Optimized GLB, then Share… (the iOS share sheet) or Create Link.
 
