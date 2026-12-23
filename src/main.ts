@@ -166,7 +166,9 @@ Object.entries(tooltips).forEach(([key, value])=>{
 /** where the model on screen came from, for Share file: one file, a URL, or several files (a dropped glTF with its parts) */
 let modelSource: {file?: File, url?: string, name: string, several?: boolean} | null = null
 const formatBytes = (n: number)=> n < 1e6 ? Math.max(1, Math.round(n / 1e3)) + ' KB' : (n / 1e6).toFixed(n < 1e7 ? 1 : 0) + ' MB'
-const fileName = (path: string)=> decodeURIComponent(path.split(/[?#]/)[0].split('/').pop() || 'model')
+// the file's name in a URL or path; a file opened in the app has its whole path in one URL segment (asset://), so
+// the name is taken after the last slash once decoded
+const fileName = (path: string)=> decodeURIComponent(path.split(/[?#]/)[0].split('/').pop() || '').split(/[\\/]/).pop() || 'model'
 
 const states = {
     popupModalOpen: null as null|string,
