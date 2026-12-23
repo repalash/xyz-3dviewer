@@ -1,8 +1,21 @@
-3D Viewer opens 3D model files. No account or sign-in is needed, and there are no in-app purchases.
+1. Screen recording: attached to the reply in App Review (recorded on an iPhone with the latest iOS, from launch through the main flow below).
 
-To try it:
-1. On the start screen, tap a model under Try a Sample (it downloads an example file).
-2. In the Files app, tap a .glb, .stl or .usdz file: the app's Quick Look extension shows the model in the preview. "Open in 3D Viewer" or Share > 3D Viewer opens it in the app.
-3. With a model open, the share button offers the original file, an optimized GLB, or a link.
+2. Purpose and audience: 3D Viewer opens 3D model files on iPhone and iPad. The iPhone's own Quick Look shows 3D only for USDZ and Reality files; files from Blender, CAD, 3D scanning and 3D printing (GLB, glTF, STL, OBJ, FBX, PLY, .blend and 22 more formats) can't be looked at on the phone. It is for designers, 3D artists, engineers, makers and students, and anyone sent a 3D file without a computer at hand. Files open on the device, offline, with no account. The app adds a Quick Look preview for these formats in Files, Mail and other apps, and can share a model as its original file, as one optimized GLB (which opens in most 3D apps), or as a link.
 
-What the app adds beyond a website: a Quick Look preview extension for 3D files in Files, Mail and other apps; it registers as an opener for 28 3D file types and opens them in place; models open offline (decoders and lighting are bundled); sharing uses the iOS share sheet.
+3. How to use it (no login, no setup):
+- Start screen: tap a model under Try a Sample (it downloads an example file). Drag to rotate, pinch to zoom; the sparkle button turns effects on and off; X closes the model.
+- Open from Files: in Safari open https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/main/Models/Duck/glTF-Binary/Duck.glb and save it to Files (Share > Save to Files). In Files, tap Duck.glb: the app's Quick Look extension shows the 3D model. Tap the 3D Viewer button at the bottom to open it in the app.
+- Open File on the start screen picks a file; Open Link opens a public URL of a 3D file.
+- Share (top right, with a model open): Original File or Optimized GLB, then Share… (the iOS share sheet) or Create Link.
+
+4. External services: none for accounts, payments, analytics, ads or AI. The app contacts a server only when the person asks for it:
+- transfr.one, a file-transfer service: only for Share > Create Link; the model is uploaded and deleted after 7 days.
+- The sample models are downloaded from their public sources: threejs.org (three.js examples), raw.githubusercontent.com (Khronos glTF Sample Assets), samples.threepipe.org, openseadragon.github.io.
+- jsDelivr (a public code CDN): the Rhino library, downloaded the first time a .3dm file is opened.
+- Open Link downloads from the site the person enters.
+
+5. Regions: the app works the same in all regions where it is offered. It is not offered in China mainland.
+
+6. Regulated industry or protected material: neither. The app sells or includes no third-party content; the sample models are published by their authors under open licences and are loaded from those public sources. People open their own files.
+
+7. In-App Purchase: none. The app is free, with no ads.
