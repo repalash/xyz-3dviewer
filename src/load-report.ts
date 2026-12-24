@@ -49,6 +49,7 @@ interface Load {
     previewReplaced: boolean
     rejection?: string // an unhandled promise rejection during the load
     blocked: string[] // linked files the app may not read (paths on disk; the iOS and Mac apps, setBlocked)
+    blockedReasons?: Map<string, string> // why each was refused (the app's files:// reader)
     tooManyTextures?: boolean // a render error card: the GPU's texture limit
 }
 
@@ -119,6 +120,7 @@ export class LoadReport {
     constructor(importer: AssetImporter, private readonly _opts: {
         quicklook: boolean
         version: string
+        app: string // where it runs, for the copied details: "web", "iOS app", "Mac app"
         ignore: (path: string) => boolean // files that aren't part of a load, like the environment map
         modelRoot: () => Object3D
         onFailed: () => void // the file didn't open: main.ts stops the spinner and shows the drop screen again
@@ -198,9 +200,11 @@ export class LoadReport {
         }
     }
 
-    /** Linked files of this load that the app may not read (paths on disk), told by the app at the end of the load */
-    setBlocked(paths: string[]) {
-        if (this._load) this._load.blocked = paths
+    /** Linked files of this load that the app may not read (paths on disk, and why), told by the app at the end of the load */
+    setBlocked(reads: {path: string, reason?: string}[]) {
+        if (!this._load) return
+        this._load.blocked = reads.map(r => r.path)
+        this._load.blockedReasons = new Map(reads.filter(r => r.reason).map(r => [r.path, r.reason!]))
     }
 
     /** For loads of a File object (the Mac app, QuickLook): its size */
@@ -406,7 +410,10 @@ export class LoadReport {
         const lines: string[] = []
         for (const [p, m] of load.rootErrors) lines.push(`Error: ${baseName(p)}${m ? ': ' + m : ' failed to load'}`)
         const blocked = new Set(load.blocked)
-        for (const p of load.blocked) lines.push(`No access: ${p.length > 120 ? '…' + p.slice(-120) : p}`)
+        for (const p of load.blocked) {
+            const reason = load.blockedReasons?.get(p)
+            lines.push(`No access: ${p.length > 120 ? '…' + p.slice(-120) : p}${reason ? ' (' + reason + ')' : ''}`)
+        }
         for (const [p, m] of load.partErrors) {
             const disk = filesUrlPath(p)
             if (disk && blocked.has(disk)) continue // listed above
@@ -446,7 +453,7 @@ export class LoadReport {
             `Size: ${formatBytes(load.size)}`,
             `Format: ${load.ext || 'unknown'}`,
             `Opened from: ${load.isUrl ? load.main : 'a local file'}`,
-            `3D Viewer: ${this._opts.version}${(window as any).__TAURI__ ? ' (Mac app)' : ' (web)'}`,
+            `3D Viewer: ${this._opts.version} (${this._opts.app})`,
             `Browser: ${navigator.userAgent}`,
             '',
             ...this._lines(load),

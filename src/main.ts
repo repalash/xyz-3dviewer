@@ -623,6 +623,7 @@ async function init() {
     const loadReport = new LoadReport(viewer.assetManager.importer, {
         quicklook: checkQL,
         version: __APP_VERSION__,
+        app: checkQL ? 'Quick Look' : !checkTauri ? 'web' : nativeWrapper.platform() === 'ios' ? 'iOS app' : 'Mac app',
         ignore: (path)=> path === envMap,
         modelRoot: ()=> viewer.scene.modelRoot,
         onFailed: ()=> {

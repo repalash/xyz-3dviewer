@@ -7,8 +7,12 @@
 //! (src/tauri-helpers.ts, filesUrl).
 //!
 //! What it reads:
-//! - files the app was opened with. On iOS a file opened in place (from Files, iCloud Drive, Quick Look) is readable
-//!   only under security-scoped access, which the app holds while it runs (`opened`).
+//! - files the app was opened with, read directly. On iOS a file opened in place (from Files, iCloud Drive, Quick
+//!   Look) comes with access for the app; the security-scoped access it may need is held while the app runs
+//!   (`opened`). Directly, as 0.3.4 did (it copied the file): read through NSFileCoordinator, the opened file was
+//!   refused on an iPhone (iCloud Drive and On My iPhone alike; the simulator allows it). The URL iOS delivers
+//!   doesn't reach this code (tao passes on its string only), so coordination gets a URL rebuilt from the path.
+//!   A refused read keeps its reason (take_blocked_reads), which the load report's details show.
 //! - files inside a folder the person gave the app access to (`pick_folder`). iOS, and the sandboxed Mac app, let an
 //!   app read only the file it was opened with; a model's textures in other files are out of reach until their folder
 //!   is granted. Each granted folder is kept as a bookmark (`folders.json` in the app's data) and accessed again at
@@ -49,15 +53,24 @@ struct State {
     folders: Vec<Granted>,
     opened: Vec<Opened>,
     /// reads refused since the page last asked (take_blocked_reads)
-    blocked: Vec<String>,
+    blocked: Vec<BlockedRead>,
 }
 
 #[derive(Default)]
 pub struct Files(Mutex<State>);
 
+/// A read the page was refused, and why (shown in the load report's details)
+#[derive(Serialize, Clone)]
+pub struct BlockedRead {
+    path: String,
+    reason: String,
+}
+
 /// How a path may be read
 enum Reach {
-    /// inside a granted folder, or a file the app was opened with: a coordinated read
+    /// a file the app was opened with: a direct read, then a coordinated one when it's also in a granted folder
+    Opened { in_folder: bool },
+    /// inside a granted folder: a coordinated read
     Coordinated,
     /// the app's own container
     Own,
@@ -71,7 +84,10 @@ impl Files {
             return Reach::Own; // no sandbox: the asset protocol reads any path too
         }
         let state = self.0.lock().unwrap();
-        if state.folders.iter().any(|f| path.starts_with(&f.path)) || state.opened.iter().any(|f| f.path == path) {
+        let in_folder = state.folders.iter().any(|f| path.starts_with(&f.path));
+        if state.opened.iter().any(|f| f.path == path) {
+            Reach::Opened { in_folder }
+        } else if in_folder {
             Reach::Coordinated
         } else if own.is_some_and(|own| path.starts_with(own)) {
             Reach::Own
@@ -80,11 +96,13 @@ impl Files {
         }
     }
 
-    fn block(&self, path: &Path) {
+    fn block(&self, path: &Path, reason: impl Into<String>) {
         let mut state = self.0.lock().unwrap();
         let p = path.to_string_lossy().into_owned();
-        if !state.blocked.contains(&p) && state.blocked.len() < 200 {
-            state.blocked.push(p);
+        let reason = reason.into();
+        log::warn!("files://: no access to {p}: {reason}");
+        if !state.blocked.iter().any(|b| b.path == p) && state.blocked.len() < 200 {
+            state.blocked.push(BlockedRead { path: p, reason });
         }
     }
 }
@@ -237,7 +255,7 @@ pub fn forget_folder<R: Runtime>(app: AppHandle<R>, path: String) -> Result<(), 
 
 /// The reads refused since the last call: files the page asked for that are outside what the app was given
 #[tauri::command]
-pub fn take_blocked_reads(files: tauri::State<Files>) -> Vec<String> {
+pub fn take_blocked_reads(files: tauri::State<Files>) -> Vec<BlockedRead> {
     std::mem::take(&mut files.0.lock().unwrap().blocked)
 }
 
@@ -314,10 +332,17 @@ fn respond_inner<R: Runtime>(app: &AppHandle<R>, request: &Request<Vec<u8>>) -> 
     let read = |p: &Path| read_file(p, range.as_deref(), head);
     let result = match files.reach(&path, own.as_deref()) {
         Reach::Blocked => {
-            files.block(&path);
+            files.block(&path, "outside the files and folders the app was given");
             return status(StatusCode::FORBIDDEN);
         }
         Reach::Own => read(&path),
+        #[cfg(any(target_os = "ios", target_os = "macos"))]
+        Reach::Opened { in_folder } => match read(&path) {
+            Err(e) if in_folder && e.kind() != std::io::ErrorKind::InvalidInput => apple::coordinated_read(&path, read),
+            r => r,
+        },
+        #[cfg(not(any(target_os = "ios", target_os = "macos")))]
+        Reach::Opened { .. } => read(&path),
         #[cfg(any(target_os = "ios", target_os = "macos"))]
         Reach::Coordinated => apple::coordinated_read(&path, read),
         #[cfg(not(any(target_os = "ios", target_os = "macos")))]
@@ -337,7 +362,7 @@ fn respond_inner<R: Runtime>(app: &AppHandle<R>, request: &Request<Vec<u8>>) -> 
         }
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => status(StatusCode::NOT_FOUND),
         Err(e) if e.kind() == std::io::ErrorKind::PermissionDenied => {
-            files.block(&path);
+            files.block(&path, e.to_string());
             status(StatusCode::FORBIDDEN)
         }
         Err(e) if e.kind() == std::io::ErrorKind::InvalidInput => status(StatusCode::RANGE_NOT_SATISFIABLE),

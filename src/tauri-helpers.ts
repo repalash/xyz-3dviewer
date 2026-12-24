@@ -67,7 +67,7 @@ export const nativeFolders = {
     pick: (start?: string) => invoke<string | null>('pick_folder', {start: start ?? null}),
     forget: (path: string) => invoke<void>('forget_folder', {path}),
     /** the files the page asked for since the last call that are outside what the app may read */
-    takeBlockedReads: () => invoke<string[]>('take_blocked_reads').catch(() => [] as string[]),
+    takeBlockedReads: () => invoke<{path: string, reason: string}[]>('take_blocked_reads').catch(() => [] as {path: string, reason: string}[]),
 }
 
 export const nativeWrapper = {
