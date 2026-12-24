@@ -60,7 +60,8 @@ const IMAGE_EXTS = ['png', 'jpg', 'jpeg', 'webp', 'avif', 'gif', 'bmp', 'tga', '
 // what 3D Viewer opens (the sample formats and the files that come with them); a failed file of another type is
 // reported as an unsupported format rather than a damaged file
 const OPENS = ('gltf glb fbx obj mtl stl blend usdz usda usdc 3dm ply 3mf splat ksplat spz dae amf vox pcd wrl vrml drc ' +
-    '3ds vtk vtp gcode xyz ldr mpd json b3dm i3dm pnts cmpt dzi zip bin hdr exr png jpg jpeg webp avif svg ktx ktx2 tga').split(' ')
+    '3ds vtk vtp gcode xyz ldr mpd json b3dm i3dm pnts cmpt dzi zip bin hdr exr png jpg jpeg webp avif svg ktx ktx2 tga ' +
+    'step stp iges igs brep brp').split(' ')
 const PROBLEM_WARNING = /unsupported|not found|failed|missing|isn't imported|left out|unable|cannot|can't/i
 
 /** a linked file that failed without a message, or with a 404 */

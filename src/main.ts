@@ -45,8 +45,12 @@ import {
     USDZLoadPlugin,
     VignettePlugin,
     Rhino3dmLoader2,
+    Matrix4,
+    Mesh,
+    Object3D,
 } from 'threepipe'
-import {extraImportPlugins} from '@threepipe/plugins-extra-importers'
+import {extraImportPlugins, OCCTLoader} from '@threepipe/plugins-extra-importers'
+import {STLExporter} from 'three/examples/jsm/exporters/STLExporter.js'
 // EXT_meshopt_compression: the decoder is bundled (works offline). threepipe's glTF loader uses window.MeshoptDecoder when
 // it is set; GLTFMeshOptDecodePlugin would load it from unpkg, and only once initialized.
 import {MeshoptDecoder} from 'meshoptimizer'
@@ -136,6 +140,7 @@ const elements = {
     ['share-new-link-button']: gid('share-new-link-button')!,
     ['share-kind-original']: gid('share-kind-original')! as HTMLInputElement,
     ['share-kind-glb']: gid('share-kind-glb')! as HTMLInputElement,
+    ['share-kind-stl']: gid('share-kind-stl')! as HTMLInputElement,
     ['share-original-name']: gid('share-original-name')!,
     ['share-file-button']: gid('share-file-button')! as HTMLButtonElement,
     ['share-download-button']: gid('share-download-button')! as HTMLButtonElement,
@@ -245,6 +250,7 @@ if(pageHasItsFiles){
     DRACOLoader2.DRACO_LIBRARY_PATH = new URL('./libs/draco/', location.href).href
     KTX2LoadPlugin.TRANSCODER_LIBRARY_PATH = new URL('./libs/basis/', location.href).href
     Rhino3dmLoader2.LIBRARY_PATH = new URL('./libs/rhino3dm/', location.href).href
+    OCCTLoader.LIBRARY_PATH = new URL('./libs/occt/', location.href).href
 }
 const native = checkTauri || checkQL
 elements['canvas-overlay'].style.opacity = native ? '0' : '1'
@@ -743,9 +749,11 @@ async function init() {
     // sheet (where the browser can share files; on iPhone and iPad it also has Save to Files), be downloaded, or be
     // uploaded as a link. A password is only possible for the converted GLB: threepipe encrypts the GLB it exports.
     // Safari only opens the share sheet right after a tap, so the chosen file is prepared before the tap.
-    type ShareKind = 'original'|'glb'
+    // An STL for 3D printing: the meshes, in the file's own units (millimetres for CAD, STL, 3MF and most mesh formats;
+    // the metre formats are made millimetres), Z up, as slicers expect. Not the scaled and centred model on screen.
+    type ShareKind = 'original'|'glb'|'stl'
     const selfContained = ['glb', 'blend', 'usdz', 'stl', 'ply', '3mf', '3dm', 'fbx', 'splat', 'drc', 'pcd', 'xyz', 'vox',
-        'amf', 'gcode', 'vtk', 'b3dm', 'i3dm', 'pnts', 'cmpt', 'mpd']
+        'amf', 'gcode', 'vtk', 'b3dm', 'i3dm', 'pnts', 'cmpt', 'mpd', 'step', 'stp', 'iges', 'igs', 'brep', 'brp']
     const canShareFiles = typeof navigator.canShare === 'function' &&
         navigator.canShare({files: [new File([''], 'model.glb', {type: 'model/gltf-binary'})]})
     // iPhone and iPad: the share sheet has Save to Files, so no separate download
@@ -768,8 +776,38 @@ async function init() {
         if(!blob) return null
         return new File([blob], (modelSource?.name ?? 'model').replace(/\.[^.]+$/, '') + '.glb', {type: 'model/gltf-binary'})
     }
+    const metreFormats = ['gltf', 'glb', 'blend', 'usdz', 'usda', 'usdc', 'vrm']
+    const meshesToExport = ()=> {
+        const meshes: {mesh: IObject3D, root: IObject3D}[] = []
+        for (const root of viewer.scene.modelRoot.children) root.traverseVisible((o: IObject3D) => {
+            if(o.isMesh && o.geometry?.getAttribute('position')) meshes.push({mesh: o, root})
+        })
+        return meshes
+    }
+    const convertToStl = async (): Promise<File|null> => {
+        const meshes = meshesToExport()
+        if(!meshes.length) return null
+        const ext = modelSource?.name.split('.').pop()?.toLowerCase() ?? ''
+        const unit = metreFormats.includes(ext) ? 1000 : 1
+        // Y up to Z up, and the unit
+        const toPrint = new Matrix4().makeRotationX(Math.PI / 2).multiply(new Matrix4().makeScale(unit, unit, unit))
+        const group = new Object3D()
+        for (const {mesh, root} of meshes) {
+            root.updateWorldMatrix(true, true)
+            // the mesh in its file's space (undoing the viewer's centring and scaling), turned as the file is shown
+            const fileSpace = new Matrix4().makeRotationFromQuaternion(root.quaternion)
+                .multiply(new Matrix4().copy(root.matrixWorld).invert()).multiply(mesh.matrixWorld)
+            const copy = new Mesh(mesh.geometry!)
+            copy.matrixAutoUpdate = false
+            copy.matrix.copy(toPrint).multiply(fileSpace)
+            group.add(copy)
+        }
+        group.updateMatrixWorld(true)
+        const data = new STLExporter().parse(group, {binary: true}) as DataView
+        return new File([data.buffer as ArrayBuffer], (modelSource?.name ?? 'model').replace(/\.[^.]+$/, '') + '.stl', {type: 'model/stl'})
+    }
     const prepare = (kind: ShareKind)=> {
-        if(!prepared.has(kind)) prepared.set(kind, (kind === 'original' ? readOriginal() : convertToGlb())
+        if(!prepared.has(kind)) prepared.set(kind, (kind === 'original' ? readOriginal() : kind === 'stl' ? convertToStl() : convertToGlb())
             .catch(e => { console.error('Share: could not prepare the ' + kind + ' file', e); return null }))
         return prepared.get(kind)!
     }
@@ -777,6 +815,7 @@ async function init() {
         shareKind = kind
         elements['share-kind-original'].checked = kind === 'original'
         elements['share-kind-glb'].checked = kind === 'glb'
+        elements['share-kind-stl'].checked = kind === 'stl'
         const encrypt = elements['share-encrypt-checkbox']
         encrypt.disabled = kind !== 'glb'
         if(encrypt.disabled){
@@ -824,6 +863,7 @@ async function init() {
         prepared = new Map() // the model may have changed since the popup was last open
         const whole = originalIsWhole()
         elements['share-kind-original'].disabled = !whole
+        elements['share-kind-stl'].disabled = meshesToExport().length === 0 // a point cloud, lines only
         elements['share-original-name'].textContent = whole ? modelSource!.name
             : modelSource?.several ? 'Several files: share the optimized GLB' : 'Points to other files: share the optimized GLB'
         elements['share-file-button'].style.display = canShareFiles ? 'inline-flex' : 'none'
@@ -839,10 +879,10 @@ async function init() {
         await showModal('share-popup')
     }
 
-    // the original file as it is: uploaded under its own name, so the viewer knows its format from the link
-    const uploadOriginal = async (): Promise<string> => {
-        const file = await prepare('original')
-        if(!file) throw new Error('the original file could not be read')
+    // the original file as it is, or the STL: uploaded under its own name, so the viewer knows its format from the link
+    const uploadFile = async (kind: 'original'|'stl'): Promise<string> => {
+        const file = await prepare(kind)
+        if(!file) throw new Error('the ' + kind + ' file could not be made')
         const res = await fetch(new URL(sharePlugin.serverUrl).origin + '/' + encodeURIComponent(file.name), {method: 'PUT', body: file})
         if(res.status !== 200) throw new Error('upload failed: ' + res.status)
         const url = (await res.text()).trim()
@@ -868,7 +908,7 @@ async function init() {
             assetExporterPlugin.exportOptions.encrypt = useEncryption
             assetExporterPlugin.exportOptions.encryptKey = useEncryption ? password : ''
 
-            const fileUrl = shareKind === 'original' ? await uploadOriginal() : await sharePlugin.getLink()
+            const fileUrl = shareKind === 'glb' ? await sharePlugin.getLink() : await uploadFile(shareKind)
             const link = `${sharePlugin.pageUrl}?${sharePlugin.queryParam}=${fileUrl}`
 
             elements['share-popup-input'].value = link
@@ -903,6 +943,7 @@ async function init() {
     elements['share-download-button'].onclick = downloadFile
     elements['share-kind-original'].onchange = ()=> setShareKind('original')
     elements['share-kind-glb'].onchange = ()=> setShareKind('glb')
+    elements['share-kind-stl'].onchange = ()=> setShareKind('stl')
     elements['share-link-native-button'].onclick = shareLinkNative
     elements['enter-url-load-button'].onclick = ()=>loadEnteredUrl()
     elements['enter-url-input'].onkeydown = (ev)=>{

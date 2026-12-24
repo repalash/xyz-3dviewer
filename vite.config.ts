@@ -12,6 +12,9 @@ import path from 'node:path'
 // server, emitted into dist/ by builds.
 const threeLibs = path.resolve(import.meta.dirname, 'node_modules/three/examples/jsm/libs')
 const rhinoLib = path.resolve(import.meta.dirname, 'node_modules/rhino3dm')
+// STEP, IGES and BREP (OCCTLoadPlugin of @threepipe/plugins-extra-importers): OpenCascade as occt-import-js, the version
+// OCCTLoader loads from its CDN (0.0.23, pinned in package.json). LGPL-2.1: kept as its own files, with its licences
+const occtLib = path.resolve(import.meta.dirname, 'node_modules/occt-import-js/dist')
 const decoderFiles: Record<string, string> = {
   'libs/draco/draco_wasm_wrapper.js': path.join(threeLibs, 'draco/draco_wasm_wrapper.js'),
   'libs/draco/draco_decoder.wasm': path.join(threeLibs, 'draco/draco_decoder.wasm'),
@@ -19,6 +22,10 @@ const decoderFiles: Record<string, string> = {
   'libs/basis/basis_transcoder.wasm': path.join(threeLibs, 'basis/basis_transcoder.wasm'),
   'libs/rhino3dm/rhino3dm.js': path.join(rhinoLib, 'rhino3dm.js'),
   'libs/rhino3dm/rhino3dm.wasm': path.join(rhinoLib, 'rhino3dm.wasm'),
+  'libs/occt/occt-import-js.js': path.join(occtLib, 'occt-import-js.js'),
+  'libs/occt/occt-import-js.wasm': path.join(occtLib, 'occt-import-js.wasm'),
+  'libs/occt/license.occt-import-js.txt': path.join(occtLib, 'license.occt-import-js.txt'),
+  'libs/occt/license.occt.txt': path.join(occtLib, 'license.occt.txt'),
 }
 function localDecoders(): Plugin {
   return {
@@ -27,7 +34,7 @@ function localDecoders(): Plugin {
       server.middlewares.use((req, res, next) => {
         const file = decoderFiles[(req.url ?? '').split('?')[0].replace(/^\/+/, '')]
         if (!file) return next()
-        res.setHeader('Content-Type', file.endsWith('.wasm') ? 'application/wasm' : 'text/javascript')
+        res.setHeader('Content-Type', file.endsWith('.wasm') ? 'application/wasm' : file.endsWith('.txt') ? 'text/plain' : 'text/javascript')
         res.end(readFileSync(file))
       })
     },

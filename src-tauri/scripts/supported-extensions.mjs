@@ -13,6 +13,10 @@ export const SupportedExtensions = [
     ['stl', 'STL File (3D Model)', ['stl'], ['model/stl'], 'Viewer', 'Default'],
     // ['usdz', 'USDZ File (3D Model)', ['usdz'], ['model/usdz'], 'Viewer', 'Default'],
     ['3dm', 'Rhino 3D Model', ['3dm'], ['model/3dm'], 'Viewer', 'Default'],
+    // CAD (OCCTLoadPlugin); no system type declares these (UTType(filenameExtension:) is dynamic on macOS 26)
+    ['step', 'STEP CAD File', ['step', 'stp'], ['model/step'], 'Viewer', 'Default'],
+    ['iges', 'IGES CAD File', ['iges', 'igs'], ['model/iges'], 'Viewer', 'Default'],
+    ['brep', 'OpenCascade BREP File', ['brep', 'brp'], ['model/x-brep'], 'Viewer', 'Alternate'],
     // ['blend', 'Blender File', ['blend'], ['application/x-blender'], 'Viewer', 'Alternate'],
     ['ply', 'PLY File (3D Polygons)', ['ply'], ['model/ply'], 'Viewer', 'Default'],
     ['3mf', '3D Manufacturing Format', ['3mf'], ['model/3mf'], 'Viewer', 'Default'],
