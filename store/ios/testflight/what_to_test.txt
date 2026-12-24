@@ -1,6 +1,7 @@
-Thanks for testing! Please try:
-- Your own 3D files: tap one in Files, Mail or a chat app to see the preview, then open it in 3D Viewer (or use Share > 3D Viewer).
-- The samples on the start screen, and dark mode.
-- Sharing a model: the original file, an optimized GLB, or a link.
+New in 0.3.5, please try:
+- CAD files: STEP (.step, .stp), IGES and BREP. Tap one in Files to see the preview, then open it in 3D Viewer. Try a big assembly too.
+- Share > STL: a model as an STL for 3D printing, at its real size in millimetres. Open it in your slicer.
+- Models whose textures are in another folder (a .blend, a .gltf with its .bin, an .obj with its .mtl): open one from Files, tap Allow Access when the app asks, and choose the folder. ••• > Folders lists the folders you allowed.
+- Your own 3D files, the samples, dark mode and sharing, as before.
 
 Something didn't open or looked wrong? Take a screenshot and send it with TestFlight's feedback, or write to palash@shaders.app. Please include the file type.
