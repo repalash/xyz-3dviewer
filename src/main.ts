@@ -1037,6 +1037,22 @@ async function init() {
     // where the camera starts: each model that doesn't bring its own view (a .blend's) is framed from here. Without it
     // a model opened after a .blend (or after the person zoomed out) kept that camera: fitCameraToModel only moves back
     const defaultView = {position: viewer.scene.mainCamera.position.clone(), target: viewer.scene.mainCamera.target.clone()}
+    // Whether a view shows the model: its bounding sphere at least partly on screen and at least a tenth of the view's
+    // narrower side across. A file saved with a view that doesn't (Blender's untouched startup view on a small model,
+    // or a view turned away from it) opens framed like any other model instead of as a dot.
+    const showsModel = (object: IObject3D, position: Vector3, target: Vector3, fovDeg: number, aspect: number)=>{
+        const box = new Box3B().expandByObject(object, false, true)
+        if(box.isEmpty()) return true
+        const sphere = box.getBoundingSphere(new Sphere())
+        const toCenter = sphere.center.clone().sub(position)
+        const distance = toCenter.length()
+        if(distance <= sphere.radius) return true // the view is inside the model (a room, a landscape)
+        const vFov = MathUtils.degToRad(fovDeg)
+        const halfView = Math.min(vFov, 2 * Math.atan(Math.tan(vFov / 2) * aspect)) / 2
+        const angularRadius = Math.asin(sphere.radius / distance)
+        const offAxis = toCenter.angleTo(target.clone().sub(position))
+        return angularRadius >= 0.1 * halfView && offAxis - angularRadius < halfView
+    }
     const applyBlendViewport = (object: IObject3D, view: BlendViewport)=>{
         const camera = viewer.scene.mainCamera
         if(!camera.isPerspectiveCamera || camera.fov === undefined) return false
@@ -1060,6 +1076,7 @@ async function init() {
             fov = MathUtils.radToDeg(aspect >= 1 ? 2 * Math.atan(Math.tan(larger / 2) / aspect) : larger)
         }
         if(!(position.distanceTo(target) > 0)) return false
+        if(!showsModel(object, position, target, fov, camera.aspect || 1)) return false
         camera.position.copy(position)
         camera.target.copy(target)
         camera.fov = fov
