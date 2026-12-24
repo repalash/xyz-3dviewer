@@ -46,6 +46,8 @@ struct Granted {
 struct Opened {
     path: PathBuf,
     _access: Option<Access>,
+    /// how access was kept when the file was opened, for the reason of a refused read
+    how: String,
 }
 
 #[derive(Default)]
@@ -96,6 +98,11 @@ impl Files {
         }
     }
 
+    fn opened_how(&self, path: &Path) -> String {
+        let state = self.0.lock().unwrap();
+        state.opened.iter().find(|o| o.path == path).map(|o| o.how.clone()).unwrap_or_default()
+    }
+
     fn block(&self, path: &Path, reason: impl Into<String>) {
         let mut state = self.0.lock().unwrap();
         let p = path.to_string_lossy().into_owned();
@@ -136,14 +143,15 @@ pub fn opened<R: Runtime>(app: &AppHandle<R>, url: &url::Url) -> String {
     let Ok(path) = url.to_file_path() else { return url.to_string() };
     let path = normalize(&path);
     #[cfg(any(target_os = "ios", target_os = "macos"))]
-    let access = apple::Access::start(apple::file_url(&path, false));
+    let (access, how) = apple::keep_access(&path);
     #[cfg(not(any(target_os = "ios", target_os = "macos")))]
-    let access: Option<Access> = None;
+    let (access, how): (Option<Access>, String) = (None, "no sandbox".into());
+    log::info!("opened {}: {how}", path.display());
     let files = app.state::<Files>();
     let mut state = files.0.lock().unwrap();
-    if !state.opened.iter().any(|o| o.path == path) {
-        state.opened.push(Opened { path: path.clone(), _access: access });
-    }
+    // opened again: the new access replaces the old one, which may have ended
+    state.opened.retain(|o| o.path != path);
+    state.opened.push(Opened { path: path.clone(), _access: access, how });
     url::Url::from_file_path(&path).map(|u| u.to_string()).unwrap_or_else(|_| url.to_string())
 }
 
@@ -339,6 +347,10 @@ fn respond_inner<R: Runtime>(app: &AppHandle<R>, request: &Request<Vec<u8>>) -> 
         #[cfg(any(target_os = "ios", target_os = "macos"))]
         Reach::Opened { in_folder } => match read(&path) {
             Err(e) if in_folder && e.kind() != std::io::ErrorKind::InvalidInput => apple::coordinated_read(&path, read),
+            Err(e) if e.kind() == std::io::ErrorKind::PermissionDenied => {
+                files.block(&path, format!("{e}; when opened: {}", files.opened_how(&path)));
+                return status(StatusCode::FORBIDDEN);
+            }
             r => r,
         },
         #[cfg(not(any(target_os = "ios", target_os = "macos")))]
@@ -480,6 +492,28 @@ mod apple {
         }
     }
 
+    /// Access to a file the app was opened with, kept while the app runs, and how it was kept. iOS gives the app
+    /// access to a file opened in place with the URL it delivers, for as long as that URL lives; tao passes on only
+    /// its string, so access is started on a URL made from the path, and when that gives none, on the URL of a
+    /// bookmark made now, while the delivered URL still gives access (bookmarks keep access, Apple's DTS:
+    /// https://developer.apple.com/forums/thread/797469). 0.3.4 copied the file here instead.
+    pub fn keep_access(path: &Path) -> (Option<Access>, String) {
+        let readable = match std::fs::File::open(path) {
+            Ok(_) => "readable".to_string(),
+            Err(e) => format!("not readable ({e})"),
+        };
+        if let Some(access) = Access::start(file_url(path, false)) {
+            return (Some(access), format!("{readable}, access started"));
+        }
+        match bookmark_of(&file_url(path, false)).and_then(|b| resolve(&b)) {
+            Ok((url, _)) => match Access::start(url) {
+                Some(access) => (Some(access), format!("{readable}, access started from a bookmark")),
+                None => (None, format!("{readable}, no access from a bookmark")),
+            },
+            Err(e) => (None, format!("{readable}, no bookmark: {e}")),
+        }
+    }
+
     pub fn file_url(path: &Path, dir: bool) -> Retained<NSURL> {
         NSURL::fileURLWithPath_isDirectory(&NSString::from_str(&path.to_string_lossy()), dir)
     }
@@ -508,7 +542,7 @@ mod apple {
     pub fn bookmark_of(url: &NSURL) -> Result<Vec<u8>, String> {
         url.bookmarkDataWithOptions_includingResourceValuesForKeys_relativeToURL_error(CREATE, None, None)
             .map(|d| d.to_vec())
-            .map_err(|e| format!("could not keep access to the folder: {}", message(&e)))
+            .map_err(|e| format!("could not keep access: {}", message(&e)))
     }
 
     /// The bookmark's URL, and whether the bookmark is stale (made again then)
