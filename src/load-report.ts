@@ -191,6 +191,9 @@ export class LoadReport {
         console.warn = (...args: unknown[]) => {
             original.apply(console, args)
             const line = warnLine(args)
+            // threepipe's download cache saying it couldn't keep a file (CacheStorage takes only http(s) URLs: the
+            // app's tauri:// and files:// files): not about the model, which loaded
+            if (line && /^\[threepipe cache\]/.test(line)) return
             if (line && this._load && !this._load.warnings.includes(line)) this._load.warnings.push(line)
         }
     }
