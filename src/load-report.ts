@@ -375,7 +375,7 @@ export class LoadReport {
         const msgs = [...load.rootErrors.values()].join(' ')
         const ext = load.ext ? `.${load.ext}` : 'This kind of'
         if (/Unable to find loader/i.test(msgs) || !OPENS.includes(load.ext))
-            return `${ext} files can't be opened here. 3D Viewer opens gltf, glb, fbx, obj, stl, blend, usdz and 21 more formats.`
+            return `${ext} files can't be opened here. 3D Viewer opens gltf, glb, fbx, obj, stl, step, blend, usdz and 23 more formats.`
         // the decoder of the format is downloaded when used (rhino3dm, in the Mac's QuickLook): it didn't download
         // (offline, or the CDN failed), though the file itself may have. Before the link reasons: the link isn't the problem
         const decoder = DOWNLOADED_DECODERS[load.ext]

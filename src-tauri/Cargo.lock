@@ -5344,7 +5344,7 @@ dependencies = [
 
 [[package]]
 name = "xyz-3dviewer"
-version = "0.3.4"
+version = "0.3.5"
 dependencies = [
  "block2 0.6.2",
  "log",

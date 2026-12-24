@@ -1,6 +1,6 @@
 {
   "productName": "3D Viewer",
-  "version": "0.3.4",
+  "version": "0.3.5",
   "identifier": "com.repalash.viewer3d",
   "build": {
     "beforeDevCommand": "npm run tauri:js:dev",

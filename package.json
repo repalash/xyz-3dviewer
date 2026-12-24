@@ -2,7 +2,7 @@
   "name": "xyz-3dviewer",
   "description": "A 3D Model Viewer to quickly view 3d files online and offline",
   "private": true,
-  "version": "0.3.4",
+  "version": "0.3.5",
   "license": "Apache-2.0",
   "type": "module",
   "scripts": {

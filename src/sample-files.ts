@@ -10,6 +10,8 @@ export const sampleFiles = {
     ply: 'https://threejs.org/examples/models/ply/binary/Lucy100k.ply',
     stl: 'https://threejs.org/examples/models/stl/binary/pr2_head_pan.stl',
     rhino3dm: 'https://samples.threepipe.org/minimal/Pistons.3dm',
+    // a flange from NIST's CAD test models (used without restrictions; credits in the folder's README.md)
+    step: 'https://files.threepipe.org/a/0ebf5528b680f8f1/nist_ctc_05_asme1_rd.stp',
     threeds: 'https://threejs.org/examples/models/3ds/portalgun/portalgun.3ds',
     threemf: 'https://threejs.org/examples/models/3mf/cube_gears.3mf',
     dae: 'https://threejs.org/examples/models/collada/elf/elf.dae',
@@ -20,7 +22,6 @@ export const sampleFiles = {
     mdd: 'https://threejs.org/examples/models/mdd/cube.mdd',
     pcd: 'https://threejs.org/examples/models/pcd/binary/Zaghetto.pcd',
     draco: 'https://threejs.org/examples/models/draco/bunny.drc',
-    tilt: 'https://threejs.org/examples/models/tilt/BRUSH_DOME.tilt',
     wrl: 'https://threejs.org/examples/models/vrml/meshWithTexture.wrl',
     ldraw: 'https://threejs.org/examples/models/ldraw/officialLibrary/models/car.ldr_Packed.mpd',
     vtk: 'https://raw.githubusercontent.com/mrdoob/three.js/r183/examples/models/vtk/bunny.vtk',
@@ -37,7 +38,7 @@ export const sampleFiles = {
 /** The sample chips on the drop screen, in display order: [key in sampleFiles, label]. The chip's id is `btn-<key>`. */
 export const sampleChips: [keyof typeof sampleFiles, string][] = [
     ['gltf', 'gltf'], ['glb', 'glb'], ['fbx', 'fbx'], ['obj', 'obj'], ['stl', 'stl'], ['blend', 'blend'],
-    ['usdz', 'usdz'], ['rhino3dm', '3dm'], ['ply', 'ply'], ['threemf', '3mf'], ['splat', 'splat'], ['dae', 'dae'],
+    ['usdz', 'usdz'], ['rhino3dm', '3dm'], ['step', 'step'], ['ply', 'ply'], ['threemf', '3mf'], ['splat', 'splat'], ['dae', 'dae'],
     ['amf', 'amf'], ['vox', 'vox'], ['pcd', 'pcd'], ['wrl', 'vrml'], ['draco', 'drc'], ['threeds', '3ds'],
     ['vtk', 'vtk'], ['gcode', 'gcode'], ['xyz', 'xyz'], ['ldraw', 'ldraw'], ['tileset', 'tileset'], ['b3dm', 'b3dm'],
     ['i3dm', 'i3dm'], ['pnts', 'pnts'], ['cmpt', 'cmpt'], ['dzi', 'dzi'],
