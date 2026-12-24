@@ -301,3 +301,6 @@ html[data-design="a"] #canvas-overlay {
   .dc-wall { column-gap: 14px; }
   .dc-word { font-size: 24px; }
 }
+
+/* the iPhone app's public beta, under the open buttons of each design (not in the apps: web-only) */
+.iphone-beta { margin-top: 12px; font-size: 13px; color: var(--ink-2); }
