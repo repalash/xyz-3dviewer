@@ -316,6 +316,18 @@ html.ios .ios-text-button:active { opacity: .5; }
 
 /* Allow Access (src/load-report.ts) and the Folders sheet (src/folders.ts) */
 html.ios .ln-allow, html.ios .lr-allow.btn-primary { background: var(--ios-blue); color: #fff; }
+/* the card floats like the sheets (8pt from the edges): at the page's 16pt margin its sides lined up with the start
+   screen's cards behind it and it looked joined to them */
+html.ios:not(.quicklook) .load-report {
+  width: min(560px, calc(100% - 16px));
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 8px);
+  padding: 18px 14px 18px 18px;
+  border-radius: 28px;
+  background: var(--ios-sheet);
+  -webkit-backdrop-filter: blur(30px); backdrop-filter: blur(30px);
+  box-shadow: var(--ios-glass-edge), 0 -2px 30px rgba(0, 0, 0, .18);
+  color: var(--ios-label);
+}
 html.ios .folders-list { gap: 0; border-radius: 12px; overflow: hidden auto; background: var(--ios-cell); margin: 0 4px; }
 html.ios .folders-list li { min-height: 48px; padding: 6px 8px 6px 16px; border-radius: 0; background: none; }
 html.ios .folders-list li + li { box-shadow: inset 0 .5px 0 var(--ios-separator); }

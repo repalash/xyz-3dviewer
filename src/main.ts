@@ -106,6 +106,7 @@ const elements = {
     ['dark-toggle-button']: gid('dark-toggle-button')!,
     ['post-process-toggle-button']: gid('post-process-toggle-button')!,
     ['lighting-toggle-button']: gid('lighting-toggle-button')!,
+    ['fit-view-button']: gid('fit-view-button')!,
     ['github-button']: gid('github-button')!,
     ['dark-mode-svg']: gid('dark-mode-svg')!,
     ['light-mode-svg']: gid('light-mode-svg')!,
@@ -153,6 +154,7 @@ const tooltips: PartialRecord<keyof typeof elements, string> = {
     ['dark-toggle-button']: 'Toggle dark mode',
     ['post-process-toggle-button']: 'Toggle post-processing',
     ['lighting-toggle-button']: 'Scene lights / studio lights',
+    ['fit-view-button']: 'Fit in view',
     ['github-button']: 'Star on Github',
     ['close-button']: 'Close model',
     // ['choose-file-button']: 'Choose file',
@@ -233,6 +235,7 @@ elements['close-button'].style.display = 'none'
 elements['share-button'].style.display = 'none'
 elements['post-process-toggle-button'].style.display = 'none'
 elements['lighting-toggle-button'].style.display = 'none'
+elements['fit-view-button'].style.display = 'none'
 elements['modal-overlay'].style.opacity = '0'
 elements['modal-overlay'].style.display = 'none'
 elements['spinner-overlay'].style.display = 'none'
@@ -453,7 +456,7 @@ async function startWithout3D(reason: string) {
         await fadeOverlay(false, 0)
         document.documentElement.classList.add('has-model')
         setIosModelTitle('DamagedHelmet.glb', 'GLB · 3.8 MB')
-        for (const id of ['share-button', 'post-process-toggle-button', 'lighting-toggle-button'] as const) elements[id].style.display = 'block'
+        for (const id of ['share-button', 'post-process-toggle-button', 'lighting-toggle-button', 'fit-view-button'] as const) elements[id].style.display = 'block'
         notice.hidden = true
         if(ui === 'share'){
             elements['share-kind-original'].checked = true
@@ -708,6 +711,7 @@ async function init() {
         elements['share-button'].style.display = 'none'
         elements['post-process-toggle-button'].style.display = 'none'
         elements['lighting-toggle-button'].style.display = 'none'
+        elements['fit-view-button'].style.display = 'none'
         document.documentElement.classList.remove('has-model')
         setIosModelTitle('', '')
         fadeOverlay(true)
@@ -1030,6 +1034,9 @@ async function init() {
     // model, so it goes through the model's world matrix. Blender fits the view's angle to the window's larger side.
     // The orbit controls keep the camera upright, so a rolled view comes out level.
     const defaultFov = viewer.scene.mainCamera.fov
+    // where the camera starts: each model that doesn't bring its own view (a .blend's) is framed from here. Without it
+    // a model opened after a .blend (or after the person zoomed out) kept that camera: fitCameraToModel only moves back
+    const defaultView = {position: viewer.scene.mainCamera.position.clone(), target: viewer.scene.mainCamera.target.clone()}
     const applyBlendViewport = (object: IObject3D, view: BlendViewport)=>{
         const camera = viewer.scene.mainCamera
         if(!camera.isPerspectiveCamera || camera.fov === undefined) return false
@@ -1060,14 +1067,17 @@ async function init() {
         return true
     }
 
+    // Fit in view: the whole model, from where the camera looks now (threepipe's fit, as the editor's Fit View button)
+    elements['fit-view-button'].onclick = ()=> viewer.fitToView(undefined, 1.5, 600)
+
     viewer.scene.addEventListener('addSceneObject', (e)=> {
         const viewport = takeBlendViewport()
         if(!(viewport && e.object && applyBlendViewport(e.object, viewport))){
             const camera = viewer.scene.mainCamera
-            if(defaultFov !== undefined && camera.fov !== defaultFov){ // back from a .blend's view angle
-                camera.fov = defaultFov
-                camera.setDirty()
-            }
+            if(defaultFov !== undefined) camera.fov = defaultFov // back from a .blend's view angle
+            camera.position.copy(defaultView.position)
+            camera.target.copy(defaultView.target)
+            camera.setDirty()
             fitCameraToModel()
         }
         const view = takeBlendViewSettings()
@@ -1080,6 +1090,7 @@ async function init() {
         if(interactionPrompt && !checkQL && !screenshotMode) interactionPrompt.enable('viewer') // no hand animation in quicklook
         elements['share-button'].style.display = 'block'
         elements['post-process-toggle-button'].style.display = 'block'
+        elements['fit-view-button'].style.display = 'block'
         document.documentElement.classList.add('has-model')
         if(modelSource){
             const ext = modelSource.name.split('.').pop()?.toUpperCase() ?? ''

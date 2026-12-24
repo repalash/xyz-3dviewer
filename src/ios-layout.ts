@@ -6,7 +6,7 @@ import {openFolders} from './folders.ts'
  * The iOS app's layout, in Apple's style (iOS 26 and later; sizes measured from Apple's own components on iOS 27):
  * - the start screen: <template id="design-ios"> (index.html), with sample cards and an All Formats page;
  * - the model screen: the top bar's buttons, moved into a close button and a share button at the top with the file's
- *   name between them, and a toolbar at the bottom (lighting, effects, appearance). Moving the buttons keeps every
+ *   name between them, and a toolbar at the bottom (fit in view, lighting, effects, appearance). Moving the buttons keeps every
  *   handler main.ts gave them;
  * - the popups as bottom sheets (src/ios.css).
  * Everything is scoped to `html.ios`. Used when the iOS app runs, or on the website with `?design=ios` to try it.
@@ -100,7 +100,8 @@ function buildModelChrome() {
     const byId = (id: string) => document.getElementById(id)
     const close = byId('close-button'), share = byId('share-button')
     const lighting = byId('lighting-toggle-button'), effects = byId('post-process-toggle-button'), dark = byId('dark-toggle-button')
-    if (!close || !share || !lighting || !effects || !dark) return
+    const fit = byId('fit-view-button')
+    if (!close || !share || !lighting || !effects || !dark || !fit) return
 
     const top = document.createElement('div')
     top.id = 'ios-model-top'
@@ -113,7 +114,7 @@ function buildModelChrome() {
     const toolbar = document.createElement('div')
     toolbar.id = 'ios-toolbar'
     toolbar.className = 'ios-glass'
-    toolbar.append(lighting, effects, dark)
+    toolbar.append(fit, lighting, effects, dark)
 
     for (const b of [close, share]) b.classList.add('ios-glass', 'ios-round')
     close.innerHTML = CLOSE_ICON
