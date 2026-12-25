@@ -9,10 +9,9 @@
 //! What it reads:
 //! - files the app was opened with, read directly. On iOS a file opened in place (from Files, iCloud Drive, Quick
 //!   Look) comes with access for the app; the security-scoped access it may need is held while the app runs
-//!   (`opened`). Directly, as 0.3.4 did (it copied the file): read through NSFileCoordinator, the opened file was
-//!   refused on an iPhone (iCloud Drive and On My iPhone alike; the simulator allows it). The URL iOS delivers
-//!   doesn't reach this code (tao passes on its string only), so coordination gets a URL rebuilt from the path.
-//!   A refused read keeps its reason (take_blocked_reads), which the load report's details show.
+//!   (`opened`, `apple::keep_access`). Read directly, as 0.3.4 did (it copied the file); a coordinated read only
+//!   when the direct one fails inside a granted folder. A refused read keeps its reason (take_blocked_reads), which
+//!   the load report's details show. Paths are read in their `/private/var` form (`normalize`).
 //! - files inside a folder the person gave the app access to (`pick_folder`). iOS, and the sandboxed Mac app, let an
 //!   app read only the file it was opened with; a model's textures in other files are out of reach until their folder
 //!   is granted. Each granted folder is kept as a bookmark (`folders.json` in the app's data) and accessed again at
@@ -114,9 +113,11 @@ impl Files {
     }
 }
 
-/// `/private/var/...` and `/var/...` are the same folder (`/var` links to `/private/var`, likewise `/tmp` and
-/// `/etc`): paths from iOS come in both forms, so they are compared in the short one. `.` and `..` are resolved
-/// without touching the disk (the files may not be readable).
+/// `/private/var/...` and `/var/...` are the same folder on iOS and macOS (`/var` links to `/private/var`, likewise
+/// `/tmp` and `/etc`): paths come in both forms, so they are compared, and read, in the long one. Not the short one:
+/// a sandboxed iPhone app may not follow the `/var` link, so a file opened in place was "Operation not permitted"
+/// through `/var/mobile/...` (0.3.5 builds 133-139), while `/private/var/mobile/...` reads (0.3.4 kept iOS's path).
+/// `.` and `..` are resolved without touching the disk (the files may not be readable).
 pub fn normalize(path: &Path) -> PathBuf {
     let mut out = PathBuf::new();
     for c in path.components() {
@@ -128,9 +129,10 @@ pub fn normalize(path: &Path) -> PathBuf {
             c => out.push(c),
         }
     }
+    #[cfg(any(target_os = "ios", target_os = "macos"))]
     for dir in ["var", "tmp", "etc"] {
-        if let Ok(rest) = out.strip_prefix(Path::new("/private").join(dir)) {
-            return Path::new("/").join(dir).join(rest);
+        if let Ok(rest) = out.strip_prefix(Path::new("/").join(dir)) {
+            return Path::new("/private").join(dir).join(rest);
         }
     }
     out
