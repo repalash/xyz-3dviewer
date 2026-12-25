@@ -13,7 +13,10 @@ import {openFolders} from './folders.ts'
  */
 export function mountIosLayout(overlay: HTMLElement) {
     document.documentElement.classList.add('ios')
+    // WebKit on iOS applies :active (the buttons' pressed look) only when the page listens for touches
+    document.addEventListener('touchstart', () => {}, {passive: true})
     renderFeatured(overlay)
+    fitStartScreen(overlay)
     setupAllFormats(overlay)
     setupMoreMenu(overlay)
     buildModelChrome()
@@ -22,6 +25,24 @@ export function mountIosLayout(overlay: HTMLElement) {
 const SHARE_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5v11M8 7.2l4-3.7 4 3.7"/><path d="M8.5 10.5H7A2 2 0 0 0 5 12.5v6A2 2 0 0 0 7 20.5h10a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2h-1.5"/></g></svg>'
 const CLOSE_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/></svg>'
 const EFFECTS_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="currentColor"><path d="M10 3.5l1.6 4.4 4.4 1.6-4.4 1.6L10 15.5l-1.6-4.4L4 9.5l4.4-1.6z"/><path d="M17.5 13l.9 2.3 2.3.9-2.3.9-.9 2.4-.9-2.4-2.3-.9 2.3-.9z"/></g></svg>'
+
+/**
+ * The start screen was a few points taller than the screen (by about the notch and home bar), so it scrolled a little
+ * and stopped: it looked like a fixed screen that moves. The hero art gives up that height, down to 120pt; a phone too
+ * short even then scrolls. Measured, not a constant: the page's height depends on the font's line breaks.
+ */
+function fitStartScreen(overlay: HTMLElement) {
+    const art = overlay.querySelector<HTMLElement>('.ios-hero-art')
+    if (!art) return
+    const fit = () => {
+        if (!overlay.clientHeight) return // hidden (a model is open): fitted when it shows again
+        art.style.height = ''
+        const over = overlay.scrollHeight - overlay.clientHeight
+        if (over > 0) art.style.height = Math.max(120, art.offsetHeight - over) + 'px'
+    }
+    new ResizeObserver(fit).observe(overlay)
+    document.fonts?.ready.then(fit)
+}
 
 function renderFeatured(root: HTMLElement) {
     const carousel = root.querySelector<HTMLElement>('[data-ios-featured]')
