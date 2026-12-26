@@ -31,6 +31,9 @@
             <array>
                 <string>xyz.3dviewer.utis.stl</string>
                 <string>xyz.3dviewer.utis.3dm</string>
+                <string>xyz.3dviewer.utis.step</string>
+                <string>xyz.3dviewer.utis.iges</string>
+                <string>xyz.3dviewer.utis.brep</string>
                 <string>xyz.3dviewer.utis.ply</string>
                 <string>xyz.3dviewer.utis.3mf</string>
                 <string>xyz.3dviewer.utis.dae</string>

@@ -420,6 +420,20 @@ ${SupportedExtensions.map(i=>template2(...i.slice(0, 6), true)).join('\n')}
         <key>LSSupportsOpeningDocumentsInPlace</key>
         <true/>
 
+        <!-- store-3d-viewer:// lets the Teeny App Store see that the app is installed and open it. The app comes to the
+             front and loads nothing (src-tauri/src/lib.rs drops these URLs). -->
+        <key>CFBundleURLTypes</key>
+        <array>
+            <dict>
+                <key>CFBundleURLName</key>
+                <string>com.repalash.viewer3d.store</string>
+                <key>CFBundleURLSchemes</key>
+                <array>
+                    <string>store-3d-viewer</string>
+                </array>
+            </dict>
+        </array>
+
         <!-- The iOS build merges the macOS Info.plist too (tauri-cli 2.13: generated plist, Info.plist, Info.ios.plist,
              then bundle.fileAssociations, the last one winning), so keys of the Mac app that the iOS app must not
              have are set here. The Mac app's placeholder file association is emptied in tauri.ios.conf.json, or it

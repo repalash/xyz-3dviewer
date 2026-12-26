@@ -14,6 +14,9 @@ use tauri::Manager;
 // RunEvent::Opened after the window was made, while the page is still loading. So files wait here until the page
 // takes them (take_opened_files, once it can load them); after that each one goes to the page right away.
 
+/// The Teeny App Store opens the app with this scheme to see that it is installed (Info.ios.plist, CFBundleURLTypes)
+const STORE_URL_SCHEME: &str = "store-3d-viewer";
+
 #[derive(Default)]
 struct OpenedFilesState {
     /// files not given to the page yet
@@ -144,7 +147,12 @@ pub fn run() {
         .run(|app, event| {
             #[cfg(any(target_os = "macos", target_os = "ios"))]
             if let tauri::RunEvent::Opened { urls } = event {
-                let urls: Vec<String> = urls.iter().map(|u| files::opened(app, u)).collect();
+                // store-3d-viewer:// (Info.ios.plist) is the Teeny App Store opening the app: iOS brings it to the
+                // front, and there's nothing to load
+                let urls: Vec<String> = urls.iter().filter(|u| u.scheme() != STORE_URL_SCHEME).map(|u| files::opened(app, u)).collect();
+                if urls.is_empty() {
+                    return;
+                }
                 let state = app.state::<OpenedFiles>();
                 let mut state = state.0.lock().unwrap();
                 let window = app.get_webview_window("main");
