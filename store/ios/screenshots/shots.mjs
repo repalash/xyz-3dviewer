@@ -1,4 +1,7 @@
-// App Store screenshots of the iOS layout: node store/ios/screenshots/shots.mjs <page url> <out dir>
+// Store screenshots for every platform: node store/ios/screenshots/shots.mjs <page url> <out dir>
+// iphone (6.9", 1320x2868) and ipad (13", 2064x2752) of the iOS layout, mac (Mac App Store, 2880x1800) of the Mac app's
+// page in a Mac window, web (1280x800, the Chrome Web Store's size) of 3dviewer.dev in a browser window. One story on
+// all of them; the Teeny App Store keeps each platform's set (ios: iphone then ipad), for the stores' submissions.
 // Run on a Mac (Apple's system font, a real GPU) against the built page (npm run tauri:js:build, dist/ served over
 // http) with Playwright: PW_CORE=<path to playwright-core> if it isn't installed here, PW_EXE=<a Chromium> if its browser isn't.
 // 1. previews of the models shown on the start screen (transparent, cropped), 2. the app's screens at device size with
@@ -23,19 +26,24 @@ const FEATURED = [
 // the screens: headline, subline, what to open, the camera (azimuth and elevation in degrees, fill: the model's share
 // of the narrower side), appearance
 const SHOTS = [
-    {id: '1-start', title: 'Open any 3D file', sub: 'GLB, Blender, USDZ, STL and 24 more', appearance: 'light'},
+    {id: '1-start', title: 'Open any 3D file', sub: 'GLB, Blender, USDZ, STL and 27 more', appearance: 'light'},
     {id: '2-model', title: 'Every detail, up close', sub: 'Spin it, zoom in, look around', appearance: 'dark',
         model: KHRONOS + 'FlightHelmet/glTF/FlightHelmet.gltf', camera: {az: 28, el: 12, fill: 0.9, lift: 0.04}},
     {id: '3-blender', title: 'No Blender needed', sub: '.blend files open at their saved view', appearance: 'light',
         model: 'ToyCar.blend'},
+    {id: '4-cad', title: 'CAD files too', sub: 'STEP, IGES and BREP. Share as STL to print', appearance: 'light',
+        model: 'https://files.threepipe.org/a/0ebf5528b680f8f1/nist_ctc_02_asme1_rc.stp', camera: {az: 40, el: 28, fill: 0.92}},
     // a screen the page can't make: Quick Look in the Files app, taken in the iOS simulator (idb screenshot). The
-    // iPhone one is kept next to this script (raw-4-quicklook-iphone.png); a newer one in <out>/<device>/raw-4-quicklook.png
-    // wins. Framed only where one exists
-    {id: '4-quicklook', title: 'Previews right in Files', sub: 'See a 3D file before you open it', appearance: 'light', taken: true},
+    // iPhone one is kept next to this script (raw-5-quicklook-iphone.png); a newer one in <out>/<device>/raw-5-quicklook.png
+    // wins. Framed only where one exists (on the Mac it would be Quick Look in Finder, from the Mac app)
+    {id: '5-quicklook', title: 'Previews right in Files', sub: 'See a 3D file before you open it', appearance: 'light', taken: true},
 ]
 const DEVICES = {
     iphone: {viewport: {width: 440, height: 956}, scale: 3, insets: {top: 62, bottom: 34, left: 0, right: 0}, frame: [1320, 2868], radius: 55},
     ipad: {viewport: {width: 1032, height: 1376}, scale: 2, insets: {top: 24, bottom: 20, left: 0, right: 0}, frame: [2064, 2752], radius: 18},
+    // the desktop page (design a, the Mac app's) in a window: the Mac app's leaves out what only the website has
+    mac: {viewport: {width: 1440, height: 900}, scale: 2, frame: [2880, 1800], desktop: 'mac'},
+    web: {viewport: {width: 1280, height: 800}, scale: 2, frame: [1280, 800], desktop: 'web'},
 }
 
 // the status bar (and on iPhone the Dynamic Island), which a browser page doesn't have
@@ -52,15 +60,20 @@ mkdirSync(out + '/thumbs', {recursive: true})
 
 async function page(device, appearance) {
     const d = DEVICES[device]
-    const ctx = await browser.newContext({viewport: d.viewport, deviceScaleFactor: d.scale, isMobile: true, hasTouch: true,
-        colorScheme: appearance, userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148'})
+    const ctx = await browser.newContext({viewport: d.viewport, deviceScaleFactor: d.scale, isMobile: !d.desktop, hasTouch: !d.desktop,
+        colorScheme: appearance, userAgent: d.desktop
+            ? 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Safari/605.1.15'
+            : 'Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148'})
     await ctx.addInitScript((a) => { localStorage.appearance = a }, appearance)
     const p = await ctx.newPage()
     p.on('pageerror', e => console.log('pageerror', e.message))
-    const cdp = await ctx.newCDPSession(p)
-    await cdp.send('Emulation.setSafeAreaInsetsOverride', {insets: d.insets})
+    if (!d.desktop) {
+        const cdp = await ctx.newCDPSession(p)
+        await cdp.send('Emulation.setSafeAreaInsetsOverride', {insets: d.insets})
+    }
     return p
 }
+const designOf = (device) => DEVICES[device].desktop ? 'a' : 'ios'
 
 const waitModel = (p) => p.waitForFunction(() => document.documentElement.classList.contains('has-model'), null, {timeout: 240000})
 
@@ -113,12 +126,15 @@ for (const device of Object.keys(DEVICES)) {
     mkdirSync(`${out}/${device}`, {recursive: true})
     for (const shot of SHOTS) {
         if (shot.taken) continue
-        const p = await page(device, shot.appearance)
-        await p.goto(`${base}?design=ios&screenshot${shot.model ? '&m=' + encodeURIComponent(shot.model) : ''}`, {waitUntil: 'domcontentloaded'})
+        const p = await page(device, shot.appearance), desktop = DEVICES[device].desktop
+        await p.goto(`${base}?design=${designOf(device)}&screenshot${shot.model ? '&m=' + encodeURIComponent(shot.model) : ''}`, {waitUntil: 'domcontentloaded'})
+        if (desktop === 'mac') await p.addStyleTag({content: '.web-only { display: none !important }'})
         if (shot.model) {
             await waitModel(p); await p.waitForTimeout(2500)
             if (shot.camera) await placeCamera(p, shot.camera)
             await p.waitForTimeout(4000)
+        } else if (desktop) {
+            await p.waitForSelector('#choose-file-button'); await p.waitForTimeout(2500)
         } else {
             await p.waitForSelector('.ios-card'); await p.waitForTimeout(2000)
             // the start screen with the models above in the hero and the sample cards
@@ -135,7 +151,7 @@ for (const device of Object.keys(DEVICES)) {
             }, FEATURED.map(([n, f, b]) => [n, f, b, thumb(n)]))
             await p.waitForTimeout(800)
         }
-        await p.evaluate((html) => document.body.insertAdjacentHTML('beforeend', html), STATUS_BAR(shot.appearance === 'dark', device === 'iphone'))
+        if (!desktop) await p.evaluate((html) => document.body.insertAdjacentHTML('beforeend', html), STATUS_BAR(shot.appearance === 'dark', device === 'iphone'))
         await p.screenshot({path: `${out}/${device}/raw-${shot.id}.png`})
         console.log('screen', device, shot.id)
         await p.context().close()
@@ -143,6 +159,28 @@ for (const device of Object.keys(DEVICES)) {
 }
 
 // 3. the store frames
+// a desktop screen in a window under the headline: the Mac app's title bar, or a browser's with 3dviewer.dev
+function desktopFrame(d, shot, raw) {
+    const [W, H] = d.frame, u = H / 1800 // sizes in a 2880x1800 frame
+    // the window fills the height under the headline (about 400 of 1800), at the screen's shape
+    const bar = 56 * u, winW = Math.min(W * 0.84, (H - 400 * u - bar) * d.viewport.width / d.viewport.height), dark = shot.appearance === 'dark'
+    const lights = `<span style="display:flex;gap:${16 * u}px">${['#ff5f57', '#febc2e', '#28c840'].map(c => `<i style="width:${24 * u}px;height:${24 * u}px;border-radius:50%;background:${c};display:block"></i>`).join('')}</span>`
+    const middle = d.desktop === 'web'
+        ? `<span style="flex:1;display:flex;justify-content:center"><span style="width:42%;height:${36 * u}px;border-radius:${10 * u}px;background:${dark ? '#3a3a3c' : '#e8e8ea'};display:flex;align-items:center;justify-content:center;font-size:${22 * u}px;color:${dark ? '#ddd' : '#333'}">3dviewer.dev</span></span>`
+        : `<span style="flex:1;text-align:center;font-weight:600;font-size:${24 * u}px;color:${dark ? '#ddd' : '#333'}">3D Viewer</span>`
+    return `<html><body style="margin:0;width:${W}px;height:${H}px;overflow:hidden;
+      background:linear-gradient(160deg,#ffe3ec 0%,#fff1d6 45%,#d9ebff 100%);font-family:-apple-system,'SF Pro Display',system-ui;
+      display:flex;flex-direction:column;align-items:center;-webkit-font-smoothing:antialiased">
+      <div style="margin-top:${H * 0.05}px;text-align:center">
+        <div style="font-weight:700;font-size:${92 * u}px;line-height:1.08;letter-spacing:-0.02em;color:#111">${shot.title}</div>
+        <div style="margin-top:${14 * u}px;font-weight:500;font-size:${44 * u}px;color:#55555c">${shot.sub}</div>
+      </div>
+      <div style="margin-top:${H * 0.045}px;width:${winW}px;border-radius:${22 * u}px;overflow:hidden;
+        box-shadow:0 ${30 * u}px ${90 * u}px rgba(0,0,0,.28),0 0 0 ${1.5 * u}px rgba(0,0,0,.12);background:${dark ? '#1f1f21' : '#f6f6f7'}">
+        <div style="height:${bar}px;display:flex;align-items:center;gap:${20 * u}px;padding:0 ${24 * u}px">${lights}${middle}<span style="width:${104 * u}px"></span></div>
+        <img src="${raw}" style="display:block;width:100%">
+      </div></body></html>`
+}
 for (const [device, d] of Object.entries(DEVICES)) {
     const [W, H] = d.frame
     const p = await (await browser.newContext({viewport: {width: W, height: H}, deviceScaleFactor: 1})).newPage()
@@ -152,6 +190,13 @@ for (const [device, d] of Object.entries(DEVICES)) {
         const file = existsSync(`${out}/${device}/raw-${shot.id}.png`) ? `${out}/${device}/raw-${shot.id}.png` : shot.taken && existsSync(kept) ? kept : null
         if (!file) continue
         raw = 'data:image/png;base64,' + readFileSync(file).toString('base64')
+        if (d.desktop) {
+            await p.setContent(desktopFrame(d, shot, raw))
+            await p.waitForTimeout(300)
+            await p.screenshot({path: `${out}/${device}/${shot.id}.png`})
+            console.log('frame', device, shot.id)
+            continue
+        }
         const ipad = device === 'ipad'
         const screenW = ipad ? W * 0.80 : W * 0.78
         await p.setContent(`<html><body style="margin:0;width:${W}px;height:${H}px;overflow:hidden;
