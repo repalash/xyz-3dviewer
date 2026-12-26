@@ -133,6 +133,9 @@ body {
   width: 18px;
   height: 18px;
 }
+/* play/pause (main.ts): the icon of what a tap does */
+#animation-button .anim-pause, #animation-button.playing .anim-play { display: none; }
+#animation-button.playing .anim-pause { display: block; }
 
 /* buttons */
 .btn {

@@ -107,6 +107,7 @@ const elements = {
     ['post-process-toggle-button']: gid('post-process-toggle-button')!,
     ['lighting-toggle-button']: gid('lighting-toggle-button')!,
     ['fit-view-button']: gid('fit-view-button')!,
+    ['animation-button']: gid('animation-button')!,
     ['github-button']: gid('github-button')!,
     ['dark-mode-svg']: gid('dark-mode-svg')!,
     ['light-mode-svg']: gid('light-mode-svg')!,
@@ -155,6 +156,7 @@ const tooltips: PartialRecord<keyof typeof elements, string> = {
     ['post-process-toggle-button']: 'Toggle post-processing',
     ['lighting-toggle-button']: 'Scene lights / studio lights',
     ['fit-view-button']: 'Fit in view',
+    ['animation-button']: 'Pause',
     ['github-button']: 'Star on Github',
     ['close-button']: 'Close model',
     // ['choose-file-button']: 'Choose file',
@@ -236,6 +238,7 @@ elements['share-button'].style.display = 'none'
 elements['post-process-toggle-button'].style.display = 'none'
 elements['lighting-toggle-button'].style.display = 'none'
 elements['fit-view-button'].style.display = 'none'
+elements['animation-button'].style.display = 'none'
 elements['modal-overlay'].style.opacity = '0'
 elements['modal-overlay'].style.display = 'none'
 elements['spinner-overlay'].style.display = 'none'
@@ -604,6 +607,25 @@ async function init() {
     viewer.canvas.addEventListener('keypress', (ev)=>{
         if(ev.key === 'Space' || ev.key === ' ') gltfAnim.playPauseAnimation()
     })
+    // Play/pause for a model with animations (a phone has no Space key). The plugin has no event for its state, which
+    // also changes when a non-looping animation ends or with Space; each change asks for a frame (setDirty), so the
+    // button follows the state after each frame.
+    const animationButton = elements['animation-button']
+    let shownAnimationState = ''
+    const syncAnimationButton = ()=>{
+        const has = gltfAnim.animations.some(a => a.clips.length > 0) && document.documentElement.classList.contains('has-model')
+        animationButton.style.display = has ? 'block' : 'none'
+        const playing = gltfAnim.animationState === 'playing'
+        if(shownAnimationState === String(has) + playing) return
+        shownAnimationState = String(has) + playing
+        animationButton.classList.toggle('playing', playing)
+        animationButton.setAttribute('aria-label', playing ? 'Pause the animation' : 'Play the animation')
+        ;(animationButton as any)._tippy?.setContent(playing ? 'Pause' : 'Play')
+    }
+    animationButton.onclick = ()=> { gltfAnim.playPauseAnimation(); syncAnimationButton() }
+    gltfAnim.addEventListener('addAnimation', syncAnimationButton)
+    gltfAnim.addEventListener('removeAnimation', syncAnimationButton)
+    viewer.addEventListener('postFrame', syncAnimationButton)
 
     // todo add this to docs
     gltfAnim.addEventListener('checkpointBegin', ()=>{
@@ -713,6 +735,7 @@ async function init() {
         elements['post-process-toggle-button'].style.display = 'none'
         elements['lighting-toggle-button'].style.display = 'none'
         elements['fit-view-button'].style.display = 'none'
+        elements['animation-button'].style.display = 'none'
         document.documentElement.classList.remove('has-model')
         setIosModelTitle('', '')
         fadeOverlay(true)
