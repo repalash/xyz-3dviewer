@@ -128,6 +128,8 @@ when it's signed.
 | `npm run tauri:build:macos:unsigned` | A Mac app to try, no keys needed (no QuickLook, no update signatures) |
 | `npm run tauri:build:macos` | The signed Mac app and DMG, with QuickLook |
 | `npm run tauri:check` | `cargo check` for the Rust side |
+| `npm run tauri:ios:store` | The iPhone app for the [Teeny App Store](https://teeny-app-store.app.teenyapp.com), which signs it and sends it to TestFlight and the App Store: then `node ~/.teeny-app-store/store.mjs submit <archive> --app 3d-viewer`, from a Mac |
+| `npm run tauri:ios:release` | The iPhone app, signed and uploaded to TestFlight directly |
 
 The signed build, releases and website deploys need signing keys and Cloudflare access. The variables are listed in
 [`.env.sample`](.env.sample).
