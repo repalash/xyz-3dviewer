@@ -22,6 +22,7 @@
 		CF83ED48B5A7BC1961681F7B /* WebKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = F51049CB4AA39936EE5D3E24 /* WebKit.framework */; };
 		E112ED37BAF1E67B37103041 /* UIKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = EDFB628079863451BC9C6303 /* UIKit.framework */; };
 		E5A860256BAF9E647120CA2F /* PreviewExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 0ACB73CA6AAF9B36372F4BB3 /* PreviewExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		E9BE9347E64B0EA4CD73FA98 /* AppIcon.icon in Resources */ = {isa = PBXBuildFile; fileRef = 6F4066C95535D88C71051015 /* AppIcon.icon */; };
 		ED4AD8365B4345E5377B8B10 /* Metal.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 9D6564940A112431DC366436 /* Metal.framework */; };
 		F7399874620CC2363C32D118 /* UIKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = EDFB628079863451BC9C6303 /* UIKit.framework */; };
 		FB4D7FE94BC0E7D051AE9ADA /* dist in Resources */ = {isa = PBXBuildFile; fileRef = 916267340C075AE6C1635EA6 /* dist */; };
@@ -58,7 +59,9 @@
 		382CAFF17D4AC679F54E8D1C /* PreviewViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreviewViewController.swift; sourceTree = "<group>"; };
 		48C3194A28FEDE6C756E1E9C /* QuartzCore.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = QuartzCore.framework; path = System/Library/Frameworks/QuartzCore.framework; sourceTree = SDKROOT; };
 		4D66515790B9053EFA23BB3A /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		4D86E2DABCCB00341B128786 /* files.rs */ = {isa = PBXFileReference; path = files.rs; sourceTree = "<group>"; };
 		67DD4F93517DEBE445D9367C /* Security.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Security.framework; path = System/Library/Frameworks/Security.framework; sourceTree = SDKROOT; };
+		6F4066C95535D88C71051015 /* AppIcon.icon */ = {isa = PBXFileReference; lastKnownFileType = wrapper.icon; path = AppIcon.icon; sourceTree = "<group>"; };
 		797798830D070BD5FEEBD342 /* xyz-3dviewer_iOS.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = "xyz-3dviewer_iOS.entitlements"; sourceTree = "<group>"; };
 		7F19C280FAD72E48D2636DED /* QuickLook.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = QuickLook.framework; path = System/Library/Frameworks/QuickLook.framework; sourceTree = SDKROOT; };
 		901407508993960C3ECC4F7F /* bindings.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = bindings.h; sourceTree = "<group>"; };
@@ -108,6 +111,7 @@
 		20C4CB1EE210F370A76252B4 /* src */ = {
 			isa = PBXGroup;
 			children = (
+				4D86E2DABCCB00341B128786 /* files.rs */,
 				921CB101731FAFC0BA65E265 /* lib.rs */,
 				FAF52C7C9FC8C958D5D8A04B /* main.rs */,
 			);
@@ -175,6 +179,7 @@
 		E1132A806D24C6F80852FB44 = {
 			isa = PBXGroup;
 			children = (
+				6F4066C95535D88C71051015 /* AppIcon.icon */,
 				262338E1A34E84F25AF414F6 /* assets */,
 				4D66515790B9053EFA23BB3A /* Assets.xcassets */,
 				916267340C075AE6C1635EA6 /* dist */,
@@ -204,6 +209,20 @@
 				F174253CEDB86517CE9B41F7 /* xyz-3dviewer_iOS.app */,
 			);
 			name = Products;
+			sourceTree = "<group>";
+		};
+		"TEMP_ADA7FBEC-1CEA-4A38-89C3-BCB555D3E93B" /* x86_64 */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			path = x86_64;
+			sourceTree = "<group>";
+		};
+		"TEMP_BD48A680-2BC1-44E3-820F-2B4B2CD0E270" /* arm64 */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			path = arm64;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -292,6 +311,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				E9BE9347E64B0EA4CD73FA98 /* AppIcon.icon in Resources */,
 				ADA5056DA515F5D9FE052687 /* Assets.xcassets in Resources */,
 				5A1797041A451D2D0AF3DA48 /* LaunchScreen.storyboard in Resources */,
 				C73EF11EAFDCA0B31C54BC47 /* assets in Resources */,
@@ -369,7 +389,7 @@
 				);
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_ENTITLEMENTS = "xyz-3dviewer_iOS/xyz-3dviewer_iOS.entitlements";
-				DEVELOPMENT_TEAM = "VJ5A6W2PMS";
+				DEVELOPMENT_TEAM = VJ5A6W2PMS;
 				ENABLE_BITCODE = NO;
 				"EXCLUDED_ARCHS[sdk=iphoneos*]" = x86_64;
 				FRAMEWORK_SEARCH_PATHS = (
@@ -402,7 +422,7 @@
 				);
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_ENTITLEMENTS = "xyz-3dviewer_iOS/xyz-3dviewer_iOS.entitlements";
-				DEVELOPMENT_TEAM = "VJ5A6W2PMS";
+				DEVELOPMENT_TEAM = VJ5A6W2PMS;
 				ENABLE_BITCODE = NO;
 				"EXCLUDED_ARCHS[sdk=iphoneos*]" = x86_64;
 				FRAMEWORK_SEARCH_PATHS = (
@@ -424,7 +444,7 @@
 				ARCHS = (
 					arm64,
 				);
-				DEVELOPMENT_TEAM = "VJ5A6W2PMS";
+				DEVELOPMENT_TEAM = VJ5A6W2PMS;
 				INFOPLIST_FILE = QuickLook/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks";
 				PRODUCT_BUNDLE_IDENTIFIER = com.repalash.viewer3d.quicklook;
@@ -449,7 +469,7 @@
 				ARCHS = (
 					arm64,
 				);
-				DEVELOPMENT_TEAM = "VJ5A6W2PMS";
+				DEVELOPMENT_TEAM = VJ5A6W2PMS;
 				INFOPLIST_FILE = QuickLook/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks";
 				PRODUCT_BUNDLE_IDENTIFIER = com.repalash.viewer3d.quicklook;
