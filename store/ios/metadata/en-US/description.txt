@@ -1,7 +1,7 @@
 Someone sends you a 3D file: a .glb from a designer, a Blender scene, a scan from an app you've never heard of. Tap it, and there it is. Spin it, zoom in, look around. No account, no setup.
 
-28 FORMATS
-GLB and glTF, Blender (.blend), USDZ, STL, OBJ, FBX, Collada, PLY, 3MF, Rhino (.3dm), point clouds, Gaussian splats, MagicaVoxel, LDraw brick models, G-code, 3D Tiles and more.
+31 FORMATS
+GLB and glTF, Blender (.blend), USDZ, STL, OBJ, FBX, Collada, PLY, 3MF, STEP and IGES, Rhino (.3dm), point clouds, Gaussian splats, MagicaVoxel, LDraw brick models, G-code, 3D Tiles and more.
 
 PREVIEWS WHERE YOUR FILES ARE
 Tap a 3D file in Files, Mail or a chat app and the model shows right in the preview. Open it in 3D Viewer from there, or from any app's share sheet.
@@ -9,8 +9,14 @@ Tap a 3D file in Files, Mail or a chat app and the model shows right in the prev
 BLENDER FILES, NO BLENDER NEEDED
 .blend files open with their modifiers, materials and lights, from the same view Blender shows when you open them.
 
+CAD FILES AND 3D PRINTING
+STEP, IGES and BREP files from CAD apps open too. Share any model as an STL at its real size, ready for your slicer.
+
+TEXTURES IN ANOTHER FOLDER
+A model whose textures sit in other files, in Files or iCloud Drive, opens with all of them once you allow that folder.
+
 LOOKS GOOD FROM THE START
-Studio lighting and soft reflections, or the file's own lights when it brings them. In light and dark mode.
+Studio lighting and soft reflections, or the file's own lights when it brings them. Animations play, and pause with a tap. In light and dark mode.
 
 PRIVATE BY DESIGN
 Files open on your iPhone or iPad and stay there, unless you share them. No ads, no tracking, no sign-in. Most files open offline.
